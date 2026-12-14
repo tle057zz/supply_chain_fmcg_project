@@ -1,0 +1,16 @@
+Copying clean profile → /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike
+  files=726 (hardlink=726, copy=0)
+Injecting delay spike into transactions_shipping_outcome_2015-02-02_0006 (flip 100 Standard Class rows) ...
+
+profile:              anomaly_delay_spike
+target_batch:         transactions_shipping_outcome_2015-02-02_0006
+target_release_seq:   12
+late before → after:  582 → 682 (+100)
+late rate:            58.2000% → 68.2000% (+10.00 pp)
+Standard Class late:  244 → 344
+checksum:             sha256:ac627f5fef90190968805c8130edb057e3da981b49606e671a8338eeacd8f81b
+ground_truth:         /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike/ground_truth/delay_spike_outcome_0006.json
+profiles_index:       /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/profiles.json
+out_dir:              /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike
+
+Done. Clean profile untouched. Ground truth is evaluation-only.

@@ -1,0 +1,192 @@
+{
+  "captured_at": "2026-12-12T11:41:50Z",
+  "command": "./pipelines/replay/run_split_order_outcome.sh --force",
+  "day2_task": "2_order_outcome_split",
+  "source": "day2.1_batches:/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/clean",
+  "stats": {
+    "source_rows": 180519,
+    "orders": 180519,
+    "outcomes": 180519,
+    "skipped_bad_order_date": 0,
+    "skipped_bad_shipping_date": 0,
+    "shipping_before_order": 0
+  },
+  "order_batch_count": 181,
+  "outcome_batch_count": 181,
+  "release_steps": 362,
+  "total_event_rows": 361038,
+  "order_schema_version": "bronze_order_event_v0",
+  "outcome_schema_version": "bronze_shipping_outcome_event_v0",
+  "order_field_count": 49,
+  "outcome_fields": [
+    "order_item_id",
+    "order_id",
+    "order_date",
+    "shipping_date",
+    "days_for_shipment_scheduled",
+    "days_for_shipping_real",
+    "shipping_mode",
+    "delivery_status",
+    "late_delivery_risk"
+  ],
+  "excluded_from_orders": [
+    "shipping_date",
+    "days_for_shipping_real",
+    "delivery_status",
+    "late_delivery_risk"
+  ],
+  "order_row_counts": {
+    "min": 519,
+    "max": 1000,
+    "last": 519
+  },
+  "outcome_row_counts": {
+    "min": 519,
+    "max": 1000,
+    "last": 519
+  },
+  "first_order_batch_id": "transactions_order_2015-01-01_0001",
+  "last_order_batch_id": "transactions_order_2018-01-24_0181",
+  "first_outcome_batch_id": "transactions_shipping_outcome_2015-01-03_0001",
+  "last_outcome_batch_id": "transactions_shipping_outcome_2018-01-28_0181",
+  "order_event_time_range": [
+    "2015-01-01T00:00:00",
+    "2018-01-31T23:38:00"
+  ],
+  "leakage_check_failed_batches": [],
+  "leakage_check_passed": true,
+  "release_schedule_head": [
+    {
+      "release_seq": 1,
+      "batch_id": "transactions_order_2015-01-01_0001",
+      "event_type": "order",
+      "event_time_start": "2015-01-01T00:00:00",
+      "event_time_end": "2015-01-06T20:50:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_order_2015-01-01_0001.csv",
+      "watermark_after": "2015-01-06T20:50:00"
+    },
+    {
+      "release_seq": 2,
+      "batch_id": "transactions_shipping_outcome_2015-01-03_0001",
+      "event_type": "shipping_outcome",
+      "event_time_start": "2015-01-03T00:00:00",
+      "event_time_end": "2015-01-10T10:30:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_shipping_outcome_2015-01-03_0001.csv",
+      "watermark_after": "2015-01-10T10:30:00"
+    },
+    {
+      "release_seq": 3,
+      "batch_id": "transactions_order_2015-01-06_0002",
+      "event_type": "order",
+      "event_time_start": "2015-01-06T20:50:00",
+      "event_time_end": "2015-01-12T18:43:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_order_2015-01-06_0002.csv",
+      "watermark_after": "2015-01-12T18:43:00"
+    },
+    {
+      "release_seq": 4,
+      "batch_id": "transactions_shipping_outcome_2015-01-10_0002",
+      "event_type": "shipping_outcome",
+      "event_time_start": "2015-01-10T10:30:00",
+      "event_time_end": "2015-01-16T10:45:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_shipping_outcome_2015-01-10_0002.csv",
+      "watermark_after": "2015-01-16T10:45:00"
+    },
+    {
+      "release_seq": 5,
+      "batch_id": "transactions_order_2015-01-12_0003",
+      "event_type": "order",
+      "event_time_start": "2015-01-12T18:43:00",
+      "event_time_end": "2015-01-18T14:51:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_order_2015-01-12_0003.csv",
+      "watermark_after": "2015-01-18T14:51:00"
+    },
+    {
+      "release_seq": 6,
+      "batch_id": "transactions_shipping_outcome_2015-01-16_0003",
+      "event_type": "shipping_outcome",
+      "event_time_start": "2015-01-16T10:45:00",
+      "event_time_end": "2015-01-22T05:45:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_shipping_outcome_2015-01-16_0003.csv",
+      "watermark_after": "2015-01-22T05:45:00"
+    },
+    {
+      "release_seq": 7,
+      "batch_id": "transactions_order_2015-01-18_0004",
+      "event_type": "order",
+      "event_time_start": "2015-01-18T14:51:00",
+      "event_time_end": "2015-01-24T10:18:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_order_2015-01-18_0004.csv",
+      "watermark_after": "2015-01-24T10:18:00"
+    },
+    {
+      "release_seq": 8,
+      "batch_id": "transactions_shipping_outcome_2015-01-22_0004",
+      "event_type": "shipping_outcome",
+      "event_time_start": "2015-01-22T05:56:00",
+      "event_time_end": "2015-01-27T22:34:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_shipping_outcome_2015-01-22_0004.csv",
+      "watermark_after": "2015-01-27T22:34:00"
+    }
+  ],
+  "release_schedule_tail": [
+    {
+      "release_seq": 359,
+      "batch_id": "transactions_order_2018-01-09_0180",
+      "event_type": "order",
+      "event_time_start": "2018-01-09T19:49:00",
+      "event_time_end": "2018-01-24T09:49:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_order_2018-01-09_0180.csv",
+      "watermark_after": "2018-01-24T09:49:00"
+    },
+    {
+      "release_seq": 360,
+      "batch_id": "transactions_shipping_outcome_2018-01-13_0180",
+      "event_type": "shipping_outcome",
+      "event_time_start": "2018-01-13T06:09:00",
+      "event_time_end": "2018-01-28T00:00:00",
+      "row_count": 1000,
+      "payload_file": "batches/transactions_shipping_outcome_2018-01-13_0180.csv",
+      "watermark_after": "2018-01-28T00:00:00"
+    },
+    {
+      "release_seq": 361,
+      "batch_id": "transactions_order_2018-01-24_0181",
+      "event_type": "order",
+      "event_time_start": "2018-01-24T10:10:00",
+      "event_time_end": "2018-01-31T23:38:00",
+      "row_count": 519,
+      "payload_file": "batches/transactions_order_2018-01-24_0181.csv",
+      "watermark_after": "2018-01-31T23:38:00"
+    },
+    {
+      "release_seq": 362,
+      "batch_id": "transactions_shipping_outcome_2018-01-28_0181",
+      "event_type": "shipping_outcome",
+      "event_time_start": "2018-01-28T00:11:00",
+      "event_time_end": "2018-02-06T22:14:00",
+      "row_count": 519,
+      "payload_file": "batches/transactions_shipping_outcome_2018-01-28_0181.csv",
+      "watermark_after": "2018-02-06T22:14:00"
+    }
+  ],
+  "artifacts": {
+    "run_log": "reports/day2_order_outcome_split_run.txt",
+    "summary_json": "reports/day2_order_outcome_split_summary.json",
+    "manifest": "data/batches/events/clean/manifest.json",
+    "release_schedule": "data/batches/events/clean/release_schedule.json"
+  },
+  "outcome_event_time_range": [
+    "2015-01-03T00:00:00",
+    "2018-02-06T22:14:00"
+  ]
+}

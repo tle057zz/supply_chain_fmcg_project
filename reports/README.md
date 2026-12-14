@@ -1,0 +1,55 @@
+# SupplyChainIQ — reports
+
+**Start here (browser, tabbed pages):**
+
+```bash
+open reports/index.html
+```
+
+| Page | What it is |
+|---|---|
+| [`index.html`](index.html) | Hub |
+| [`01-project-introduction-and-data-source.html`](01-project-introduction-and-data-source.html) | Project intro + source (tabbed) |
+| [`build_progress.html`](build_progress.html) | Day 1–2 results & reasoning (tabbed) |
+
+## Layout
+
+```text
+reports/
+  index.html
+  01-project-introduction-and-data-source.html   # profiler updates PROFILE_* block
+  build_progress.html
+  assets/report.css
+  assets/tabs.js
+  source_profile.json                            # profiler output (path fixed)
+  day1/Day1_Build_Report.md
+  day2/Day2_Build_Report.md
+  day2/runs/                                     # captured logs / JSON / short notes
+```
+
+## Markdown archives
+
+| Day | File |
+|---|---|
+| 1 | [`day1/Day1_Build_Report.md`](day1/Day1_Build_Report.md) |
+| 2 | [`day2/Day2_Build_Report.md`](day2/Day2_Build_Report.md) |
+
+## Day 2 run captures
+
+| Task | Folder files |
+|---|---|
+| 2.2 Order/outcome | `day2/runs/day2_order_outcome_split_*` |
+| 2.3 Checkpoint | `day2/runs/day2_checkpoint_watermark_*` |
+| 2.4 Anomaly | `day2/runs/day2_anomaly_profiles_*` |
+
+## Related docs (outside this folder)
+
+- `docs/10_Day_Build_Plan.md`
+- `docs/Day1_Source_Profile.md`
+- `docs/Day1_KPI_Catalog_v0.md`
+- `docs/Day1_Batch_Contract_v0.md`
+
+## Do not move
+
+- `source_profile.json` — written by `pipelines/profiling/profile_sources.py`
+- `01-project-introduction-and-data-source.html` — same script refreshes the `<!-- PROFILE_START -->` … `<!-- PROFILE_END -->` block

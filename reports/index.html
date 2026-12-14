@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SupplyChainIQ | Reports</title>
+  <link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <p class="project">SupplyChainIQ</p>
+      <h1>Reports</h1>
+      <p class="lede">Short, tabbed HTML pages for Day 1–2 build progress and the project introduction. Raw run logs live under <code>day2/runs/</code>.</p>
+      <div class="status-row">
+        <span class="chip ok">Day 1 complete</span>
+        <span class="chip ok">Day 2 complete</span>
+        <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
+      </div>
+    </header>
+
+    <nav class="site-nav" aria-label="Report pages">
+      <a href="index.html" aria-current="page">Hub</a>
+      <a href="01-project-introduction-and-data-source.html">Project intro</a>
+      <a href="build_progress.html">Days 1–2 progress</a>
+      <a href="README.md">README</a>
+    </nav>
+
+    <div class="grid-cards">
+      <a class="tile" href="01-project-introduction-and-data-source.html">
+        <h2>Project introduction &amp; data source</h2>
+        <p>What SupplyChainIQ is, DataCo sources, profile findings, Bronze, KPI choices, and batch-contract reasoning.</p>
+        <div class="meta">Tabbed · Day 1 context</div>
+      </a>
+      <a class="tile" href="build_progress.html">
+        <h2>Days 1–2 build progress</h2>
+        <p>Results and reasoning for profiling, Bronze, KPIs, contract, batches, order/outcome split, checkpoint, and anomaly spike.</p>
+        <div class="meta">Tabbed · Day 1 + Day 2</div>
+      </a>
+      <a class="tile" href="day1/Day1_Build_Report.md">
+        <h2>Day 1 markdown archive</h2>
+        <p>Full-text Day 1 write-up for git review or export.</p>
+        <div class="meta">Markdown</div>
+      </a>
+      <a class="tile" href="day2/Day2_Build_Report.md">
+        <h2>Day 2 markdown archive</h2>
+        <p>Full-text Day 2 write-up covering tasks 2.1–2.4.</p>
+        <div class="meta">Markdown</div>
+      </a>
+    </div>
+
+    <div class="card hub">
+      <h2>Folder layout</h2>
+      <pre>reports/
+  index.html                              ← you are here
+  01-project-introduction-and-data-source.html
+  build_progress.html
+  assets/report.css + tabs.js
+  source_profile.json                     ← profiler output (do not relocate)
+  day1/Day1_Build_Report.md
+  day2/Day2_Build_Report.md
+  day2/runs/                              ← captured logs / summaries</pre>
+      <p>Open the hub in a browser:</p>
+      <pre>open reports/index.html</pre>
+    </div>
+
+    <p class="footer-links">
+      Also: <a href="../docs/10_Day_Build_Plan.md">10-day plan</a> ·
+      <a href="../docs/Day1_KPI_Catalog_v0.md">KPI catalog</a> ·
+      <a href="../docs/Day1_Batch_Contract_v0.md">Batch contract</a>
+    </p>
+  </div>
+</body>
+</html>

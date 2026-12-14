@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SupplyChainIQ | Project Introduction and Data Source</title>
+  <link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+  <div class="shell" data-report-tabs>
+    <header class="hero">
+      <p class="project">SupplyChainIQ</p>
+      <h1>Project introduction and data source</h1>
+      <p class="lede">SupplyChainIQ is a supply chain control tower for a simulated e-commerce business. Use the section tabs or Previous / Next — no long single-page scroll.</p>
+      <div class="status-row">
+        <span class="chip ok">Day 1 baseline</span>
+        <span class="chip">DataCo / Render Bronze</span>
+      </div>
+    </header>
+
+    <nav class="site-nav" aria-label="Report pages">
+      <a href="index.html">Hub</a>
+      <a href="01-project-introduction-and-data-source.html" aria-current="page">Project intro</a>
+      <a href="build_progress.html">Days 1–2 progress</a>
+      <a href="README.md">README</a>
+    </nav>
+
+    <div class="tabs-section" role="tablist" aria-label="Intro sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="project">Intro</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="source">Source</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="panel-profile">Profile</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="profile-reasoning">Why it matters</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="bronze">Bronze</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="kpi">KPIs</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="batch">Contract</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="interpretation">Interpret</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="references">Refs</button>
+    </div>
+
+    <div class="card">
+        <section class="section-panel" id="project">
+    <h2>Project introduction</h2>
+    <p>The project focuses on downstream supply chain operations, from customer demand and orders through shipping and commercial performance. A logistics manager could compare late-shipping rates by market and shipping mode, investigate a spike, and review the orders behind it. A demand planner could track demand by product, while a commercial analyst could assess sales, discounts, and profitability.</p>
+    <p>The first milestone profiles the source, defines the core metrics, and replays orders in a repeatable sequence. The planned application will turn validated events into dashboard metrics, flag anomalies, and evaluate shipping-risk predictions against a simple baseline. Managers will be able to review the data behind an AI-generated recommendation before deciding whether to act.</p>
+  </section>
+        <section class="section-panel" id="source" hidden>
+    <h2>Data source</h2>
+    <p>The project uses <em>DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS</em>. The dataset publication describes supply chain data used by DataCo Global and covers products such as clothing, sporting goods, and electronics. Kaggle hosts the distribution linked for this project. Fabian Constante, Fernando Silva, and António Pereira published the original dataset through Mendeley Data in 2019. Mendeley Data lists version 5 under CC BY 4.0.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Local source files">
+      <table>
+        <caption>Profile of the files in <code>data/original/</code></caption>
+        <thead><tr><th scope="col">File</th><th scope="col">Verified contents</th><th scope="col">Project use</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>DataCoSupplyChainDataset.csv</code></th><td>180,519 order items across 65,752 distinct orders, with 53 columns. Orders were placed from 1 Jan 2015 through 31 Jan 2018.</td><td>Primary source for order volume, product demand, sales, and shipping performance.</td></tr>
+          <tr><th scope="row"><code>DescriptionDataCoSupplyChain.csv</code></th><td>52 dictionary entries in two columns, <code>FIELDS</code> and <code>DESCRIPTION</code>.</td><td>Starting point for field mappings and metric definitions. Confirm how quantities and financial fields behave before aggregation.</td></tr>
+          <tr><th scope="row"><code>tokenized_access_logs.csv</code></th><td>469,977 access-log records with 8 columns. Recorded activity spans 1 Sep 2017 through 31 Jan 2018.</td><td>Optional signal of product interest. Assess whether traffic improves demand forecasts over a sales-only baseline.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+        <div class="section-panel" id="panel-profile" hidden>
+<!-- PROFILE_START -->
+<section id="profile">
+  <h2>Source profile (Day 1)</h2>
+  <p>Generated at <code>2026-12-10T01:21:40Z</code> by <code>pipelines/profiling/profile_sources.py</code>. Source CSVs under <code>data/original/</code> were not modified.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="File inventory">
+    <table>
+      <caption>Verified file inventory</caption>
+      <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Rows</th><th scope="col">Columns</th><th scope="col">Role</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>DataCoSupplyChainDataset.csv</code></th><td>91.47 MB</td><td>180,519</td><td>53</td><td>Order-item transactions + shipping outcomes</td></tr>
+        <tr><th scope="row"><code>tokenized_access_logs.csv</code></th><td>91.02 MB</td><td>469,977</td><td>8</td><td>Website browsing / demand signal</td></tr>
+        <tr><th scope="row"><code>DescriptionDataCoSupplyChain.csv</code></th><td>3.4 KB</td><td>52</td><td>2</td><td>Data dictionary</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Counts and grain</h3>
+  <ul>
+    <li>Transaction grain is order item: <strong>180,519</strong> rows, <strong>65,752</strong> distinct <code>Order Id</code>, <strong>45,902</strong> multi-item orders.</li>
+    <li>Blank notables: <code>Product Description</code> 180,519 (100.00%), <code>Order Zipcode</code> 155,679 (86.24%), <code>Customer Lname</code> 8 (0.00%), <code>Customer Zipcode</code> 3 (0.00%).</li>
+    <li>Dictionary has 52 field rows vs 53 transaction columns. Txn-only: <code>Order Zipcode</code>, <code>shipping date (DateOrders)</code>. Dict-only: <code>Shipping date (DateOrders)</code>.</li>
+    <li>Access-log product overlap with transactions: <strong>72</strong> of 76 log products (txn catalog 118).</li>
+  </ul>
+  <h3>Dates</h3>
+<div class="table-wrap" tabindex="0" role="region"><table><thead><tr><th scope="col">Source</th><th scope="col">Column</th><th scope="col">Parsed</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead><tbody><tr><td>Transactions</td><td><code>order date (DateOrders)</code></td><td>180,519</td><td>2015-01-01 00:00:00</td><td>2018-01-31 23:38:00</td></tr><tr><td>Transactions</td><td><code>shipping date (DateOrders)</code></td><td>180,519</td><td>2015-01-03 00:00:00</td><td>2018-02-06 22:14:00</td></tr><tr><td>Access logs</td><td><code>Date</code></td><td>469,977</td><td>2017-09-01 06:00:00</td><td>2018-01-31 23:58:00</td></tr></tbody></table></div>
+  <h3>Keys</h3>
+<div class="table-wrap" tabindex="0" role="region"><table><thead><tr><th scope="col">Field</th><th scope="col">Distinct</th><th scope="col">% of rows</th><th scope="col">Notes</th></tr></thead><tbody><tr><td><code>Order Id</code></td><td>65,752</td><td>36.42%</td><td>Order grain for distinct-order KPIs</td></tr><tr><td><code>Order Item Id</code></td><td>180,519</td><td>100.00%</td><td>Unique PK</td></tr><tr><td><code>Customer Id</code></td><td>20,652</td><td>11.44%</td><td>Dimension / foreign key</td></tr><tr><td><code>Order Customer Id</code></td><td>20,652</td><td>11.44%</td><td>Dimension / foreign key</td></tr><tr><td><code>Product Card Id</code></td><td>118</td><td>0.07%</td><td>Dimension / foreign key</td></tr><tr><td><code>Order Item Cardprod Id</code></td><td>118</td><td>0.07%</td><td>Dimension / foreign key</td></tr><tr><td><code>Category Id</code></td><td>51</td><td>0.03%</td><td>Dimension / foreign key</td></tr><tr><td><code>Department Id</code></td><td>11</td><td>0.01%</td><td>Dimension / foreign key</td></tr><tr><td><code>Product Category Id</code></td><td>51</td><td>0.03%</td><td>Dimension / foreign key</td></tr></tbody></table></div>
+  <h3>Selected distributions</h3>
+  <ul>
+<li><strong>Delivery Status:</strong> Late delivery 98,977; Advance shipping 41,592; Shipping on time 32,196; Shipping canceled 7,754</li>
+<li><strong>Late_delivery_risk:</strong> 1 98,977; 0 81,542</li>
+<li><strong>Shipping Mode:</strong> Standard Class 107,752; Second Class 35,216; First Class 27,814; Same Day 9,737</li>
+<li><strong>Market:</strong> LATAM 51,594; Europe 50,252; Pacific Asia 41,260; USCA 25,799</li>
+<li><strong>Type:</strong> DEBIT 69,295; TRANSFER 49,883; PAYMENT 41,725; CASH 19,616</li>
+  </ul>
+  <h3>PII notes</h3>
+<div class="table-wrap" tabindex="0" role="region"><table><thead><tr><th scope="col">Column</th><th scope="col">Handling</th></tr></thead><tbody><tr><td><code>Customer Email</code></td><td>Fully masked in source</td></tr><tr><td><code>Customer Fname</code></td><td>PII — exclude from shareable fixtures</td></tr><tr><td><code>Customer Lname</code></td><td>PII — exclude from shareable fixtures</td></tr><tr><td><code>Customer Password</code></td><td>Fully masked in source</td></tr><tr><td><code>Customer Street</code></td><td>PII — exclude from shareable fixtures</td></tr><tr><td><code>Customer City</code></td><td>PII — exclude from shareable fixtures</td></tr><tr><td><code>Customer State</code></td><td>PII — exclude from shareable fixtures</td></tr><tr><td><code>Customer Zipcode</code></td><td>PII — exclude from shareable fixtures</td></tr><tr><td><code>Customer Country</code></td><td>Present</td></tr><tr><td><code>Latitude</code></td><td>Location PII — aggregate or drop for demos</td></tr><tr><td><code>Longitude</code></td><td>Location PII — aggregate or drop for demos</td></tr><tr><td><code>ip</code> (access logs)</td><td>Network identifier — anonymize or drop for demos</td></tr></tbody></table></div>
+  <p>Keep private source data out of commits and demo artifacts. Use synthetic fixtures for anything shareable.</p>
+</section>
+<!-- PROFILE_END -->
+        </div>
+        <section class="section-panel" id="profile-reasoning" hidden>
+    <h2>Profile reasoning</h2>
+    <p>Day 1 profiling exists to stop bad assumptions before Bronze, KPIs, and replay are built. The numbers in the profile are evidence; the points below are the design decisions they force.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Profile reasoning">
+      <table>
+        <caption>Why each profile finding matters</caption>
+        <thead>
+          <tr><th scope="col">Finding</th><th scope="col">Reasoning</th><th scope="col">Decision</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">180,519 rows vs 65,752 orders</th>
+            <td>Rows are order items. About 70% of orders have more than one item, so row count would inflate “orders” by ~2.7×.</td>
+            <td>Bronze grain = item (<code>Order Item Id</code>). Order KPIs use <code>COUNT DISTINCT Order Id</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Order date ends 31 Jan 2018; shipping date extends to 6 Feb 2018</th>
+            <td>Outcomes land after order creation. Using shipping fields at order time would leak the future and fake model accuracy.</td>
+            <td>Replay must emit order events and shipping-outcome events separately.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>Late_delivery_risk</code> matches <code>Delivery Status = Late delivery</code> on every row</th>
+            <td>The flag is a clean late label for historical rate KPIs, not an independent sensor feed.</td>
+            <td>Use it for late-rate and as a training target only; never as an order-time feature.</td>
+          </tr>
+          <tr>
+            <th scope="row">Access logs only Sep 2017–Jan 2018; 72/76 products overlap</th>
+            <td>Browsing cannot backfill early history and is not a full product catalog match.</td>
+            <td>Treat logs as an optional demand signal on the overlap window after aggregating by product/date.</td>
+          </tr>
+          <tr>
+            <th scope="row">Dictionary 52 fields vs 53 columns; shipping-date case mismatch</th>
+            <td>Blind dictionary joins would drop <code>Order Zipcode</code> or miss shipping date.</td>
+            <td>Normalize names in Silver mappings; keep dictionary as documentation, not a hard schema gate.</td>
+          </tr>
+          <tr>
+            <th scope="row">Names, street, lat/long, and access-log IPs are present; email/password already masked</th>
+            <td>Shareable demos and git must not redistribute personal data even when the DB is private.</td>
+            <td>Keep <code>data/original/</code> private; redact PII in profile artifacts; use synthetic fixtures for public shares.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+        <section class="section-panel" id="bronze" hidden>
+    <h2>Bronze load (Render Postgres)</h2>
+    <p>Day 1 also confirmed a reproducible Bronze seed on Render: recreate schema, <code>COPY</code> the three CSVs, and reconcile counts. A second full reload produced the same counts, so the loader replaces tables instead of appending duplicates.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Bronze reconciliation">
+      <table>
+        <caption>Reconciled Bronze vs source</caption>
+        <thead>
+          <tr><th scope="col">Bronze table</th><th scope="col">Rows</th><th scope="col">Matches source</th><th scope="col">Reasoning</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>bronze.order_items</code></th><td>180,519</td><td>Yes</td><td>All-text columns preserve CSV values exactly before Silver typing.</td></tr>
+          <tr><th scope="row"><code>bronze.access_logs</code></th><td>469,977</td><td>Yes</td><td>Loaded as a second feed with its own event clock.</td></tr>
+          <tr><th scope="row"><code>bronze.data_dictionary</code></th><td>52</td><td>Yes</td><td>Reference data for meanings; not a timed replay stream.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Commands: <code>python3 pipelines/ingestion/load_bronze_render.py</code> and <code>python3 pipelines/ingestion/check_bronze_render.py</code>. Credentials stay in gitignored <code>pipelines/ingestion/.db_env</code>.</p>
+  </section>
+        <section class="section-panel" id="kpi" hidden>
+    <h2>KPI catalog v0 — definitions and reasoning</h2>
+    <p>Core P1 metrics are fixed in <a href="../docs/Day1_KPI_Catalog_v0.md">Day1_KPI_Catalog_v0.md</a>. Reference totals are full-history over the seeded transaction file.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="KPI catalog">
+      <table>
+        <caption>KPI choices</caption>
+        <thead>
+          <tr><th scope="col">KPI</th><th scope="col">Formula / field</th><th scope="col">Reference</th><th scope="col">Reasoning</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Orders</th>
+            <td><code>COUNT(DISTINCT Order Id)</code></td>
+            <td>65,752</td>
+            <td>Order volume must be order grain, not item row count.</td>
+          </tr>
+          <tr>
+            <th scope="row">Units</th>
+            <td><code>SUM(Order Item Quantity)</code></td>
+            <td>384,079</td>
+            <td>Quantity is line-level and additive after numeric validation.</td>
+          </tr>
+          <tr>
+            <th scope="row">Revenue (net)</th>
+            <td><code>SUM(Order Item Total)</code></td>
+            <td>33,054,402.38</td>
+            <td><code>Sales</code> behaves like gross line value (full-history sum 36,784,735.01). Net commercial KPI uses <code>Order Item Total</code> so discounts are not ignored. Do not mix the two unlabeled.</td>
+          </tr>
+          <tr>
+            <th scope="row">Profit</th>
+            <td><code>SUM(Order Profit Per Order)</code></td>
+            <td>3,966,902.97</td>
+            <td>Equals <code>Benefit per order</code> on every row, but values differ across items on multi-item orders. Despite the name, sum at <strong>item</strong> grain; summing once per order under-counts.</td>
+          </tr>
+          <tr>
+            <th scope="row">Late shipping rate</th>
+            <td>Share with <code>Late_delivery_risk = 1</code></td>
+            <td>54.83% (98,977 / 180,519)</td>
+            <td>Outcome-only metric. No mixed late/on-time items within an order in this dataset, so item and order rates align. Excluding canceled shipments raises the rate to 57.29% — document the denominator before changing the default.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Open for Silver/Gold: cancellation and fraud filters, currency/rounding, and whether late rate should drop <code>Shipping canceled</code> from the denominator.</p>
+  </section>
+        <section class="section-panel" id="batch" hidden>
+    <h2>Batch contract v0 — reasoning</h2>
+    <p>Historical CSVs are not a live feed. Replay needs an explicit contract so each chunk is identifiable, tamper-checked, and timed on the correct clock. Details: <a href="../docs/Day1_Batch_Contract_v0.md">Day1_Batch_Contract_v0.md</a>.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Batch contract reasoning">
+      <table>
+        <caption>Contract fields and why they exist</caption>
+        <thead>
+          <tr><th scope="col">Field</th><th scope="col">v0 rule</th><th scope="col">Reasoning</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>batch_id</code></th>
+            <td><code>{source}_{event_type}_{yyyy-mm-dd}_{seq}</code>, immutable</td>
+            <td>Gives ops and DAG runs a stable handle for retry, replace, and audit without relying on filenames alone.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>checksum</code></th>
+            <td>SHA-256 of exact payload bytes; verify before load</td>
+            <td>Stops silent corruption or accidental reload of a different file under the same id.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>event_time_start</code> / <code>event_time_end</code></th>
+            <td>Min/max business timestamps inside the batch</td>
+            <td>Drives chronological replay and the simulation watermark so KPIs are “as of” history, not wall-clock today.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ingestion_time</code></th>
+            <td>UTC when Bronze accepted the batch</td>
+            <td>Separates ops freshness and run history from business event time.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>event_type</code></th>
+            <td><code>order</code> vs <code>shipping_outcome</code> vs <code>access_log</code></td>
+            <td>Enforces the no-future-leakage rule: order batches must not carry shipping outcomes that were not yet knowable.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Day 1 Render load is a one-shot seed for reconciliation. Day 2 sliced history into ~1k-row order/outcome batches that carry this envelope; Day 3 will make ingest idempotent by <code>batch_id</code>.</p>
+  </section>
+        <section class="section-panel" id="interpretation" hidden>
+    <h2>How to interpret the data</h2>
+    <ul>
+      <li><strong>Order items and orders.</strong> Each transaction row represents one order item. An order can contain multiple items, so calculate order volume using distinct <code>Order Id</code> values. Sum units with <code>Order Item Quantity</code>. Revenue uses net <code>Order Item Total</code>; profit sums at item grain even when the column name says “per order”.</li>
+      <li><strong>Shipping commitments and outcomes.</strong> The file contains a shipping mode, scheduled and actual shipping durations, and recorded outcomes. Keep actual duration, <code>Delivery Status</code>, and <code>Late_delivery_risk</code> out of order-creation events and order-time model inputs. The dictionary defines the shipping timestamp as dispatch time. Measuring arrival against a delivery SLA requires a confirmed arrival timestamp.</li>
+      <li><strong>Missing values and scope.</strong> <code>Product Description</code> is blank on all 180,519 order items, and <code>Order Zipcode</code> is blank on 155,679. Use the available country and region fields for geographic analysis. Inventory balances, supplier lead times, and carrier costs require additional sources.</li>
+      <li><strong>Browsing and demand.</strong> Validate product or category mappings before comparing daily page views with daily order quantities over the overlapping period. Aggregate each source before joining to avoid inflating counts. The files provide no established link from individual visitors to customers, so use browsing activity as a possible demand signal.</li>
+      <li><strong>Privacy and model evaluation.</strong> Exclude customer names, contact and credential fields, street addresses, and IP addresses from shared reports and demo data. Use chronological backtesting to evaluate forecasts and shipping-risk models. Results describe performance on this historical dataset.</li>
+      <li><strong>Two clocks.</strong> Event time comes from the CSV; ingestion time comes from when the batch was loaded. Dashboard KPIs should follow the replay watermark, not “today”.</li>
+    </ul>
+  </section>
+        <section class="section-panel" id="references" hidden>
+    <h2>References</h2>
+    <ul>
+      <li>Project scope and roadmap. <a href="../SupplyChainIQ_Project_Plan.md">SupplyChainIQ project plan</a>.</li>
+      <li>Day 1–2 tabbed progress. <a href="./build_progress.html">build_progress.html</a>.</li>
+      <li>Reports hub. <a href="./index.html">index.html</a>.</li>
+      <li>10-day build plan. <a href="../docs/10_Day_Build_Plan.md">10_Day_Build_Plan.md</a>.</li>
+      <li>Day 1 source profile. <a href="./source_profile.json">source_profile.json</a>, <a href="../docs/Day1_Source_Profile.md">Day1_Source_Profile.md</a>.</li>
+      <li>Day 1 KPI catalog v0. <a href="../docs/Day1_KPI_Catalog_v0.md">Day1_KPI_Catalog_v0.md</a>.</li>
+      <li>Day 1 batch contract v0. <a href="../docs/Day1_Batch_Contract_v0.md">Day1_Batch_Contract_v0.md</a>.</li>
+      <li>Dataset distribution. <a href="https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis/data">DataCo dataset on Kaggle</a>.</li>
+      <li>Constante, F., Silva, F., &amp; Pereira, A. (2019). <em>DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS</em>, version 5. <a href="https://doi.org/10.17632/8gx2fvg2k6.5">Original publication on Mendeley Data</a>.</li>
+    </ul>
+  </section>
+      <div class="pager">
+        <button type="button" data-nav="prev">← Previous</button>
+        <button type="button" data-nav="next">Next →</button>
+      </div>
+    </div>
+
+    <p class="footer-links">
+      Continue to <a href="build_progress.html">Days 1–2 build progress</a> ·
+      <a href="day1/Day1_Build_Report.md">Day 1 markdown</a> ·
+      <a href="index.html">Reports hub</a>
+    </p>
+  </div>
+  <script src="assets/tabs.js"></script>
+</body>
+</html>

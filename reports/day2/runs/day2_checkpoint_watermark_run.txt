@@ -1,0 +1,163 @@
+=== Day 2.3 checkpoint / watermark run ===
+captured_at_utc: 2026-12-12T12:06:23Z
+command_sequence: reset -> status -> next --dry-run -> next --count 3 -> status -> next --count 2 -> status
+
+----- 1) reset --to-seq 0 --clear-incoming -----
+Cleared 0 file(s) from /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/clean
+Checkpoint reset to release_seq=0
+profile:           clean
+status:            ready
+last_release_seq:  0 / 362
+last_batch_id:     None
+watermark:         None
+released_count:    0
+updated_at:        2026-12-12T12:06:23Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=1 transactions_order_2015-01-01_0001 (order) → watermark 2015-01-06T20:50:00
+
+----- 2) status -----
+profile:           clean
+status:            ready
+last_release_seq:  0 / 362
+last_batch_id:     None
+watermark:         None
+released_count:    0
+updated_at:        2026-12-12T12:06:23Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=1 transactions_order_2015-01-01_0001 (order) → watermark 2015-01-06T20:50:00
+
+----- 3) next --dry-run -----
+Releasing seq=1 transactions_order_2015-01-01_0001 (order) ...
+  dry-run ok — would advance watermark → 2015-01-06T20:50:00
+
+profile:           clean
+status:            ready
+last_release_seq:  0 / 362
+last_batch_id:     None
+watermark:         None
+released_count:    0
+updated_at:        2026-12-12T12:06:23Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=1 transactions_order_2015-01-01_0001 (order) → watermark 2015-01-06T20:50:00
+history:           /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/release_history.jsonl
+Dry-run only — checkpoint unchanged.
+
+----- 4) next --count 3  (first real releases) -----
+Releasing seq=1 transactions_order_2015-01-01_0001 (order) ...
+  accepted → incoming/transactions_order_2015-01-01_0001.csv | watermark=2015-01-06T20:50:00
+Releasing seq=2 transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome) ...
+  accepted → incoming/transactions_shipping_outcome_2015-01-03_0001.csv | watermark=2015-01-10T10:30:00
+Releasing seq=3 transactions_order_2015-01-06_0002 (order) ...
+  accepted → incoming/transactions_order_2015-01-06_0002.csv | watermark=2015-01-12T18:43:00
+
+profile:           clean
+status:            ready
+last_release_seq:  3 / 362
+last_batch_id:     transactions_order_2015-01-06_0002
+watermark:         2015-01-12T18:43:00
+released_count:    3
+updated_at:        2026-12-12T12:06:24Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=4 transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome) → watermark 2015-01-16T10:45:00
+history:           /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/release_history.jsonl
+
+----- 5) status after 3 releases (simulates stop / restart point) -----
+profile:           clean
+status:            ready
+last_release_seq:  3 / 362
+last_batch_id:     transactions_order_2015-01-06_0002
+watermark:         2015-01-12T18:43:00
+released_count:    3
+updated_at:        2026-12-12T12:06:24Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=4 transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome) → watermark 2015-01-16T10:45:00
+
+----- 6) next --count 2  (resume from checkpoint) -----
+Releasing seq=4 transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome) ...
+  accepted → incoming/transactions_shipping_outcome_2015-01-10_0002.csv | watermark=2015-01-16T10:45:00
+Releasing seq=5 transactions_order_2015-01-12_0003 (order) ...
+  accepted → incoming/transactions_order_2015-01-12_0003.csv | watermark=2015-01-18T14:51:00
+
+profile:           clean
+status:            ready
+last_release_seq:  5 / 362
+last_batch_id:     transactions_order_2015-01-12_0003
+watermark:         2015-01-18T14:51:00
+released_count:    5
+updated_at:        2026-12-12T12:06:24Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=6 transactions_shipping_outcome_2015-01-16_0003 (shipping_outcome) → watermark 2015-01-22T05:45:00
+history:           /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/release_history.jsonl
+
+----- 7) final status -----
+profile:           clean
+status:            ready
+last_release_seq:  5 / 362
+last_batch_id:     transactions_order_2015-01-12_0003
+watermark:         2015-01-18T14:51:00
+released_count:    5
+updated_at:        2026-12-12T12:06:24Z
+checkpoint:        /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/checkpoint.json
+next:              seq=6 transactions_shipping_outcome_2015-01-16_0003 (shipping_outcome) → watermark 2015-01-22T05:45:00
+
+----- checkpoint.json -----
+{
+    "schema_version": "replay_checkpoint_v0",
+    "profile": "clean",
+    "schedule_path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/release_schedule.json",
+    "events_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean",
+    "incoming_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/clean",
+    "last_release_seq": 5,
+    "last_batch_id": "transactions_order_2015-01-12_0003",
+    "watermark": "2015-01-18T14:51:00",
+    "total_steps": 362,
+    "released_count": 5,
+    "status": "ready",
+    "updated_at": "2026-12-12T12:06:24Z",
+    "notes": "Watermark is null until the first accepted release. Replay advances by release_seq from release_schedule.json."
+}
+
+----- incoming files -----
+total 3240
+drwxr-xr-x@ 12 thanhle  staff     384 Dec 12 23:06 .
+drwxr-xr-x@  3 thanhle  staff      96 Dec 12 23:04 ..
+-rw-r--r--@  1 thanhle  staff  493229 Dec 12 22:41 transactions_order_2015-01-01_0001.csv
+-rw-r--r--@  1 thanhle  staff     663 Dec 12 23:06 transactions_order_2015-01-01_0001.release.json
+-rw-r--r--@  1 thanhle  staff  492671 Dec 12 22:41 transactions_order_2015-01-06_0002.csv
+-rw-r--r--@  1 thanhle  staff     663 Dec 12 23:06 transactions_order_2015-01-06_0002.release.json
+-rw-r--r--@  1 thanhle  staff  493666 Dec 12 22:41 transactions_order_2015-01-12_0003.csv
+-rw-r--r--@  1 thanhle  staff     663 Dec 12 23:06 transactions_order_2015-01-12_0003.release.json
+-rw-r--r--@  1 thanhle  staff   72569 Dec 12 22:41 transactions_shipping_outcome_2015-01-03_0001.csv
+-rw-r--r--@  1 thanhle  staff     718 Dec 12 23:06 transactions_shipping_outcome_2015-01-03_0001.release.json
+-rw-r--r--@  1 thanhle  staff   75176 Dec 12 22:41 transactions_shipping_outcome_2015-01-10_0002.csv
+-rw-r--r--@  1 thanhle  staff     718 Dec 12 23:06 transactions_shipping_outcome_2015-01-10_0002.release.json
+
+----- release_history.jsonl (tail) -----
+{"action": "reset", "at": "2026-12-12T12:04:04Z", "last_batch_id": null, "to_seq": 0, "watermark": null}
+{"action": "release_dry_run", "at": "2026-12-12T12:04:05Z", "batch_id": "transactions_order_2015-01-01_0001", "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff", "event_type": "order", "release_seq": 1, "row_count": 1000, "watermark_after": "2015-01-06T20:50:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:04:05Z", "batch_id": "transactions_order_2015-01-01_0001", "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff", "event_type": "order", "release_seq": 1, "row_count": 1000, "watermark_after": "2015-01-06T20:50:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:04:05Z", "batch_id": "transactions_shipping_outcome_2015-01-03_0001", "checksum": "sha256:badd5b98296e554853bbc7eabb6a93af6cbf4a682d4053febb0a82d8429f96d8", "event_type": "shipping_outcome", "release_seq": 2, "row_count": 1000, "watermark_after": "2015-01-10T10:30:00"}
+{"action": "reset", "at": "2026-12-12T12:04:05Z", "last_batch_id": null, "to_seq": 0, "watermark": null}
+{"action": "release_accepted", "at": "2026-12-12T12:05:15Z", "batch_id": "transactions_order_2015-01-01_0001", "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff", "event_type": "order", "release_seq": 1, "row_count": 1000, "watermark_after": "2015-01-06T20:50:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:05:26Z", "batch_id": "transactions_shipping_outcome_2015-01-03_0001", "checksum": "sha256:badd5b98296e554853bbc7eabb6a93af6cbf4a682d4053febb0a82d8429f96d8", "event_type": "shipping_outcome", "release_seq": 2, "row_count": 1000, "watermark_after": "2015-01-10T10:30:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:05:26Z", "batch_id": "transactions_order_2015-01-06_0002", "checksum": "sha256:2bf3f26f52749f4e67efa95b2fe837a68e82cd565bbfbace3a57f48ac54c91e4", "event_type": "order", "release_seq": 3, "row_count": 1000, "watermark_after": "2015-01-12T18:43:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:05:26Z", "batch_id": "transactions_shipping_outcome_2015-01-10_0002", "checksum": "sha256:593586c80eb33465207dc8a61e6f57a23ee6755c83e20ceae23050dde58a04bd", "event_type": "shipping_outcome", "release_seq": 4, "row_count": 1000, "watermark_after": "2015-01-16T10:45:00"}
+{"action": "release_dry_run", "at": "2026-12-12T12:05:37Z", "batch_id": "transactions_order_2015-01-12_0003", "checksum": "sha256:2f1b0d9612015c6b6d14e8d0e0d179a0284b5ff11a725a604c4ce4188bd9cda3", "event_type": "order", "release_seq": 5, "row_count": 1000, "watermark_after": "2015-01-18T14:51:00"}
+{"action": "reset", "at": "2026-12-12T12:05:52Z", "last_batch_id": null, "to_seq": 0, "watermark": null}
+{"action": "reset", "at": "2026-12-12T12:06:23Z", "last_batch_id": null, "to_seq": 0, "watermark": null}
+{"action": "release_dry_run", "at": "2026-12-12T12:06:23Z", "batch_id": "transactions_order_2015-01-01_0001", "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff", "event_type": "order", "release_seq": 1, "row_count": 1000, "watermark_after": "2015-01-06T20:50:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:06:24Z", "batch_id": "transactions_order_2015-01-01_0001", "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff", "event_type": "order", "release_seq": 1, "row_count": 1000, "watermark_after": "2015-01-06T20:50:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:06:24Z", "batch_id": "transactions_shipping_outcome_2015-01-03_0001", "checksum": "sha256:badd5b98296e554853bbc7eabb6a93af6cbf4a682d4053febb0a82d8429f96d8", "event_type": "shipping_outcome", "release_seq": 2, "row_count": 1000, "watermark_after": "2015-01-10T10:30:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:06:24Z", "batch_id": "transactions_order_2015-01-06_0002", "checksum": "sha256:2bf3f26f52749f4e67efa95b2fe837a68e82cd565bbfbace3a57f48ac54c91e4", "event_type": "order", "release_seq": 3, "row_count": 1000, "watermark_after": "2015-01-12T18:43:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:06:24Z", "batch_id": "transactions_shipping_outcome_2015-01-10_0002", "checksum": "sha256:593586c80eb33465207dc8a61e6f57a23ee6755c83e20ceae23050dde58a04bd", "event_type": "shipping_outcome", "release_seq": 4, "row_count": 1000, "watermark_after": "2015-01-16T10:45:00"}
+{"action": "release_accepted", "at": "2026-12-12T12:06:24Z", "batch_id": "transactions_order_2015-01-12_0003", "checksum": "sha256:2f1b0d9612015c6b6d14e8d0e0d179a0284b5ff11a725a604c4ce4188bd9cda3", "event_type": "order", "release_seq": 5, "row_count": 1000, "watermark_after": "2015-01-18T14:51:00"}
+
+=== end run log ===
+
+=== report artifacts ===
+reports/day2_checkpoint_watermark_run.txt
+reports/day2_checkpoint_watermark_summary.json
+reports/day2_checkpoint_watermark_report.md
+data/batches/events/clean/checkpoint.json
+data/batches/events/clean/release_history.jsonl
+data/batches/incoming/clean/

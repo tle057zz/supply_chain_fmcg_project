@@ -1,0 +1,183 @@
+1
+00:00:00,700 --> 00:00:03,259
+A shipping delay is easy to see after the fact.
+
+2
+00:00:04,059 --> 00:00:07,342
+The harder question is where to investigate and what to do next.
+
+3
+00:00:08,142 --> 00:00:11,513
+SupplyChainIQ is a supply chain control tower project,
+
+4
+00:00:11,513 --> 00:00:14,322
+designed to connect the alert to the records,
+
+5
+00:00:14,322 --> 00:00:16,257
+the evidence, and the decision.
+
+6
+00:00:17,200 --> 00:00:20,720
+The project starts with the DataCo Smart Supply Chain dataset.
+
+7
+00:00:21,252 --> 00:00:27,954
+The transaction file contains 180,519 order items across 65,752
+
+8
+00:00:27,954 --> 00:00:29,656
+distinct orders.
+
+9
+00:00:30,189 --> 00:00:33,188
+A data dictionary helps interpret the source fields,
+
+10
+00:00:33,188 --> 00:00:36,881
+and website activity offers an optional signal for future demand
+
+11
+00:00:36,881 --> 00:00:37,400
+analysis.
+
+12
+00:00:38,600 --> 00:00:42,071
+We profile the source and define the metrics before building the
+
+13
+00:00:42,071 --> 00:00:42,559
+pipeline.
+
+14
+00:00:43,559 --> 00:00:46,850
+The replay releases orders and shipping outcomes as separate
+
+15
+00:00:46,850 --> 00:00:50,360
+events, so an order-time prediction only uses what was available
+
+16
+00:00:50,360 --> 00:00:51,128
+at that point.
+
+17
+00:00:52,128 --> 00:00:54,155
+Each batch has an ID and checksum.
+
+18
+00:00:55,155 --> 00:00:58,671
+Event time drives the simulation, while ingestion time records
+
+19
+00:00:58,671 --> 00:01:00,713
+when the platform received the data.
+
+20
+00:01:01,713 --> 00:01:05,109
+A saved checkpoint lets replay resume from the last completed
+
+21
+00:01:05,109 --> 00:01:05,388
+step.
+
+22
+00:01:08,900 --> 00:01:11,261
+Bronze preserves the source and batch metadata.
+
+23
+00:01:13,393 --> 00:01:16,125
+Silver standardizes and validates records,
+
+24
+00:01:16,125 --> 00:01:20,028
+removes duplicates, and quarantines invalid data for review.
+
+25
+00:01:22,159 --> 00:01:25,484
+Gold publishes reconciled metrics and prepares inputs for
+
+26
+00:01:25,484 --> 00:01:27,059
+analytics and risk scoring.
+
+27
+00:01:29,190 --> 00:01:32,309
+Airflow is planned to coordinate schedules and retries.
+
+28
+00:01:34,440 --> 00:01:37,492
+The web app receives published results through the API,
+
+29
+00:01:37,492 --> 00:01:40,600
+with batch health visible in the Data Operations Center.
+
+30
+00:01:42,600 --> 00:01:45,283
+In the simulated Standard Class scenario,
+
+31
+00:01:45,283 --> 00:01:49,210
+the share of late records rises from about 39 to 56 percent.
+
+32
+00:01:53,010 --> 00:01:55,201
+The planned workflow flags the change,
+
+33
+00:01:55,201 --> 00:01:57,738
+helps the team inspect the affected segment,
+
+34
+00:01:57,738 --> 00:01:59,640
+and ranks open orders for review.
+
+35
+00:02:03,440 --> 00:02:06,810
+The AI Decision Center brings the supporting metrics into an
+
+36
+00:02:06,810 --> 00:02:09,393
+incident report and proposes an investigation.
+
+37
+00:02:13,193 --> 00:02:16,214
+A manager checks the evidence, makes the decision,
+
+38
+00:02:16,214 --> 00:02:17,785
+and assigns the follow-up.
+
+39
+00:02:25,800 --> 00:02:28,946
+The goal is a repeatable workflow from historical data to a
+
+40
+00:02:28,946 --> 00:02:30,546
+decision the team can explain.
+
+41
+00:02:32,746 --> 00:02:36,233
+Success means reconciling published KPIs with the source,
+
+42
+00:02:36,233 --> 00:02:39,720
+recovering from pipeline failures without duplicate rows,
+
+43
+00:02:39,720 --> 00:02:42,717
+evaluating risk scores against a simple baseline,
+
+44
+00:02:42,717 --> 00:02:44,981
+and recording who approved an action.
+
+45
+00:02:47,181 --> 00:02:50,544
+As later events arrive, the team can review what changed and
+
+46
+00:02:50,544 --> 00:02:52,337
+decide what to investigate next.

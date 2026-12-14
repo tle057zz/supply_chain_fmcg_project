@@ -1,0 +1,26 @@
+Reading Day 2.1 batches from /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/clean ...
+Source rows: 180,519
+Order columns: 49 (excluded ['shipping_date', 'days_for_shipping_real', 'delivery_status', 'late_delivery_risk'])
+Outcome columns: 9
+Orders: 180,519 (2015-01-01T00:00:00 → 2018-01-31T23:38:00)
+Outcomes: 180,519 (2015-01-03T00:00:00 → 2018-02-06T22:14:00)
+Writing event batches (size=1000) → /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean
+
+source:            day2.1_batches:/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/clean
+order_batches:     181
+outcome_batches:   181
+release_steps:     362
+total_event_rows:  361,038
+first_order:       transactions_order_2015-01-01_0001
+first_outcome:     transactions_shipping_outcome_2015-01-03_0001
+manifest:          /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/manifest.json
+release_schedule:  /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/release_schedule.json
+
+Done. No leakage fields on order batches. Source data unchanged.
+
+=== report artifacts ===
+reports/day2_order_outcome_split_run.txt
+reports/day2_order_outcome_split_summary.json
+reports/day2_order_outcome_split_report.md
+data/batches/events/clean/manifest.json
+data/batches/events/clean/release_schedule.json

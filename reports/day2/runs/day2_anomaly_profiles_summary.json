@@ -1,0 +1,61 @@
+{
+  "captured_at": "2026-12-14T08:48:13Z",
+  "day2_task": "4_anomaly_profiles",
+  "command": "./pipelines/replay/run_build_anomaly_profiles.sh --force",
+  "profiles": {
+    "generated_at": "2026-12-14T08:48:13Z",
+    "day2_task": "4_anomaly_profiles",
+    "profiles": [
+      {
+        "name": "clean",
+        "path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean",
+        "replay_profile": "clean",
+        "description": "Unmodified order/outcome event batches from Day 2.2"
+      },
+      {
+        "name": "anomaly_delay_spike",
+        "path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike",
+        "replay_profile": "anomaly_delay_spike",
+        "description": "Clean profile + 100 late Standard Class flips in shipping_outcome sequence 0006",
+        "ground_truth": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike/ground_truth/delay_spike_outcome_0006.json",
+        "target_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "target_release_seq": 12
+      }
+    ]
+  },
+  "target_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+  "target_release_seq": 12,
+  "spike_stats": {
+    "row_count": 1000,
+    "flip_count": 100,
+    "shipping_mode": "Standard Class",
+    "before": {
+      "late_records": 582,
+      "late_rate": 0.582,
+      "standard_class_rows": 605,
+      "standard_class_late": 244,
+      "standard_class_late_rate": 0.403306
+    },
+    "after": {
+      "late_records": 682,
+      "late_rate": 0.682,
+      "standard_class_rows": 605,
+      "standard_class_late": 344,
+      "standard_class_late_rate": 0.568595
+    },
+    "delta_late_records": 100,
+    "delta_late_rate_pp": 10.0
+  },
+  "clean_checksum_unchanged": "sha256:25d326a3810d7012df26c48380a4ea311b2cec7d03013534b3d340b8b2737c9f",
+  "anomaly_checksum": "sha256:ac627f5fef90190968805c8130edb057e3da981b49606e671a8338eeacd8f81b",
+  "checksums_differ": true,
+  "ground_truth_path": "data/batches/events/anomaly_delay_spike/ground_truth/delay_spike_outcome_0006.json",
+  "artifacts": {
+    "run_log": "reports/day2_anomaly_profiles_run.txt",
+    "summary_json": "reports/day2_anomaly_profiles_summary.json",
+    "report_md": "reports/day2_anomaly_profiles_report.md",
+    "profiles_index": "data/batches/events/profiles.json",
+    "anomaly_dir": "data/batches/events/anomaly_delay_spike",
+    "clean_dir": "data/batches/events/clean"
+  }
+}

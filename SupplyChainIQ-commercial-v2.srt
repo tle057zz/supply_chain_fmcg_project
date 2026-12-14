@@ -1,0 +1,23 @@
+1
+00:00:00,250 --> 00:00:00,250
+Orders are moving. Standard Class delays are rising. Where should your team look first?
+
+2
+00:00:07,250 --> 00:00:07,250
+Meet SupplyChainIQ, your supply chain command center.
+
+3
+00:00:13,250 --> 00:00:13,250
+We profile historical data, replay orders and outcomes separately, and validate batches before they become dashboard metrics.
+
+4
+00:00:21,250 --> 00:00:21,250
+In this simulated replay, late records spike. Risk scores help the team see which open orders need attention.
+
+5
+00:00:29,250 --> 00:00:29,250
+AI brings the evidence and a suggested next step together. Your manager reviews it, assigns an owner, and tracks the decision.
+
+6
+00:00:38,250 --> 00:00:38,250
+SupplyChainIQ. Predict smarter. Decide faster. Deliver better.

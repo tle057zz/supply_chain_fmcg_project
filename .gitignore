@@ -1,0 +1,23 @@
+# Local secrets / connection dumps (Render, etc.)
+pipelines/ingestion/.db_env
+.env
+.env.*
+
+# Replay batch payloads (derived from private source; contain PII)
+data/batches/
+
+# Demo video build cache (speech clips, timing, preview frames)
+demo_video/build/
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local agent / IDE
+.cursor/

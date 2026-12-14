@@ -1,0 +1,900 @@
+{
+  "generated_at": "2026-12-10T01:21:40Z",
+  "data_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/original",
+  "files": {
+    "transactions": {
+      "file": "DataCoSupplyChainDataset.csv",
+      "path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/original/DataCoSupplyChainDataset.csv",
+      "encoding": "latin-1",
+      "size_bytes": 95910149,
+      "size_mb": 91.47,
+      "size_label": "91.47 MB",
+      "row_count": 180519,
+      "column_count": 53,
+      "columns": [
+        "Type",
+        "Days for shipping (real)",
+        "Days for shipment (scheduled)",
+        "Benefit per order",
+        "Sales per customer",
+        "Delivery Status",
+        "Late_delivery_risk",
+        "Category Id",
+        "Category Name",
+        "Customer City",
+        "Customer Country",
+        "Customer Email",
+        "Customer Fname",
+        "Customer Id",
+        "Customer Lname",
+        "Customer Password",
+        "Customer Segment",
+        "Customer State",
+        "Customer Street",
+        "Customer Zipcode",
+        "Department Id",
+        "Department Name",
+        "Latitude",
+        "Longitude",
+        "Market",
+        "Order City",
+        "Order Country",
+        "Order Customer Id",
+        "order date (DateOrders)",
+        "Order Id",
+        "Order Item Cardprod Id",
+        "Order Item Discount",
+        "Order Item Discount Rate",
+        "Order Item Id",
+        "Order Item Product Price",
+        "Order Item Profit Ratio",
+        "Order Item Quantity",
+        "Sales",
+        "Order Item Total",
+        "Order Profit Per Order",
+        "Order Region",
+        "Order State",
+        "Order Status",
+        "Order Zipcode",
+        "Product Card Id",
+        "Product Category Id",
+        "Product Description",
+        "Product Image",
+        "Product Name",
+        "Product Price",
+        "Product Status",
+        "shipping date (DateOrders)",
+        "Shipping Mode"
+      ],
+      "blank_columns": [
+        {
+          "column": "Product Description",
+          "blank_count": 180519,
+          "blank_pct": 100.0
+        },
+        {
+          "column": "Order Zipcode",
+          "blank_count": 155679,
+          "blank_pct": 86.2397
+        },
+        {
+          "column": "Customer Lname",
+          "blank_count": 8,
+          "blank_pct": 0.0044
+        },
+        {
+          "column": "Customer Zipcode",
+          "blank_count": 3,
+          "blank_pct": 0.0017
+        }
+      ],
+      "keys": [
+        {
+          "column": "Order Id",
+          "present": true,
+          "distinct": 65752,
+          "distinct_pct": 36.4239,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Order Item Id",
+          "present": true,
+          "distinct": 180519,
+          "distinct_pct": 100.0,
+          "nulls": 0,
+          "unique": true
+        },
+        {
+          "column": "Customer Id",
+          "present": true,
+          "distinct": 20652,
+          "distinct_pct": 11.4403,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Order Customer Id",
+          "present": true,
+          "distinct": 20652,
+          "distinct_pct": 11.4403,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Product Card Id",
+          "present": true,
+          "distinct": 118,
+          "distinct_pct": 0.0654,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Order Item Cardprod Id",
+          "present": true,
+          "distinct": 118,
+          "distinct_pct": 0.0654,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Category Id",
+          "present": true,
+          "distinct": 51,
+          "distinct_pct": 0.0283,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Department Id",
+          "present": true,
+          "distinct": 11,
+          "distinct_pct": 0.0061,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Product Category Id",
+          "present": true,
+          "distinct": 51,
+          "distinct_pct": 0.0283,
+          "nulls": 0,
+          "unique": false
+        }
+      ],
+      "dates": [
+        {
+          "column": "order date (DateOrders)",
+          "present": true,
+          "parsed": 180519,
+          "fail": 0,
+          "blank": 0,
+          "min": "2015-01-01 00:00:00",
+          "max": "2018-01-31 23:38:00",
+          "format_observed": "M/D/YYYY H:MM"
+        },
+        {
+          "column": "shipping date (DateOrders)",
+          "present": true,
+          "parsed": 180519,
+          "fail": 0,
+          "blank": 0,
+          "min": "2015-01-03 00:00:00",
+          "max": "2018-02-06 22:14:00",
+          "format_observed": "M/D/YYYY H:MM"
+        }
+      ],
+      "pii": [
+        {
+          "column": "Customer Email",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 180519,
+          "email_like_count": 0,
+          "fully_masked": true,
+          "top_values": [
+            {
+              "value": "XXXXXXXXX",
+              "count": 180519
+            }
+          ]
+        },
+        {
+          "column": "Customer Fname",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 65150
+            },
+            {
+              "value": "[redacted]",
+              "count": 1835
+            },
+            {
+              "value": "[redacted]",
+              "count": 1759
+            },
+            {
+              "value": "[redacted]",
+              "count": 1680
+            },
+            {
+              "value": "[redacted]",
+              "count": 1625
+            }
+          ]
+        },
+        {
+          "column": "Customer Lname",
+          "present": true,
+          "nonempty": 180511,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 64104
+            },
+            {
+              "value": "[redacted]",
+              "count": 989
+            },
+            {
+              "value": "[redacted]",
+              "count": 909
+            },
+            {
+              "value": "[redacted]",
+              "count": 869
+            },
+            {
+              "value": "[redacted]",
+              "count": 859
+            }
+          ]
+        },
+        {
+          "column": "Customer Password",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 180519,
+          "email_like_count": 0,
+          "fully_masked": true,
+          "top_values": [
+            {
+              "value": "XXXXXXXXX",
+              "count": 180519
+            }
+          ]
+        },
+        {
+          "column": "Customer Street",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 124
+            },
+            {
+              "value": "[redacted]",
+              "count": 117
+            },
+            {
+              "value": "[redacted]",
+              "count": 116
+            },
+            {
+              "value": "[redacted]",
+              "count": 113
+            },
+            {
+              "value": "[redacted]",
+              "count": 110
+            }
+          ]
+        },
+        {
+          "column": "Customer City",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 66770
+            },
+            {
+              "value": "[redacted]",
+              "count": 3885
+            },
+            {
+              "value": "[redacted]",
+              "count": 3417
+            },
+            {
+              "value": "[redacted]",
+              "count": 3412
+            },
+            {
+              "value": "[redacted]",
+              "count": 1816
+            }
+          ]
+        },
+        {
+          "column": "Customer State",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 69373
+            },
+            {
+              "value": "[redacted]",
+              "count": 29223
+            },
+            {
+              "value": "[redacted]",
+              "count": 11327
+            },
+            {
+              "value": "[redacted]",
+              "count": 9103
+            },
+            {
+              "value": "[redacted]",
+              "count": 7631
+            }
+          ]
+        },
+        {
+          "column": "Customer Zipcode",
+          "present": true,
+          "nonempty": 180516,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 66770
+            },
+            {
+              "value": "[redacted]",
+              "count": 337
+            },
+            {
+              "value": "[redacted]",
+              "count": 334
+            },
+            {
+              "value": "[redacted]",
+              "count": 297
+            },
+            {
+              "value": "[redacted]",
+              "count": 292
+            }
+          ]
+        },
+        {
+          "column": "Customer Country",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "EE. UU.",
+              "count": 111146
+            },
+            {
+              "value": "Puerto Rico",
+              "count": 69373
+            }
+          ]
+        },
+        {
+          "column": "Latitude",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 417
+            },
+            {
+              "value": "[redacted]",
+              "count": 370
+            },
+            {
+              "value": "[redacted]",
+              "count": 300
+            },
+            {
+              "value": "[redacted]",
+              "count": 280
+            },
+            {
+              "value": "[redacted]",
+              "count": 270
+            }
+          ]
+        },
+        {
+          "column": "Longitude",
+          "present": true,
+          "nonempty": 180519,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 3821
+            },
+            {
+              "value": "[redacted]",
+              "count": 3523
+            },
+            {
+              "value": "[redacted]",
+              "count": 3522
+            },
+            {
+              "value": "[redacted]",
+              "count": 3465
+            },
+            {
+              "value": "[redacted]",
+              "count": 3417
+            }
+          ]
+        }
+      ],
+      "distributions": {
+        "Delivery Status": [
+          {
+            "value": "Late delivery",
+            "count": 98977
+          },
+          {
+            "value": "Advance shipping",
+            "count": 41592
+          },
+          {
+            "value": "Shipping on time",
+            "count": 32196
+          },
+          {
+            "value": "Shipping canceled",
+            "count": 7754
+          }
+        ],
+        "Late_delivery_risk": [
+          {
+            "value": "1",
+            "count": 98977
+          },
+          {
+            "value": "0",
+            "count": 81542
+          }
+        ],
+        "Shipping Mode": [
+          {
+            "value": "Standard Class",
+            "count": 107752
+          },
+          {
+            "value": "Second Class",
+            "count": 35216
+          },
+          {
+            "value": "First Class",
+            "count": 27814
+          },
+          {
+            "value": "Same Day",
+            "count": 9737
+          }
+        ],
+        "Market": [
+          {
+            "value": "LATAM",
+            "count": 51594
+          },
+          {
+            "value": "Europe",
+            "count": 50252
+          },
+          {
+            "value": "Pacific Asia",
+            "count": 41260
+          },
+          {
+            "value": "USCA",
+            "count": 25799
+          },
+          {
+            "value": "Africa",
+            "count": 11614
+          }
+        ],
+        "Type": [
+          {
+            "value": "DEBIT",
+            "count": 69295
+          },
+          {
+            "value": "TRANSFER",
+            "count": 49883
+          },
+          {
+            "value": "PAYMENT",
+            "count": 41725
+          },
+          {
+            "value": "CASH",
+            "count": 19616
+          }
+        ]
+      },
+      "examples": {
+        "Type": [
+          "DEBIT",
+          "TRANSFER",
+          "CASH"
+        ],
+        "Days for shipping (real)": [
+          "3",
+          "5",
+          "4"
+        ],
+        "Days for shipment (scheduled)": [
+          "4",
+          "4",
+          "4"
+        ],
+        "Benefit per order": [
+          "91.25",
+          "-249.0899963",
+          "-247.7799988"
+        ],
+        "Sales per customer": [
+          "314.6400146",
+          "311.3599854",
+          "309.7200012"
+        ],
+        "Delivery Status": [
+          "Advance shipping",
+          "Late delivery",
+          "Shipping on time"
+        ],
+        "Late_delivery_risk": [
+          "0",
+          "1",
+          "0"
+        ],
+        "Category Id": [
+          "73",
+          "73",
+          "73"
+        ],
+        "Category Name": [
+          "Sporting Goods",
+          "Sporting Goods",
+          "Sporting Goods"
+        ],
+        "Customer City": [
+          "[redacted]",
+          "[redacted]",
+          "[redacted]"
+        ],
+        "Customer Country": [
+          "Puerto Rico",
+          "Puerto Rico",
+          "EE. UU."
+        ],
+        "Customer Email": [
+          "XXXXXXXXX",
+          "XXXXXXXXX",
+          "XXXXXXXXX"
+        ],
+        "Customer Fname": [
+          "[redacted]",
+          "[redacted]",
+          "[redacted]"
+        ],
+        "Customer Id": [
+          "20755",
+          "19492",
+          "19491"
+        ],
+        "Customer Lname": [
+          "[redacted]",
+          "[redacted]",
+          "[redacted]"
+        ]
+      }
+    },
+    "dictionary": {
+      "file": "DescriptionDataCoSupplyChain.csv",
+      "path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/original/DescriptionDataCoSupplyChain.csv",
+      "encoding": "latin-1",
+      "size_bytes": 3444,
+      "size_mb": 0.0,
+      "size_label": "3.4 KB",
+      "row_count": 52,
+      "column_count": 2,
+      "columns": [
+        "FIELDS",
+        "DESCRIPTION"
+      ],
+      "blank_columns": [],
+      "keys": [
+        {
+          "column": "FIELDS",
+          "present": true,
+          "distinct": 52,
+          "distinct_pct": 100.0,
+          "nulls": 0,
+          "unique": true
+        }
+      ],
+      "dates": [],
+      "pii": [],
+      "distributions": {},
+      "examples": {
+        "FIELDS": [
+          "Type",
+          "Days for shipping (real)",
+          "Days for shipment (scheduled)"
+        ],
+        "DESCRIPTION": [
+          ":  Type of transaction made",
+          ":  Actual shipping days of the purchased product",
+          ":  Days of scheduled delivery of the purchased product"
+        ]
+      }
+    },
+    "access_logs": {
+      "file": "tokenized_access_logs.csv",
+      "path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/original/tokenized_access_logs.csv",
+      "encoding": "latin-1",
+      "size_bytes": 95446364,
+      "size_mb": 91.02,
+      "size_label": "91.02 MB",
+      "row_count": 469977,
+      "column_count": 8,
+      "columns": [
+        "Product",
+        "Category",
+        "Date",
+        "Month",
+        "Hour",
+        "Department",
+        "ip",
+        "url"
+      ],
+      "blank_columns": [],
+      "keys": [
+        {
+          "column": "Product",
+          "present": true,
+          "distinct": 76,
+          "distinct_pct": 0.0162,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "Category",
+          "present": true,
+          "distinct": 33,
+          "distinct_pct": 0.007,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "ip",
+          "present": true,
+          "distinct": 3340,
+          "distinct_pct": 0.7107,
+          "nulls": 0,
+          "unique": false
+        },
+        {
+          "column": "url",
+          "present": true,
+          "distinct": 152,
+          "distinct_pct": 0.0323,
+          "nulls": 0,
+          "unique": false
+        }
+      ],
+      "dates": [
+        {
+          "column": "Date",
+          "present": true,
+          "parsed": 469977,
+          "fail": 0,
+          "blank": 0,
+          "min": "2017-09-01 06:00:00",
+          "max": "2018-01-31 23:58:00",
+          "format_observed": "M/D/YYYY H:MM"
+        }
+      ],
+      "pii": [
+        {
+          "column": "ip",
+          "present": true,
+          "nonempty": 469977,
+          "masked_count": 0,
+          "email_like_count": 0,
+          "fully_masked": false,
+          "top_values": [
+            {
+              "value": "[redacted]",
+              "count": 566
+            },
+            {
+              "value": "[redacted]",
+              "count": 557
+            },
+            {
+              "value": "[redacted]",
+              "count": 516
+            },
+            {
+              "value": "[redacted]",
+              "count": 514
+            },
+            {
+              "value": "[redacted]",
+              "count": 514
+            }
+          ]
+        }
+      ],
+      "distributions": {},
+      "examples": {
+        "Product": [
+          "adidas Brazuca 2017 Official Match Ball",
+          "The North Face Women's Recon Backpack",
+          "adidas Kids' RG III Mid Football Cleat"
+        ],
+        "Category": [
+          "baseball & softball",
+          "hunting & shooting",
+          "featured shops"
+        ],
+        "Date": [
+          "9/1/2017 6:00",
+          "9/1/2017 6:00",
+          "9/1/2017 6:00"
+        ],
+        "Month": [
+          "Sep",
+          "Sep",
+          "Sep"
+        ],
+        "Hour": [
+          "6",
+          "6",
+          "6"
+        ],
+        "Department": [
+          "fitness",
+          "fan shop",
+          "apparel"
+        ],
+        "ip": [
+          "[redacted]",
+          "[redacted]",
+          "[redacted]"
+        ],
+        "url": [
+          "/department/fitness/category/baseball%20&%20softball/product/adidas%20Brazuca%202017%20Official%20Match%20Ball",
+          "/department/fan%20shop/category/hunting%20&%20shooting/product/The%20North%20Face%20Women's%20Recon%20Backpack",
+          "/department/apparel/category/featured%20shops/product/adidas%20Kids'%20RG%20III%20Mid%20Football%20Cleat"
+        ]
+      }
+    }
+  },
+  "transaction_extras": {
+    "equality_checks": [
+      {
+        "pair": "Customer Id==Order Customer Id",
+        "equal_rows": 180519,
+        "row_count": 180519,
+        "all_equal": true
+      },
+      {
+        "pair": "Product Card Id==Order Item Cardprod Id",
+        "equal_rows": 180519,
+        "row_count": 180519,
+        "all_equal": true
+      },
+      {
+        "pair": "Category Id==Product Category Id",
+        "equal_rows": 180519,
+        "row_count": 180519,
+        "all_equal": true
+      }
+    ],
+    "order_grain": {
+      "distinct_orders": 65752,
+      "orders_with_multiple_items": 45902,
+      "items_per_order_top": [
+        {
+          "items": 1,
+          "order_count": 19850
+        },
+        {
+          "items": 4,
+          "order_count": 11704
+        },
+        {
+          "items": 2,
+          "order_count": 11447
+        },
+        {
+          "items": 3,
+          "order_count": 11398
+        },
+        {
+          "items": 5,
+          "order_count": 11353
+        }
+      ]
+    },
+    "dictionary_alignment": {
+      "dictionary_fields": 52,
+      "in_txn_not_dict": [
+        "Order Zipcode",
+        "shipping date (DateOrders)"
+      ],
+      "in_dict_not_txn": [
+        "Shipping date (DateOrders)"
+      ]
+    },
+    "product_overlap_with_logs": {
+      "txn_product_count": 118,
+      "log_product_count": 76,
+      "overlap_count": 72,
+      "log_only_sample": [
+        "TaylorMade 2017 Purelite Stand Bag",
+        "Top Flite Women's 2017 XL Hybrid",
+        "adidas Brazuca 2017 Official Match Ball",
+        "adidas Kids' RG III Mid Football Cleat"
+      ],
+      "txn_only_sample": [
+        "Adult dog supplies",
+        "Baby sweater",
+        "Bowflex SelectTech 1090 Dumbbells",
+        "Brooks Women's Ghost 6 Running Shoe",
+        "CDs of rock"
+      ]
+    }
+  }
+}

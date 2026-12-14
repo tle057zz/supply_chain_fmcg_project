@@ -1,0 +1,106 @@
+{
+  "captured_at": "2026-12-12T12:06:24Z",
+  "day2_task": "3_checkpoint_watermark",
+  "commands": [
+    "reset --to-seq 0 --clear-incoming",
+    "status",
+    "next --dry-run",
+    "next --count 3",
+    "status",
+    "next --count 2",
+    "status"
+  ],
+  "demo_intent": "Release 3 steps, stop, then resume 2 more from persisted checkpoint to prove restartability without redoing prior batches.",
+  "checkpoint": {
+    "schema_version": "replay_checkpoint_v0",
+    "profile": "clean",
+    "schedule_path": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean/release_schedule.json",
+    "events_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/clean",
+    "incoming_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/clean",
+    "last_release_seq": 5,
+    "last_batch_id": "transactions_order_2015-01-12_0003",
+    "watermark": "2015-01-18T14:51:00",
+    "total_steps": 362,
+    "released_count": 5,
+    "status": "ready",
+    "updated_at": "2026-12-12T12:06:24Z",
+    "notes": "Watermark is null until the first accepted release. Replay advances by release_seq from release_schedule.json."
+  },
+  "released_in_demo": 5,
+  "watermark_after_demo": "2015-01-18T14:51:00",
+  "last_release_seq_after_demo": 5,
+  "total_schedule_steps": 362,
+  "incoming_files": [
+    "transactions_order_2015-01-01_0001.csv",
+    "transactions_order_2015-01-01_0001.release.json",
+    "transactions_order_2015-01-06_0002.csv",
+    "transactions_order_2015-01-06_0002.release.json",
+    "transactions_order_2015-01-12_0003.csv",
+    "transactions_order_2015-01-12_0003.release.json",
+    "transactions_shipping_outcome_2015-01-03_0001.csv",
+    "transactions_shipping_outcome_2015-01-03_0001.release.json",
+    "transactions_shipping_outcome_2015-01-10_0002.csv",
+    "transactions_shipping_outcome_2015-01-10_0002.release.json"
+  ],
+  "incoming_payload_count": 5,
+  "history_accepted_tail": [
+    {
+      "action": "release_accepted",
+      "at": "2026-12-12T12:06:24Z",
+      "batch_id": "transactions_order_2015-01-01_0001",
+      "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff",
+      "event_type": "order",
+      "release_seq": 1,
+      "row_count": 1000,
+      "watermark_after": "2015-01-06T20:50:00"
+    },
+    {
+      "action": "release_accepted",
+      "at": "2026-12-12T12:06:24Z",
+      "batch_id": "transactions_shipping_outcome_2015-01-03_0001",
+      "checksum": "sha256:badd5b98296e554853bbc7eabb6a93af6cbf4a682d4053febb0a82d8429f96d8",
+      "event_type": "shipping_outcome",
+      "release_seq": 2,
+      "row_count": 1000,
+      "watermark_after": "2015-01-10T10:30:00"
+    },
+    {
+      "action": "release_accepted",
+      "at": "2026-12-12T12:06:24Z",
+      "batch_id": "transactions_order_2015-01-06_0002",
+      "checksum": "sha256:2bf3f26f52749f4e67efa95b2fe837a68e82cd565bbfbace3a57f48ac54c91e4",
+      "event_type": "order",
+      "release_seq": 3,
+      "row_count": 1000,
+      "watermark_after": "2015-01-12T18:43:00"
+    },
+    {
+      "action": "release_accepted",
+      "at": "2026-12-12T12:06:24Z",
+      "batch_id": "transactions_shipping_outcome_2015-01-10_0002",
+      "checksum": "sha256:593586c80eb33465207dc8a61e6f57a23ee6755c83e20ceae23050dde58a04bd",
+      "event_type": "shipping_outcome",
+      "release_seq": 4,
+      "row_count": 1000,
+      "watermark_after": "2015-01-16T10:45:00"
+    },
+    {
+      "action": "release_accepted",
+      "at": "2026-12-12T12:06:24Z",
+      "batch_id": "transactions_order_2015-01-12_0003",
+      "checksum": "sha256:2f1b0d9612015c6b6d14e8d0e0d179a0284b5ff11a725a604c4ce4188bd9cda3",
+      "event_type": "order",
+      "release_seq": 5,
+      "row_count": 1000,
+      "watermark_after": "2015-01-18T14:51:00"
+    }
+  ],
+  "artifacts": {
+    "run_log": "reports/day2_checkpoint_watermark_run.txt",
+    "summary_json": "reports/day2_checkpoint_watermark_summary.json",
+    "report_md": "reports/day2_checkpoint_watermark_report.md",
+    "checkpoint": "data/batches/events/clean/checkpoint.json",
+    "history": "data/batches/events/clean/release_history.jsonl",
+    "incoming_dir": "data/batches/incoming/clean"
+  }
+}

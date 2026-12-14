@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SupplyChainIQ | Day 1–2 Build Progress</title>
+  <link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+  <div class="shell" data-report-tabs>
+    <header class="hero">
+      <p class="project">SupplyChainIQ</p>
+      <h1>Build progress — Days 1 &amp; 2</h1>
+      <p class="lede">Tabbed results and reasoning for the P1 baseline and batch-replay design. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
+      <div class="status-row">
+        <span class="chip ok">Day 1 complete</span>
+        <span class="chip ok">Day 2 complete (2.1–2.4)</span>
+        <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
+      </div>
+    </header>
+
+    <nav class="site-nav" aria-label="Report pages">
+      <a href="index.html">Hub</a>
+      <a href="01-project-introduction-and-data-source.html">Project intro</a>
+      <a href="build_progress.html" aria-current="page">Days 1–2 progress</a>
+      <a href="README.md">README</a>
+    </nav>
+
+
+    <div class="tabs-day" role="tablist" aria-label="Build day">
+      <button class="tab" role="tab" id="tab-day1" aria-controls="panel-day1" aria-selected="true" data-day="day1">Day 1 · Bronze baseline</button>
+      <button class="tab" role="tab" id="tab-day2" aria-controls="panel-day2" aria-selected="false" data-day="day2">Day 2 · Replay design</button>
+    </div>
+
+    <!-- DAY 1 -->
+    <div class="day-panel" id="panel-day1" role="tabpanel" aria-labelledby="tab-day1">
+      <div class="tabs-section" role="tablist" aria-label="Day 1 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d1-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d1-profile">1.1 Profile</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d1-bronze">1.2 Bronze</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d1-kpi">1.3 KPIs</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d1-contract">1.4 Contract</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d1-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d1-overview">
+          <h2>Day 1 overview</h2>
+          <p><strong>Done when:</strong> Bronze tables match source counts; KPI list written.</p>
+          <p>Day 1 builds a <strong>trusted baseline</strong> before replay, Gold KPIs, or AI demos: know the CSVs, load Bronze once, lock metric definitions, and define the batch contract.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Task</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>1.1</td><td>Profile 3 CSVs</td><td><code>docs/Day1_Source_Profile.md</code></td></tr>
+                <tr><td>1.2</td><td>Reproducible Bronze</td><td>180,519 / 469,977 / 52 rows</td></tr>
+                <tr><td>1.3</td><td>KPI catalog v0</td><td><code>docs/Day1_KPI_Catalog_v0.md</code></td></tr>
+                <tr><td>1.4</td><td>Batch contract v0</td><td><code>docs/Day1_Batch_Contract_v0.md</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why first?</strong> Without Day 1, replay and KPIs float — no reconciled source, no metric definitions, no ingest metadata rules.</div>
+        </section>
+
+        <section class="section-panel" id="d1-profile" hidden>
+          <h2>1.1 Source profiling</h2>
+          <h3>Results</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>File</th><th>Rows</th><th>Cols</th><th>Role</th></tr></thead>
+              <tbody>
+                <tr><td><code>DataCoSupplyChainDataset.csv</code></td><td>180,519</td><td>53</td><td>Orders + shipping outcomes</td></tr>
+                <tr><td><code>tokenized_access_logs.csv</code></td><td>469,977</td><td>8</td><td>Browse / demand signal</td></tr>
+                <tr><td><code>DescriptionDataCoSupplyChain.csv</code></td><td>52</td><td>2</td><td>Data dictionary</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Grain is <strong>order item</strong>, not order: <strong>65,752</strong> distinct orders.</li>
+            <li>Order dates 2015-01-01 → 2018-01-31; shipping 2015-01-03 → 2018-02-06.</li>
+            <li>Late rate (full history): <strong>54.83%</strong> (98,977 / 180,519).</li>
+            <li>PII present (names, street, zip, lat/long; access-log IPs). Keep <code>data/original/</code> private.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Profiling prevents wrong KPI grain, sets the replay horizon, and shows shipping lags orders — why Day 2 must split event types.</div>
+          <pre>./pipelines/profiling/run_profile.sh</pre>
+        </section>
+
+        <section class="section-panel" id="d1-bronze" hidden>
+          <h2>1.2 Bronze on Render</h2>
+          <h3>Results</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Table</th><th>Expected rows</th></tr></thead>
+              <tbody>
+                <tr><td><code>bronze.order_items</code></td><td>180,519</td></tr>
+                <tr><td><code>bronze.access_logs</code></td><td>469,977</td></tr>
+                <tr><td><code>bronze.data_dictionary</code></td><td>52</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Loader replaces tables on re-run (no double rows).</li>
+            <li>DDL keeps text columns so load matches CSV; typing waits for Silver.</li>
+            <li>Credentials stay in gitignored <code>pipelines/ingestion/.db_env</code>.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> One-shot seed answers “is data complete?” It is <em>not</em> the scheduled demo feed — Day 2 batches simulate arrivals. Render is the shared source of truth after load.</div>
+          <pre>python3 pipelines/ingestion/load_bronze_render.py
+python3 pipelines/ingestion/check_bronze_render.py</pre>
+        </section>
+
+        <section class="section-panel" id="d1-kpi" hidden>
+          <h2>1.3 KPI catalog v0</h2>
+          <h3>Full-history reference totals</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>KPI</th><th>Formula (v0)</th><th>Reference</th></tr></thead>
+              <tbody>
+                <tr><td>orders</td><td><code>COUNT(DISTINCT order_id)</code></td><td>65,752</td></tr>
+                <tr><td>units</td><td><code>SUM(order_item_quantity)</code></td><td>384,079</td></tr>
+                <tr><td>revenue</td><td><code>SUM(order_item_total)</code></td><td>33,054,402.38</td></tr>
+                <tr><td>profit</td><td><code>SUM(order_profit_per_order)</code></td><td>3,966,902.97</td></tr>
+                <tr><td>late_shipping_rate</td><td>late items / items</td><td>54.83%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Reasoning:</strong> Gold/UI/AI must cite one definition set. Net revenue uses <code>Order Item Total</code> (not gross <code>Sales</code>). Late rate is an <em>outcome</em> metric — it should only move when shipping outcomes are known.</div>
+          <p>Detail: <code>docs/Day1_KPI_Catalog_v0.md</code></p>
+        </section>
+
+        <section class="section-panel" id="d1-contract" hidden>
+          <h2>1.4 Batch contract v0</h2>
+          <p>Every released chunk must carry: <code>batch_id</code>, <code>checksum</code> (<code>sha256:</code>), <code>row_count</code>, event time range, <code>ingestion_time</code>, <code>event_type</code>, <code>replay_profile</code>.</p>
+          <ul>
+            <li>Two clocks: <strong>event time</strong> (business) vs <strong>ingestion time</strong> (ops).</li>
+            <li>Order vs shipping-outcome rules (no future outcomes on order events).</li>
+            <li>Accept/reject gate for Day 3 ingest.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Day 2 file splits and Day 3 idempotent ingest need shared metadata. Checksums detect “same batch twice.”</div>
+          <p>Detail: <code>docs/Day1_Batch_Contract_v0.md</code></p>
+        </section>
+
+        <section class="section-panel" id="d1-artifacts" hidden>
+          <h2>Day 1 artifacts</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Artifact</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Source profile</td><td><code>docs/Day1_Source_Profile.md</code></td></tr>
+                <tr><td>Profile JSON</td><td><code>source_profile.json</code></td></tr>
+                <tr><td>KPI catalog</td><td><code>docs/Day1_KPI_Catalog_v0.md</code></td></tr>
+                <tr><td>Batch contract</td><td><code>docs/Day1_Batch_Contract_v0.md</code></td></tr>
+                <tr><td>Markdown report</td><td><code>day1/Day1_Build_Report.md</code></td></tr>
+                <tr><td>Intro HTML</td><td><code>reports/01-project-introduction-and-data-source.html</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Left for later: chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold KPIs (Day 4).</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div class="day-panel" id="panel-day2" role="tabpanel" aria-labelledby="tab-day2" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 2 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d2-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d2-21">2.1 Batches</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d2-22">2.2 Order/Outcome</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d2-23">2.3 Checkpoint</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d2-24">2.4 Anomaly</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d2-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d2-overview">
+          <h2>Day 2 overview</h2>
+          <p><strong>Done when:</strong> Release batch N, then N+1, without future leakage at order time.</p>
+          <p>Day 1 loaded all history once. Day 2 designs the <strong>simulated source feed</strong> for:</p>
+          <pre>Release next batch → validate → refresh KPIs → detect anomaly → UI</pre>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Task</th><th>Status</th><th>Primary output</th></tr></thead>
+              <tbody>
+                <tr><td>2.1 Chronological ~1k batches</td><td>Done</td><td><code>data/batches/clean/</code></td></tr>
+                <tr><td>2.2 Order vs outcome split</td><td>Done</td><td><code>data/batches/events/clean/</code></td></tr>
+                <tr><td>2.3 Checkpoint / watermark</td><td>Done</td><td><code>checkpoint.json</code></td></tr>
+                <tr><td>2.4 Clean + anomaly profiles</td><td>Done</td><td><code>anomaly_delay_spike/</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why batches from Bronze?</strong> Bronze = “is data complete?” Batches = “what arrives next?” Generating from Render keeps one source of truth and still yields checksummed release files.</div>
+        </section>
+
+        <section class="section-panel" id="d2-21" hidden>
+          <h2>2.1 Chronological batches</h2>
+          <h3>Results</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Source</td><td>Render <code>bronze.order_items</code></td></tr>
+                <tr><td>Rows</td><td>180,519</td></tr>
+                <tr><td>Batches</td><td><strong>181</strong> (~1,000; last 519)</td></tr>
+                <tr><td>First → last</td><td><code>…_0001</code> → <code>…_0181</code></td></tr>
+                <tr><td>Order date range</td><td>2015-01-01 → 2018-01-31</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Reasoning:</strong> ~1k-row chunks match the plan’s ~181-batch demo cadence. Sorting by order date makes replay chronological. Interim <code>event_type=transaction</code> until 2.2.</div>
+          <pre>./pipelines/replay/run_split_batches.sh</pre>
+        </section>
+
+        <section class="section-panel" id="d2-22" hidden>
+          <h2>2.2 Order vs shipping-outcome split</h2>
+          <h3>Results</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Order / outcome events</td><td>180,519 each</td></tr>
+                <tr><td>Order / outcome batches</td><td>181 each</td></tr>
+                <tr><td>Release steps</td><td><strong>362</strong></td></tr>
+                <tr><td>Leakage check</td><td><strong>PASS</strong></td></tr>
+                <tr><td>Outcome time range</td><td>2015-01-03 → 2018-02-06</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Excluded from orders:</strong> <code>shipping_date</code>, <code>days_for_shipping_real</code>, <code>delivery_status</code>, <code>late_delivery_risk</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> Late/delivery labels are unknown at checkout. Risk models and open-order UI must not see them early. Outcomes start two days after first orders — the schedule mirrors that lag.</div>
+          <pre>./pipelines/replay/run_split_order_outcome.sh</pre>
+        </section>
+
+        <section class="section-panel" id="d2-23" hidden>
+          <h2>2.3 Checkpoint / watermark</h2>
+          <p><strong>Restartable releaser:</strong> release the next batch, remember progress; on stop/fail, continue — don’t restart from batch 1.</p>
+          <h3>Demo results</h3>
+          <p>reset → dry-run → release 3 → stop → resume 2 more</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Field</th><th>After demo</th></tr></thead>
+              <tbody>
+                <tr><td>last_release_seq</td><td><strong>5 / 362</strong></td></tr>
+                <tr><td>watermark</td><td><code>2015-01-18T14:51:00</code></td></tr>
+                <tr><td>incoming CSVs</td><td>5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Reasoning:</strong> Demos and failed runs need resume semantics. Checksum gate starts enforcing the Day 1 contract. Watermark is the demo “as of” clock; gating uses contiguous <code>release_seq</code> because order/outcome windows overlap.</div>
+          <pre>./pipelines/replay/run_replay_checkpoint.sh status
+./pipelines/replay/run_replay_checkpoint.sh next --count 3</pre>
+        </section>
+
+        <section class="section-panel" id="d2-24" hidden>
+          <h2>2.4 Clean + anomaly profiles</h2>
+          <h3>Delay spike on outcome batch 0006 (release seq 12)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>Clean</th><th>Anomaly</th></tr></thead>
+              <tbody>
+                <tr><td>Late records</td><td>582</td><td><strong>682</strong></td></tr>
+                <tr><td>Late rate</td><td>58.20%</td><td><strong>68.20%</strong> (+10 pp)</td></tr>
+                <tr><td>Standard Class late</td><td>244</td><td><strong>344</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>+100 Standard Class flips (deterministic by <code>order_item_id</code>).</li>
+            <li>Clean checksum unchanged; anomaly checksum differs.</li>
+            <li>Ground truth is evaluation-only — not for runtime detectors.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Day 8/9 need a known late-rate jump when that batch lands. Separate profiles keep a clean baseline for comparison.</div>
+          <pre>./pipelines/replay/run_build_anomaly_profiles.sh --force</pre>
+        </section>
+
+        <section class="section-panel" id="d2-artifacts" hidden>
+          <h2>Day 2 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>2.1 batches</td><td><code>data/batches/clean/</code></td></tr>
+                <tr><td>2.2–2.3 clean events</td><td><code>data/batches/events/clean/</code></td></tr>
+                <tr><td>2.4 anomaly profile</td><td><code>data/batches/events/anomaly_delay_spike/</code></td></tr>
+                <tr><td>Profile index</td><td><code>data/batches/events/profiles.json</code></td></tr>
+                <tr><td>Markdown report</td><td><code>day2/Day2_Build_Report.md</code></td></tr>
+                <tr><td>Run captures</td><td><code>day2/runs/day2_*</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Next (Day 3):</strong> idempotent per-batch ingest, Silver typing, validation + quarantine, retry without duplicates.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-links">
+      Also: <a href="day1/Day1_Build_Report.md">Day 1 markdown</a> ·
+      <a href="day2/Day2_Build_Report.md">Day 2 markdown</a> ·
+      <a href="day2/runs/">Day 2 run captures</a> ·
+      <a href="index.html">Reports hub</a>
+    </p>
+  </div>
+
+  <script src="assets/tabs.js"></script>
+</body>
+</html>
