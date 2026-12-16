@@ -1,0 +1,63 @@
+{
+  "captured_at": "2026-12-16T01:24:49Z",
+  "day3_task": "3_validation_quarantine",
+  "demo_intent": "Validate clean batches (0 quarantine), inject DQ demo violations, reconcile accepted+quarantined, restore clean.",
+  "commands": [
+    "./pipelines/silver/run_build_silver.sh --replace --all",
+    "./pipelines/silver/run_build_silver.sh --replace --batch-id transactions_order_2015-01-01_0001 --inject-violations",
+    "./pipelines/silver/run_build_silver.sh --replace --batch-id transactions_order_2015-01-01_0001"
+  ],
+  "results": {
+    "step1_clean_all": {
+      "quarantine": 0,
+      "order_events": 3000,
+      "shipping_outcomes": 2000,
+      "each_batch_accepted": 1000
+    },
+    "step2_inject_violations": {
+      "batch_id": "transactions_order_2015-01-01_0001",
+      "accepted_count": 995,
+      "quarantined_count": 5,
+      "reconcile_ok": true,
+      "reason_codes": [
+        "missing_order_id",
+        "missing_order_item_id",
+        "negative_quantity",
+        "missing_or_invalid_order_date",
+        "duplicate_order_item_id_in_batch"
+      ]
+    },
+    "step4_restore_clean": {
+      "accepted_count": 1000,
+      "quarantined_count": 0,
+      "order_events_total": 3000,
+      "quarantine_total": 0
+    }
+  },
+  "validation_rules_v0": {
+    "order": [
+      "missing_order_item_id",
+      "missing_order_id",
+      "missing_or_invalid_order_date",
+      "missing_or_invalid_quantity",
+      "negative_quantity",
+      "missing_or_invalid_order_item_total",
+      "duplicate_order_item_id_in_batch"
+    ],
+    "shipping_outcome": [
+      "missing_order_item_id",
+      "missing_order_id",
+      "missing_or_invalid_shipping_date",
+      "missing_or_invalid_late_delivery_risk",
+      "duplicate_order_item_id_in_batch"
+    ]
+  },
+  "artifacts": {
+    "run_log": "reports/day3/runs/day3_quarantine_run.txt",
+    "summary_json": "reports/day3/runs/day3_quarantine_summary.json",
+    "report_md": "reports/day3/runs/day3_quarantine_report.md",
+    "ddl": "pipelines/silver/002_silver_quarantine.sql",
+    "rules": "pipelines/silver/validate_rules.py",
+    "builder": "pipelines/silver/build_silver.py"
+  }
+}

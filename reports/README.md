@@ -10,7 +10,7 @@ open reports/index.html
 |---|---|
 | [`index.html`](index.html) | Hub |
 | [`01-project-introduction-and-data-source.html`](01-project-introduction-and-data-source.html) | Project intro + source (tabbed) |
-| [`build_progress.html`](build_progress.html) | Day 1–2 results & reasoning (tabbed) |
+| [`build_progress.html`](build_progress.html) | Day 1–3 results & reasoning (tabbed) |
 
 ## Layout
 
@@ -25,6 +25,8 @@ reports/
   day1/Day1_Build_Report.md
   day2/Day2_Build_Report.md
   day2/runs/                                     # captured logs / JSON / short notes
+  day3/Day3_Build_Report.md
+  day3/runs/                                     # Day 3 captured logs / JSON / short notes
 ```
 
 ## Markdown archives
@@ -33,6 +35,7 @@ reports/
 |---|---|
 | 1 | [`day1/Day1_Build_Report.md`](day1/Day1_Build_Report.md) |
 | 2 | [`day2/Day2_Build_Report.md`](day2/Day2_Build_Report.md) |
+| 3 | [`day3/Day3_Build_Report.md`](day3/Day3_Build_Report.md) |
 
 ## Day 2 run captures
 
@@ -41,6 +44,15 @@ reports/
 | 2.2 Order/outcome | `day2/runs/day2_order_outcome_split_*` |
 | 2.3 Checkpoint | `day2/runs/day2_checkpoint_watermark_*` |
 | 2.4 Anomaly | `day2/runs/day2_anomaly_profiles_*` |
+
+## Day 3 run captures
+
+| Task | Folder files |
+|---|---|
+| 3.1 Idempotent Bronze ingest | `day3/runs/day3_bronze_batch_ingest_*` |
+| 3.2 Silver typing | `day3/runs/day3_silver_typing_*` |
+| 3.3 Validation + quarantine | `day3/runs/day3_quarantine_*` |
+| 3.4 Retry no duplicates | `day3/runs/day3_retry_idempotency_*` |
 
 ## Related docs (outside this folder)
 

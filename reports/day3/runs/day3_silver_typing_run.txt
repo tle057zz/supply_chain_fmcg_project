@@ -1,0 +1,116 @@
+=== Day 3.2 Silver typing / standardization run ===
+captured_at_utc: 2026-12-16T01:05:20Z
+demo_intent: Publish all accepted Bronze batches to typed Silver; retry --all must skip without duplicating.
+command_sequence: --all -> --all (expect skip)
+
+----- 1) --all (first publish) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL...
+Selected 5 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=published  {"batch_id": "transactions_order_2015-01-01_0001", "event_type": "order", "row_count": 1000, "null_key_count": 0, "seconds": 2.41}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, ledger_rows=1000)
+  action=published  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "event_type": "shipping_outcome", "row_count": 1000, "null_key_count": 0, "seconds": 1.37}
+
+→ transactions_order_2015-01-06_0002 (order, ledger_rows=1000)
+  action=published  {"batch_id": "transactions_order_2015-01-06_0002", "event_type": "order", "row_count": 1000, "null_key_count": 0, "seconds": 1.21}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, ledger_rows=1000)
+  action=published  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "event_type": "shipping_outcome", "row_count": 1000, "null_key_count": 0, "seconds": 2.08}
+
+→ transactions_order_2015-01-12_0003 (order, ledger_rows=1000)
+  action=published  {"batch_id": "transactions_order_2015-01-12_0003", "event_type": "order", "row_count": 1000, "null_key_count": 0, "seconds": 2.23}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+Order typed metrics: units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 5 published/replaced, 0 skipped, 5 total
+
+----- 2) --all (expect skipped / idempotent) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL...
+Selected 5 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-01_0001", "reason": "already_published", "event_type": "order", "row_count": 1000, "null_key_count": 0}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "reason": "already_published", "event_type": "shipping_outcome", "row_count": 1000, "null_key_count": 0}
+
+→ transactions_order_2015-01-06_0002 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-06_0002", "reason": "already_published", "event_type": "order", "row_count": 1000, "null_key_count": 0}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "reason": "already_published", "event_type": "shipping_outcome", "row_count": 1000, "null_key_count": 0}
+
+→ transactions_order_2015-01-12_0003 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-12_0003", "reason": "already_published", "event_type": "order", "row_count": 1000, "null_key_count": 0}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+Order typed metrics: units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 0 published/replaced, 5 skipped, 5 total
+
+----- 3) sample typed rows -----
+sample silver.order_events:
+[
+  {
+    "batch_id": "transactions_order_2015-01-01_0001",
+    "order_item_id": 1,
+    "order_id": 1,
+    "order_date": "2015-01-01 00:00:00",
+    "order_item_quantity": 1,
+    "order_item_total": "239.9800",
+    "order_profit": "88.7900",
+    "shipping_mode": "Standard Class",
+    "market": "LATAM"
+  },
+  {
+    "batch_id": "transactions_order_2015-01-01_0001",
+    "order_item_id": 2,
+    "order_id": 2,
+    "order_date": "2015-01-01 00:21:00",
+    "order_item_quantity": 1,
+    "order_item_total": "193.9900",
+    "order_profit": "91.1800",
+    "shipping_mode": "Standard Class",
+    "market": "LATAM"
+  }
+]
+
+sample silver.shipping_outcomes:
+[
+  {
+    "batch_id": "transactions_shipping_outcome_2015-01-03_0001",
+    "order_item_id": 1,
+    "shipping_date": "2015-01-03 00:00:00",
+    "delivery_status": "Advance shipping",
+    "late_delivery_risk": false,
+    "days_for_shipping_real": 2
+  },
+  {
+    "batch_id": "transactions_shipping_outcome_2015-01-03_0001",
+    "order_item_id": 29,
+    "shipping_date": "2015-01-03 03:30:00",
+    "delivery_status": "Advance shipping",
+    "late_delivery_risk": false,
+    "days_for_shipping_real": 2
+  }
+]
+
+publish_batches:
+  transactions_order_2015-01-01_0001 type=order rows=1000 null_keys=0
+  transactions_order_2015-01-06_0002 type=order rows=1000 null_keys=0
+  transactions_order_2015-01-12_0003 type=order rows=1000 null_keys=0
+  transactions_shipping_outcome_2015-01-03_0001 type=shipping_outcome rows=1000 null_keys=0
+  transactions_shipping_outcome_2015-01-10_0002 type=shipping_outcome rows=1000 null_keys=0

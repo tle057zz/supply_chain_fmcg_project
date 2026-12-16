@@ -11,10 +11,11 @@
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
       <h1>Reports</h1>
-      <p class="lede">Short, tabbed HTML pages for Day 1–2 build progress and the project introduction. Raw run logs live under <code>day2/runs/</code>.</p>
+      <p class="lede">Short, tabbed HTML pages for Day 1–3 build progress and the project introduction. Raw run logs live under <code>day2/runs/</code> and <code>day3/runs/</code>.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete</span>
+        <span class="chip ok">Day 3 complete</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -22,7 +23,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html" aria-current="page">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html">Days 1–2 progress</a>
+      <a href="build_progress.html">Days 1–3 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -33,9 +34,9 @@
         <div class="meta">Tabbed · Day 1 context</div>
       </a>
       <a class="tile" href="build_progress.html">
-        <h2>Days 1–2 build progress</h2>
-        <p>Results and reasoning for profiling, Bronze, KPIs, contract, batches, order/outcome split, checkpoint, and anomaly spike.</p>
-        <div class="meta">Tabbed · Day 1 + Day 2</div>
+        <h2>Days 1–3 build progress</h2>
+        <p>Results and reasoning for profiling, Bronze, KPIs, contract, batches, order/outcome split, checkpoint, anomaly spike, ingest, Silver, quarantine, and retry.</p>
+        <div class="meta">Tabbed · Day 1 + 2 + 3</div>
       </a>
       <a class="tile" href="day1/Day1_Build_Report.md">
         <h2>Day 1 markdown archive</h2>
@@ -47,6 +48,11 @@
         <p>Full-text Day 2 write-up covering tasks 2.1–2.4.</p>
         <div class="meta">Markdown</div>
       </a>
+      <a class="tile" href="day3/Day3_Build_Report.md">
+        <h2>Day 3 markdown archive</h2>
+        <p>Full-text Day 3 write-up covering ingest, Silver, quarantine, and retry (3.1–3.4).</p>
+        <div class="meta">Markdown</div>
+      </a>
     </div>
 
     <div class="card hub">
@@ -54,12 +60,14 @@
       <pre>reports/
   index.html                              ← you are here
   01-project-introduction-and-data-source.html
-  build_progress.html
+  build_progress.html                     ← Days 1–3 tabs
   assets/report.css + tabs.js
   source_profile.json                     ← profiler output (do not relocate)
   day1/Day1_Build_Report.md
   day2/Day2_Build_Report.md
-  day2/runs/                              ← captured logs / summaries</pre>
+  day2/runs/                              ← Day 2 captured logs / summaries
+  day3/Day3_Build_Report.md
+  day3/runs/                              ← Day 3 captured logs / summaries</pre>
       <p>Open the hub in a browser:</p>
       <pre>open reports/index.html</pre>
     </div>
@@ -67,7 +75,8 @@
     <p class="footer-links">
       Also: <a href="../docs/10_Day_Build_Plan.md">10-day plan</a> ·
       <a href="../docs/Day1_KPI_Catalog_v0.md">KPI catalog</a> ·
-      <a href="../docs/Day1_Batch_Contract_v0.md">Batch contract</a>
+      <a href="../docs/Day1_Batch_Contract_v0.md">Batch contract</a> ·
+      <a href="day3/runs/">Day 3 runs</a>
     </p>
   </div>
 </body>

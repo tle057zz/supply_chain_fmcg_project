@@ -1,0 +1,53 @@
+{
+  "captured_at": "2026-12-16T05:17:00Z",
+  "day3_task": "4_retry_no_duplicates",
+  "demo_intent": "Re-run Bronze and Silver for the same batches; counts must not grow.",
+  "commands": [
+    "./pipelines/ingestion/run_ingest_bronze_batch.sh --all",
+    "./pipelines/ingestion/run_ingest_bronze_batch.sh --all",
+    "./pipelines/silver/run_build_silver.sh --all",
+    "./pipelines/silver/run_build_silver.sh --all"
+  ],
+  "results": {
+    "bronze_retries": {
+      "run1": {"loaded": 0, "skipped": 5},
+      "run2": {"loaded": 0, "skipped": 5}
+    },
+    "silver_retries": {
+      "run1": {"published": 0, "skipped": 5},
+      "run2": {"published": 0, "skipped": 5}
+    }
+  },
+  "baseline_counts": {
+    "bronze.ingest_batches": 5,
+    "bronze.order_events": 3000,
+    "bronze.shipping_outcomes": 2000,
+    "silver.publish_batches": 5,
+    "silver.order_events": 3000,
+    "silver.shipping_outcomes": 2000,
+    "silver.quarantine": 0
+  },
+  "final_counts": {
+    "bronze.ingest_batches": 5,
+    "bronze.order_events": 3000,
+    "bronze.shipping_outcomes": 2000,
+    "silver.publish_batches": 5,
+    "silver.order_events": 3000,
+    "silver.shipping_outcomes": 2000,
+    "silver.quarantine": 0
+  },
+  "idempotency": {
+    "counts_unchanged": true,
+    "retry_duplicates": false,
+    "evidence": "Baseline and final snapshots identical after two Bronze --all and two Silver --all retries; every batch_id still exactly 1,000 rows."
+  },
+  "mechanisms": {
+    "bronze": "ledger bronze.ingest_batches PK(batch_id); same checksum → skip",
+    "silver": "ledger silver.publish_batches PK(batch_id); same bronze checksum → skip"
+  },
+  "artifacts": {
+    "run_log": "reports/day3/runs/day3_retry_idempotency_run.txt",
+    "summary_json": "reports/day3/runs/day3_retry_idempotency_summary.json",
+    "report_md": "reports/day3/runs/day3_retry_idempotency_report.md"
+  }
+}

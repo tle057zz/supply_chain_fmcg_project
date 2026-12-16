@@ -9,6 +9,9 @@ data/batches/
 # Demo video build cache (speech clips, timing, preview frames)
 demo_video/build/
 
+# Generated / marketing videos (GitHub blocks files >100MB; rebuild with demo_video/build.py)
+*.mp4
+
 # OS / editor
 .DS_Store
 *.swp

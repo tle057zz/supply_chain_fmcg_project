@@ -1,0 +1,172 @@
+=== Day 3.4 retry idempotency run ===
+captured_at_utc: 2026-12-16T05:17:00Z
+demo_intent: Re-run Bronze and Silver for the same batches; counts must not grow.
+command_sequence: snapshot -> bronze --all -> bronze --all -> silver --all -> silver --all -> snapshot
+
+----- 1) baseline snapshot -----
+{
+  "counts": {
+    "bronze.ingest_batches": 5,
+    "bronze.order_events": 3000,
+    "bronze.shipping_outcomes": 2000,
+    "silver.order_events": 3000,
+    "silver.publish_batches": 5,
+    "silver.quarantine": 0,
+    "silver.shipping_outcomes": 2000
+  },
+  "bronze_by_batch": {
+    "transactions_order_2015-01-01_0001": 1000,
+    "transactions_order_2015-01-06_0002": 1000,
+    "transactions_order_2015-01-12_0003": 1000,
+    "transactions_shipping_outcome_2015-01-03_0001": 1000,
+    "transactions_shipping_outcome_2015-01-10_0002": 1000
+  },
+  "silver_by_batch": {
+    "transactions_order_2015-01-01_0001": 1000,
+    "transactions_order_2015-01-06_0002": 1000,
+    "transactions_order_2015-01-12_0003": 1000,
+    "transactions_shipping_outcome_2015-01-03_0001": 1000,
+    "transactions_shipping_outcome_2015-01-10_0002": 1000
+  }
+}
+
+----- 2) bronze --all (expect skipped) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Incoming: /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/clean (5 batch(es))
+Applying batch Bronze DDL...
+
+→ transactions_order_2015-01-01_0001 (order, 1000 rows)
+  action=skipped  {"batch_id": "transactions_order_2015-01-01_0001", "reason": "already_accepted", "event_type": "order", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff"}
+
+→ transactions_order_2015-01-06_0002 (order, 1000 rows)
+  action=skipped  {"batch_id": "transactions_order_2015-01-06_0002", "reason": "already_accepted", "event_type": "order", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:2bf3f26f52749f4e67efa95b2fe837a68e82cd565bbfbace3a57f48ac54c91e4"}
+
+→ transactions_order_2015-01-12_0003 (order, 1000 rows)
+  action=skipped  {"batch_id": "transactions_order_2015-01-12_0003", "reason": "already_accepted", "event_type": "order", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:2f1b0d9612015c6b6d14e8d0e0d179a0284b5ff11a725a604c4ce4188bd9cda3"}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, 1000 rows)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "reason": "already_accepted", "event_type": "shipping_outcome", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:badd5b98296e554853bbc7eabb6a93af6cbf4a682d4053febb0a82d8429f96d8"}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, 1000 rows)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "reason": "already_accepted", "event_type": "shipping_outcome", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:593586c80eb33465207dc8a61e6f57a23ee6755c83e20ceae23050dde58a04bd"}
+
+Bronze batch counts:
+  ingest_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+
+Done: 0 loaded/replaced, 5 skipped, 5 total
+
+----- 3) bronze --all again (expect skipped) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Incoming: /Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/clean (5 batch(es))
+Applying batch Bronze DDL...
+
+→ transactions_order_2015-01-01_0001 (order, 1000 rows)
+  action=skipped  {"batch_id": "transactions_order_2015-01-01_0001", "reason": "already_accepted", "event_type": "order", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:ec2be63e26edfc09751ec360f1a297cac4d9dfaf94dcfb01bcdd8b1b4d0849ff"}
+
+→ transactions_order_2015-01-06_0002 (order, 1000 rows)
+  action=skipped  {"batch_id": "transactions_order_2015-01-06_0002", "reason": "already_accepted", "event_type": "order", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:2bf3f26f52749f4e67efa95b2fe837a68e82cd565bbfbace3a57f48ac54c91e4"}
+
+→ transactions_order_2015-01-12_0003 (order, 1000 rows)
+  action=skipped  {"batch_id": "transactions_order_2015-01-12_0003", "reason": "already_accepted", "event_type": "order", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:2f1b0d9612015c6b6d14e8d0e0d179a0284b5ff11a725a604c4ce4188bd9cda3"}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, 1000 rows)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "reason": "already_accepted", "event_type": "shipping_outcome", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:badd5b98296e554853bbc7eabb6a93af6cbf4a682d4053febb0a82d8429f96d8"}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, 1000 rows)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "reason": "already_accepted", "event_type": "shipping_outcome", "row_count": 1000, "live_rows": 1000, "checksum": "sha256:593586c80eb33465207dc8a61e6f57a23ee6755c83e20ceae23050dde58a04bd"}
+
+Bronze batch counts:
+  ingest_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+
+Done: 0 loaded/replaced, 5 skipped, 5 total
+
+----- 4) silver --all (expect skipped) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL (typed + quarantine)...
+Selected 5 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-01_0001", "reason": "already_published", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "reason": "already_published", "event_type": "shipping_outcome", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_order_2015-01-06_0002 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-06_0002", "reason": "already_published", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "reason": "already_published", "event_type": "shipping_outcome", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_order_2015-01-12_0003 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-12_0003", "reason": "already_published", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+  quarantine: 0
+Order typed metrics: units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 0 published/replaced, 5 skipped, 5 total
+
+----- 5) silver --all again (expect skipped) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL (typed + quarantine)...
+Selected 5 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-01_0001", "reason": "already_published", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "reason": "already_published", "event_type": "shipping_outcome", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_order_2015-01-06_0002 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-06_0002", "reason": "already_published", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "reason": "already_published", "event_type": "shipping_outcome", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+→ transactions_order_2015-01-12_0003 (order, ledger_rows=1000)
+  action=skipped  {"batch_id": "transactions_order_2015-01-12_0003", "reason": "already_published", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+  quarantine: 0
+Order typed metrics: units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 0 published/replaced, 5 skipped, 5 total
+
+----- 6) final snapshot -----
+{
+  "counts": {
+    "bronze.ingest_batches": 5,
+    "bronze.order_events": 3000,
+    "bronze.shipping_outcomes": 2000,
+    "silver.order_events": 3000,
+    "silver.publish_batches": 5,
+    "silver.quarantine": 0,
+    "silver.shipping_outcomes": 2000
+  },
+  "bronze_by_batch": {
+    "transactions_order_2015-01-01_0001": 1000,
+    "transactions_order_2015-01-06_0002": 1000,
+    "transactions_order_2015-01-12_0003": 1000,
+    "transactions_shipping_outcome_2015-01-03_0001": 1000,
+    "transactions_shipping_outcome_2015-01-10_0002": 1000
+  },
+  "silver_by_batch": {
+    "transactions_order_2015-01-01_0001": 1000,
+    "transactions_order_2015-01-06_0002": 1000,
+    "transactions_order_2015-01-12_0003": 1000,
+    "transactions_shipping_outcome_2015-01-03_0001": 1000,
+    "transactions_shipping_outcome_2015-01-10_0002": 1000
+  }
+}

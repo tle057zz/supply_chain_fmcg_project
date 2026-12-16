@@ -1,0 +1,50 @@
+{
+  "captured_at": "2026-12-16T01:05:20Z",
+  "day3_task": "2_silver_typing_standardization",
+  "demo_intent": "Publish all accepted Bronze batches to typed Silver; retry --all must skip without duplicating.",
+  "commands": [
+    "./pipelines/silver/run_build_silver.sh --all",
+    "./pipelines/silver/run_build_silver.sh --all"
+  ],
+  "results": {
+    "step1_publish_all": {
+      "published": 5,
+      "skipped": 0
+    },
+    "step2_retry_all": {
+      "published": 0,
+      "skipped": 5,
+      "reason": "already_published"
+    }
+  },
+  "final_counts": {
+    "publish_batches": 5,
+    "order_events": 3000,
+    "shipping_outcomes": 2000
+  },
+  "typed_metrics": {
+    "units": 6668,
+    "revenue": 532993.52,
+    "profit": 63179.56,
+    "outcomes": 2000,
+    "late": 993,
+    "late_rate": 0.4965,
+    "null_key_count_all_batches": 0
+  },
+  "typing_rules_v0": [
+    "Parse dates with DataCo M/D/YYYY H:MM formats",
+    "Cast ids/qty/days to int; money to numeric",
+    "Trim text dimensions; empty → NULL",
+    "Canonical order_profit from order_profit_per_order",
+    "late_delivery_risk 1/0 → boolean",
+    "Cast failures → NULL (quarantine deferred to Day 3.3)"
+  ],
+  "artifacts": {
+    "run_log": "reports/day3/runs/day3_silver_typing_run.txt",
+    "summary_json": "reports/day3/runs/day3_silver_typing_summary.json",
+    "report_md": "reports/day3/runs/day3_silver_typing_report.md",
+    "ddl": "pipelines/silver/001_silver_typed.sql",
+    "builder": "pipelines/silver/build_silver.py",
+    "runner": "pipelines/silver/run_build_silver.sh"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "captured_at": "2026-12-15T13:06:53Z",
+  "day3_task": "1_idempotent_bronze_batch_ingest",
+  "demo_intent": "Replace one batch, retry same batch_id (must skip), then --all (no duplicate rows).",
+  "commands": [
+    "./pipelines/ingestion/run_ingest_bronze_batch.sh --replace --batch-id transactions_order_2015-01-01_0001",
+    "./pipelines/ingestion/run_ingest_bronze_batch.sh --batch-id transactions_order_2015-01-01_0001",
+    "./pipelines/ingestion/run_ingest_bronze_batch.sh --all"
+  ],
+  "incoming_dir": "data/batches/incoming/clean",
+  "incoming_payload_count": 5,
+  "results": {
+    "step1_replace": {
+      "batch_id": "transactions_order_2015-01-01_0001",
+      "action": "replaced",
+      "row_count": 1000
+    },
+    "step2_retry": {
+      "batch_id": "transactions_order_2015-01-01_0001",
+      "action": "skipped",
+      "reason": "already_accepted",
+      "live_rows": 1000
+    },
+    "step3_all": {
+      "loaded_or_replaced": 0,
+      "skipped": 5,
+      "total": 5
+    }
+  },
+  "final_counts": {
+    "ingest_batches": 5,
+    "order_events": 3000,
+    "shipping_outcomes": 2000
+  },
+  "rows_by_batch_id": {
+    "transactions_order_2015-01-01_0001": 1000,
+    "transactions_order_2015-01-06_0002": 1000,
+    "transactions_order_2015-01-12_0003": 1000,
+    "transactions_shipping_outcome_2015-01-03_0001": 1000,
+    "transactions_shipping_outcome_2015-01-10_0002": 1000
+  },
+  "idempotency": {
+    "retry_duplicates": false,
+    "evidence": "After replace+retry+--all, order_events stayed at 3,000 and shipping_outcomes at 2,000; each batch_id has exactly 1,000 rows."
+  },
+  "artifacts": {
+    "run_log": "reports/day3/runs/day3_bronze_batch_ingest_run.txt",
+    "summary_json": "reports/day3/runs/day3_bronze_batch_ingest_summary.json",
+    "report_md": "reports/day3/runs/day3_bronze_batch_ingest_report.md",
+    "ddl": "pipelines/ingestion/002_bronze_batch.sql",
+    "loader": "pipelines/ingestion/ingest_bronze_batch.py",
+    "runner": "pipelines/ingestion/run_ingest_bronze_batch.sh"
+  }
+}

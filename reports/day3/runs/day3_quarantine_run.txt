@@ -1,0 +1,94 @@
+=== Day 3.3 validation + quarantine run ===
+captured_at_utc: 2026-12-16T01:24:49Z
+demo_intent: Validate clean batches (0 quarantine), inject DQ demo violations, reconcile accepted+quarantined, restore clean.
+command_sequence: --replace --all -> inject on one order batch -> restore that batch
+
+----- 1) --replace --all (clean validation) -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL (typed + quarantine)...
+Selected 5 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_order_2015-01-01_0001", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 3.11}
+
+→ transactions_shipping_outcome_2015-01-03_0001 (shipping_outcome, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_shipping_outcome_2015-01-03_0001", "event_type": "shipping_outcome", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 1.84}
+
+→ transactions_order_2015-01-06_0002 (order, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_order_2015-01-06_0002", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 1.94}
+
+→ transactions_shipping_outcome_2015-01-10_0002 (shipping_outcome, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_shipping_outcome_2015-01-10_0002", "event_type": "shipping_outcome", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 1.85}
+
+→ transactions_order_2015-01-12_0003 (order, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_order_2015-01-12_0003", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 2.47}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+  quarantine: 0
+Order typed metrics: units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 5 published/replaced, 0 skipped, 5 total
+
+----- 2) --replace --batch-id transactions_order_2015-01-01_0001 --inject-violations -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_order_2015-01-01_0001", "event_type": "order", "row_count": 1000, "accepted_count": 995, "quarantined_count": 5, "reconcile_ok": true, "inject_violations": true, "seconds": 4.1}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 2,995
+  shipping_outcomes: 2,000
+  quarantine: 5
+Quarantine reasons:
+  duplicate_order_item_id_in_batch: 1
+  missing_order_id: 1
+  missing_order_item_id: 1
+  missing_or_invalid_order_date: 1
+  negative_quantity: 1
+Order typed metrics: units=6,655  revenue=531,927.21  profit=62,868.74
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 1 published/replaced, 0 skipped, 1 total
+
+----- 3) quarantine sample + reconcile -----
+ledger: {"batch_id": "transactions_order_2015-01-01_0001", "row_count": 1000, "accepted_count": 995, "quarantined_count": 5, "notes": "replaced prior silver publish; inject_violations=['missing_order_id', 'missing_order_item_id', 'negative_quantity', 'missing_or_invalid_order_date', 'duplicate_order_item_id_in_batch']"}
+silver.order_events for batch: 995
+silver.quarantine for batch: 5
+reconcile: accepted(995) + quarantined(5) = 1000 (bronze row_count=1000)
+quarantine rows:
+  reasons=['missing_order_id'] item=1 order=None
+  reasons=['missing_order_item_id'] item=None order=2
+  reasons=['negative_quantity'] item=3 order=2
+  reasons=['missing_or_invalid_order_date'] item=4 order=2
+  reasons=['duplicate_order_item_id_in_batch'] item=6 order=4
+
+----- 4) restore clean: --replace --batch-id transactions_order_2015-01-01_0001 -----
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-01_0001 (order, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_order_2015-01-01_0001", "event_type": "order", "row_count": 1000, "accepted_count": 1000, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 2.87}
+
+Silver counts:
+  publish_batches: 5
+  order_events: 3,000
+  shipping_outcomes: 2,000
+  quarantine: 0
+Order typed metrics: units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome typed metrics: outcomes=2,000  late=993  late_rate=0.4965
+
+Done: 1 published/replaced, 0 skipped, 1 total
+
+----- 5) final counts -----
+  order_events: 3,000
+  quarantine: 0
+  shipping_outcomes: 2,000
+  ledger accepted_sum=5000 quarantined_sum=0

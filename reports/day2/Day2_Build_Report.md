@@ -275,7 +275,7 @@ data/batches/events/clean/             # 2.2 order + outcome + release_schedule
         └─► anomaly_delay_spike/       # 2.4 same schedule + spiked batch 0006
 ```
 
-Day 3 will ingest **incoming** batches idempotently into Bronze/Silver with validation and quarantine.
+Day 3 ingest/quality is complete — see [`../day3/Day3_Build_Report.md`](../day3/Day3_Build_Report.md).
 
 ---
 
@@ -315,8 +315,8 @@ Day 3 will ingest **incoming** batches idempotently into Bronze/Silver with vali
 
 ## 10. Explicitly out of Day 2 (next)
 
-- Idempotent per-batch Bronze ingest + quarantine → **Day 3**
-- Silver typing / validation rules → **Day 3**
+- Idempotent per-batch Bronze ingest + quarantine → **Day 3** (done — see Day 3 report)
+- Silver typing / validation rules → **Day 3** (done)
 - Gold KPI refresh after each release → **Day 4**
 - Timer-driven orchestration → **Day 5**
 - Runtime anomaly detector consuming spiked profile → **Day 8**
