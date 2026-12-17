@@ -1,0 +1,71 @@
+---
+config:
+  theme: neutral
+  htmlLabels: false
+  themeVariables:
+    fontSize: 26px
+    fontFamily: Arial, sans-serif
+  flowchart:
+    useMaxWidth: false
+    curve: basis
+    nodeSpacing: 40
+    rankSpacing: 48
+    padding: 12
+---
+flowchart TB
+  accTitle: Gold layer diagram
+  accDescr: Silver sources feed individual Gold facts and the publish ledger. Dimensions link to facts, facts feed two KPI tables, and current_snapshot combines the publish ledger and KPI totals.
+
+  subgraph Silver["Silver (source)"]
+    SOE[silver.order_events]
+    SSO[silver.shipping_outcomes]
+    SPB[silver.publish_batches]
+  end
+
+  subgraph Gold["Gold warehouse"]
+    subgraph Dims["Dimensions"]
+      DD["dim_date<br/>date_key"]
+      DP["dim_product<br/>product_card_id"]
+      DSM["dim_shipping_mode<br/>shipping_mode"]
+      DMR["dim_market_region<br/>market_region_key"]
+    end
+
+    subgraph Facts["Facts"]
+      FO["fact_orders<br/>grain: order_id"]
+      FOI["fact_order_items<br/>grain: order_item_id"]
+      FSO["fact_shipping_outcomes<br/>grain: order_item_id"]
+    end
+
+    subgraph KPIs["Published KPIs"]
+      KT[kpi_totals]
+      KMM[kpi_by_market_mode]
+    end
+
+    PR[publish_runs]
+    CS["current_snapshot<br/>snapshot_at for UI"]
+  end
+
+  SOE --> FOI
+  SOE --> FO
+  SSO --> FSO
+  SPB -.->|fingerprint| PR
+
+  DD --> FO
+  DD --> FOI
+  DD --> FSO
+  DP --> FOI
+  DSM --> FO
+  DSM --> FOI
+  DSM --> FSO
+  DMR --> FO
+  DMR --> FOI
+  FO --> FOI
+
+  FOI --> KT
+  FOI --> KMM
+  FSO --> KT
+  FSO --> KMM
+  FO --> KT
+  FO --> KMM
+  PR --> CS
+  KT --> CS

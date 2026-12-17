@@ -10,7 +10,7 @@ open reports/index.html
 |---|---|
 | [`index.html`](index.html) | Hub |
 | [`01-project-introduction-and-data-source.html`](01-project-introduction-and-data-source.html) | Project intro + source (tabbed) |
-| [`build_progress.html`](build_progress.html) | Day 1–3 results & reasoning (tabbed) |
+| [`build_progress.html`](build_progress.html) | Day 1–4 results & reasoning (tabbed) |
 
 ## Layout
 
@@ -27,6 +27,8 @@ reports/
   day2/runs/                                     # captured logs / JSON / short notes
   day3/Day3_Build_Report.md
   day3/runs/                                     # Day 3 captured logs / JSON / short notes
+  day4/Day4_Build_Report.md
+  day4/runs/                                     # Day 4 captured logs / JSON / short notes
 ```
 
 ## Markdown archives
@@ -36,6 +38,7 @@ reports/
 | 1 | [`day1/Day1_Build_Report.md`](day1/Day1_Build_Report.md) |
 | 2 | [`day2/Day2_Build_Report.md`](day2/Day2_Build_Report.md) |
 | 3 | [`day3/Day3_Build_Report.md`](day3/Day3_Build_Report.md) |
+| 4 | [`day4/Day4_Build_Report.md`](day4/Day4_Build_Report.md) |
 
 ## Day 2 run captures
 
@@ -54,12 +57,29 @@ reports/
 | 3.3 Validation + quarantine | `day3/runs/day3_quarantine_*` |
 | 3.4 Retry no duplicates | `day3/runs/day3_retry_idempotency_*` |
 
+## Day 4 run captures
+
+| Task | Folder files |
+|---|---|
+| 4.1 Dims/facts | `day4/runs/day4_dims_facts_*` |
+| 4.2 Gold KPIs | `day4/runs/day4_kpis_*` |
+| 4.3 Reconcile | `day4/runs/day4_reconcile_*` |
+| 4.4 Snapshot freshness | `day4/runs/day4_snapshot_*` |
+
+## Architecture diagrams
+
+| Diagram | File | Where shown |
+|---|---|---|
+| Bronze → Silver | [`assets/bronze-silver-layer.svg`](assets/bronze-silver-layer.svg) | Day 3 overview in `build_progress.html` |
+| Silver → Gold | [`assets/gold-layer.svg`](assets/gold-layer.svg) | Day 4 overview in `build_progress.html` |
+
 ## Related docs (outside this folder)
 
 - `docs/10_Day_Build_Plan.md`
 - `docs/Day1_Source_Profile.md`
 - `docs/Day1_KPI_Catalog_v0.md`
 - `docs/Day1_Batch_Contract_v0.md`
+- `docs/Day4_Snapshot_Contract_v0.md`
 
 ## Do not move
 

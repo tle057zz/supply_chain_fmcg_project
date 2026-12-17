@@ -1,0 +1,39 @@
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Gold DDL (dims + facts + KPIs)...
+action=skipped  silver_fingerprint=994922a5484b…  run_id=1  snapshot_at=2026-12-16T07:22:40.397568+00:00
+
+Gold counts:
+  dim_date: 18
+  dim_product: 54
+  dim_shipping_mode: 4
+  dim_market_region: 3
+  fact_orders: 1,019
+  fact_order_items: 3,000
+  fact_shipping_outcomes: 2,000
+  kpi_totals: 1
+  kpi_by_market_mode: 4
+  publish_runs: 1
+KPI totals: orders=1,019  units=6,668  revenue=532,993.52  profit=63,179.56  late_rate=0.4965 (993/2,000)
+KPI by market × mode:
+  LATAM | First Class: orders=124  revenue=61,074.67  profit=7,484.17  late_rate=0.9565 (242/253)
+  LATAM | Same Day: orders=52  revenue=28,663.61  profit=2,170.23  late_rate=0.5408 (53/98)
+  LATAM | Second Class: orders=209  revenue=108,723.20  profit=12,024.48  late_rate=0.7624 (292/383)
+  LATAM | Standard Class: orders=634  revenue=334,532.04  profit=41,500.68  late_rate=0.3207 (406/1,266)
+UI freshness (gold.current_snapshot): snapshot_at=2026-12-16T07:22:40.397568+00:00  run_id=1  slices=4
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+
+Day 4.3/4.4 reconcile  scope=freshness  at=2026-12-16T08:36:24Z
+
+=== gate: freshness → PASS ===
+  OK    gold.current_snapshot view exists  — apply pipelines/gold/003_gold_snapshot.sql via build_gold
+  OK    gold.current_snapshot has one current row  — run ./pipelines/gold/run_build_gold.sh
+  OK    kpi_totals.snapshot_at == current_snapshot.snapshot_at  (left=2026-12-16T07:22:40.397568+00:00 right=2026-12-16T07:22:40.397568+00:00)
+  OK    kpi_totals.fingerprint == current_snapshot.fingerprint  (left=994922a5484b… right=994922a5484b…)
+  OK    kpi_by_market_mode has rows  (left=4 right=1)
+  OK    kpi_by_market_mode has exactly one snapshot_at  (left=1 right=1)
+  OK    kpi_by_market_mode.snapshot_at == current_snapshot  (left=2026-12-16T07:22:40.397568+00:00 right=2026-12-16T07:22:40.397568+00:00)
+  OK    current_snapshot.market_mode_slices == slice row count  (left=4 right=4)
+  OK    publish_runs.snapshot_at == current_snapshot for fingerprint  (left=2026-12-16T07:22:40.397568+00:00 right=2026-12-16T07:22:40.397568+00:00)
+  UI freshness: snapshot_at=2026-12-16T07:22:40.397568+00:00  run_id=1  orders=1,019
+
+Overall: PASS (1/1 gates)

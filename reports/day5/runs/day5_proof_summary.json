@@ -1,0 +1,200 @@
+{
+  "task": "5.4",
+  "title": "Schedule proof: unattended ticks + fail/recover",
+  "built_at": "2026-12-17T05:57:26Z",
+  "ok": true,
+  "parts": {
+    "A_two_ticks": {
+      "ok": true,
+      "checkpoint": {
+        "last_release_seq": 2,
+        "last_batch_id": "synthetic_shipping_outcome",
+        "watermark": "2024-01-04T10:00:00"
+      },
+      "gold": {
+        "snapshot_at": "2026-12-17T16:57:28.467183+11:00",
+        "orders": 1,
+        "units": 2,
+        "outcome_count": 1,
+        "late_count": 1
+      },
+      "history_statuses": [
+        "ok",
+        "ok"
+      ]
+    },
+    "B_fail_recover": {
+      "ok": true,
+      "failed_batch_id": "synthetic_order_b",
+      "bronze_rows_after_recover": 1,
+      "gold_before_snapshot_at": "2026-12-17T16:57:28.467183+11:00",
+      "gold_after": {
+        "snapshot_at": "2026-12-17T16:57:29.137255+11:00",
+        "orders": 2,
+        "outcome_count": 1
+      },
+      "history_tail": [
+        {
+          "status": "failed",
+          "batch_id": "synthetic_order_b",
+          "recovered": false,
+          "release_seq": 3
+        },
+        {
+          "status": "ok",
+          "batch_id": "synthetic_order_b",
+          "recovered": true,
+          "release_seq": 3
+        }
+      ]
+    }
+  },
+  "history_path": "/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-nretlwdr/events/run_history.jsonl",
+  "history": [
+    {
+      "accepted_count": 1,
+      "at": "2026-12-17T05:57:28Z",
+      "batch_id": "synthetic_order",
+      "error": null,
+      "quarantined_count": 0,
+      "recovered": false,
+      "release_seq": 1,
+      "snapshot_at": "2026-12-17T16:57:27.908653+11:00",
+      "stages": [
+        {
+          "name": "release",
+          "status": "ok"
+        },
+        {
+          "name": "bronze",
+          "status": "ok"
+        },
+        {
+          "name": "silver",
+          "status": "ok"
+        },
+        {
+          "name": "gold",
+          "status": "ok"
+        },
+        {
+          "name": "reconcile:pipeline",
+          "status": "ok"
+        },
+        {
+          "name": "reconcile:freshness",
+          "status": "ok"
+        }
+      ],
+      "started_at": "2026-12-17T05:57:27Z",
+      "status": "ok",
+      "watermark": "2024-01-01T10:00:00"
+    },
+    {
+      "accepted_count": 1,
+      "at": "2026-12-17T05:57:28Z",
+      "batch_id": "synthetic_shipping_outcome",
+      "error": null,
+      "quarantined_count": 0,
+      "recovered": false,
+      "release_seq": 2,
+      "snapshot_at": "2026-12-17T16:57:28.467183+11:00",
+      "stages": [
+        {
+          "name": "release",
+          "status": "ok"
+        },
+        {
+          "name": "bronze",
+          "status": "ok"
+        },
+        {
+          "name": "silver",
+          "status": "ok"
+        },
+        {
+          "name": "gold",
+          "status": "ok"
+        },
+        {
+          "name": "reconcile:pipeline",
+          "status": "ok"
+        },
+        {
+          "name": "reconcile:freshness",
+          "status": "ok"
+        }
+      ],
+      "started_at": "2026-12-17T05:57:28Z",
+      "status": "ok",
+      "watermark": "2024-01-04T10:00:00"
+    },
+    {
+      "accepted_count": null,
+      "at": "2026-12-17T05:57:28Z",
+      "batch_id": "synthetic_order_b",
+      "error": "silver failed for synthetic_order_b (exit 1). Fix the error and rerun with the same options (pending work recovers automatically).",
+      "quarantined_count": null,
+      "recovered": false,
+      "release_seq": 3,
+      "snapshot_at": null,
+      "stages": [
+        {
+          "name": "release",
+          "status": "ok"
+        },
+        {
+          "name": "bronze",
+          "status": "ok"
+        },
+        {
+          "exit_code": 1,
+          "name": "silver",
+          "status": "failed"
+        }
+      ],
+      "started_at": "2026-12-17T05:57:28Z",
+      "status": "failed",
+      "watermark": null
+    },
+    {
+      "accepted_count": 1,
+      "at": "2026-12-17T05:57:29Z",
+      "batch_id": "synthetic_order_b",
+      "error": null,
+      "quarantined_count": 0,
+      "recovered": true,
+      "release_seq": 3,
+      "snapshot_at": "2026-12-17T16:57:29.137255+11:00",
+      "stages": [
+        {
+          "name": "release",
+          "status": "skipped"
+        },
+        {
+          "name": "bronze",
+          "status": "ok"
+        },
+        {
+          "name": "silver",
+          "status": "ok"
+        },
+        {
+          "name": "gold",
+          "status": "ok"
+        },
+        {
+          "name": "reconcile:pipeline",
+          "status": "ok"
+        },
+        {
+          "name": "reconcile:freshness",
+          "status": "ok"
+        }
+      ],
+      "started_at": "2026-12-17T05:57:28Z",
+      "status": "ok",
+      "watermark": "2024-01-07T10:00:00"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+
+Day 4.3 reconcile  scope=all  at=2026-12-16T07:45:22Z
+
+=== gate: pipeline → PASS ===
+  OK    gold.kpi_totals exists  — run ./pipelines/gold/run_build_gold.sh first
+  OK    fact_order_items rows == silver.order_events  (left=3000 right=3000)
+  OK    fact_orders == silver distinct orders  (left=1019 right=1019)
+  OK    fact item units == silver units  (left=6668 right=6668)
+  OK    fact_shipping_outcomes == silver outcomes  (left=2000 right=2000)
+  OK    fact late_count == silver late_count  (left=993 right=993)
+  OK    fact revenue == silver revenue  (left=532993.52 right=532993.52)
+  OK    fact profit == silver profit  (left=63179.56 right=63179.56)
+  OK    kpi_totals.orders == silver orders  (left=1019 right=1019)
+  OK    kpi_totals.units == silver units  (left=6668 right=6668)
+  OK    kpi_totals.outcomes == silver outcomes  (left=2000 right=2000)
+  OK    kpi_totals.late == silver late  (left=993 right=993)
+  OK    kpi_totals.revenue == silver revenue  (left=532993.52 right=532993.52)
+  OK    kpi_totals.profit == silver profit  (left=63179.56 right=63179.56)
+  OK    kpi_totals.late_rate == silver late_rate  (left=0.4965 right=0.4965)
+  OK    slice orders sum == kpi_totals.orders  (left=1019.0 right=1019.0)
+  OK    slice units sum == kpi_totals.units  (left=6668.0 right=6668.0)
+  OK    slice outcomes sum == kpi_totals.outcomes  (left=2000.0 right=2000.0)
+  OK    slice late sum == kpi_totals.late  (left=993.0 right=993.0)
+  OK    slice revenue sum == kpi_totals.revenue  (left=532993.52 right=532993.52)
+  OK    slice profit sum == kpi_totals.profit  (left=63179.56 right=63179.56)
+  OK    kpi_by_market_mode has slices  (left=4 right=1)
+  NOTE  scope note: Gold vs full-history catalog orders  (left=1019 right=65752)  — expected: demo batches only until all Silver batches publish
+  KPI snapshot: orders=1,019  units=6,668  revenue=532,993.52  profit=63,179.56  late_rate=0.4965
+
+=== gate: catalog → PASS ===
+  OK    bronze.order_items exists (Day 1 seed)  — run python3 pipelines/ingestion/load_bronze_render.py
+  OK    bronze orders == catalog 65,752  (left=65752 right=65752)
+  OK    bronze units == catalog 384,079  (left=384079 right=384079)
+  OK    bronze revenue ~= catalog 33,054,402.38  (left=33054402.380216613 right=33054402.38)
+  OK    bronze profit ~= catalog 3,966,902.97  (left=3966902.974050357 right=3966902.97)
+  OK    bronze late_count == catalog 98,977  (left=98977 right=98977)
+  OK    bronze row_count == catalog 180,519  (left=180519 right=180519)
+  OK    bronze late_rate ~= catalog 0.5483  (left=0.5482913155955883 right=0.5483)
+
+Overall: PASS (2/2 gates)

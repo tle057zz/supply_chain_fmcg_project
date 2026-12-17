@@ -1,0 +1,38 @@
+{
+  "task": "4.1",
+  "title": "Gold dim/fact basics",
+  "built_at": "2026-12-16T07:20:13Z",
+  "action": "replaced",
+  "tables": {
+    "dim_date": 18,
+    "dim_product": 54,
+    "dim_shipping_mode": 4,
+    "dim_market_region": 3,
+    "fact_orders": 1019,
+    "fact_order_items": 3000,
+    "fact_shipping_outcomes": 2000
+  },
+  "reconcile_vs_silver": {
+    "order_items": true,
+    "orders": true,
+    "outcomes": true,
+    "units": true,
+    "revenue": true,
+    "profit": true
+  },
+  "order_metrics": {
+    "orders": 1019,
+    "units": 6668,
+    "revenue": 532993.52,
+    "profit": 63179.56
+  },
+  "outcome_metrics": {
+    "outcomes": 2000,
+    "late": 993,
+    "late_rate": 0.4965
+  },
+  "commands": [
+    "./pipelines/gold/run_build_gold.sh",
+    "./pipelines/gold/run_build_gold.sh --replace"
+  ]
+}

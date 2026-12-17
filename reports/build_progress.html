@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SupplyChainIQ | Day 1–3 Build Progress</title>
+  <title>SupplyChainIQ | Day 1–4 Build Progress</title>
   <link rel="stylesheet" href="assets/report.css">
 </head>
 <body>
   <div class="shell" data-report-tabs>
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
-      <h1>Build progress — Days 1–3</h1>
-      <p class="lede">Tabbed results and reasoning for the P1 baseline, batch-replay design, and Bronze/Silver quality path. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
+      <h1>Build progress — Days 1–4</h1>
+      <p class="lede">Tabbed results and reasoning for the P1 baseline through Gold warehouse. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete (2.1–2.4)</span>
         <span class="chip ok">Day 3 complete (3.1–3.4)</span>
+        <span class="chip ok">Day 4 complete (4.1–4.4)</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -23,7 +24,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html" aria-current="page">Days 1–3 progress</a>
+      <a href="build_progress.html" aria-current="page">Days 1–4 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -32,6 +33,7 @@
       <button class="tab" role="tab" id="tab-day1" aria-controls="panel-day1" aria-selected="true" data-day="day1">Day 1 · Bronze baseline</button>
       <button class="tab" role="tab" id="tab-day2" aria-controls="panel-day2" aria-selected="false" data-day="day2">Day 2 · Replay design</button>
       <button class="tab" role="tab" id="tab-day3" aria-controls="panel-day3" aria-selected="false" data-day="day3">Day 3 · Ingest + quality</button>
+      <button class="tab" role="tab" id="tab-day4" aria-controls="panel-day4" aria-selected="false" data-day="day4">Day 4 · Gold warehouse</button>
     </div>
 
     <!-- DAY 1 -->
@@ -106,6 +108,7 @@
             <li>Credentials stay in gitignored <code>pipelines/ingestion/.db_env</code>.</li>
           </ul>
           <div class="why"><strong>Reasoning:</strong> One-shot seed answers “is data complete?” It is <em>not</em> the scheduled demo feed — Day 2 batches simulate arrivals. Render is the shared source of truth after load.</div>
+          <p>Day 3 adds batch-replay Bronze tables and Silver typing/quarantine — see the diagram on the <strong>Day 3 · Overview</strong> tab.</p>
           <pre>python3 pipelines/ingestion/load_bronze_render.py
 python3 pipelines/ingestion/check_bronze_render.py</pre>
         </section>
@@ -156,7 +159,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p>Left for later: chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold KPIs (Day 4).</p>
+          <p>Later days (now complete through Day 4): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4). Next up: orchestration (Day 5).</p>
         </section>
 
         <div class="pager">
@@ -293,7 +296,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p><strong>Next:</strong> Day 3 ingest is complete — see the Day 3 tab. Day 4 builds Gold KPIs from Silver.</p>
+          <p><strong>Next:</strong> Day 3 ingest and Day 4 Gold are complete — see those tabs. Day 5 adds orchestration schedule.</p>
         </section>
 
         <div class="pager">
@@ -330,6 +333,13 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
+          <h3>Bronze → Silver layer diagram</h3>
+          <div class="layer-diagram" role="region" aria-label="Bronze and Silver layer diagram" tabindex="0">
+            <img src="assets/bronze-silver-layer.svg"
+                 alt="Incoming order and shipping-outcome batches are checksum-gated into Bronze ledger and raw event tables, then typed and validated into Silver clean tables with quarantine for invalid rows.">
+          </div>
+          <p><a href="assets/bronze-silver-layer.svg">Open full-size diagram</a></p>
+
           <div class="why"><strong>Why now?</strong> Gold KPIs must not re-read raw CSVs or double-count when the pipeline retries. Quarantine keeps bad rows out of clean Silver.</div>
         </section>
 
@@ -433,7 +443,186 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p><strong>Next (Day 4):</strong> Gold dims/facts and KPI refresh reconciled to Silver/source.</p>
+          <p><strong>Next:</strong> Day 4 Gold warehouse is complete — see the Day 4 tab. Day 5 adds orchestration schedule.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 4 -->
+    <div class="day-panel" id="panel-day4" role="tabpanel" aria-labelledby="tab-day4" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 4 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d4-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d4-41">4.1 Dims/facts</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d4-42">4.2 KPIs</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d4-43">4.3 Reconcile</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d4-44">4.4 Snapshot</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d4-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d4-overview">
+          <h2>Day 4 overview</h2>
+          <p><strong>Done when:</strong> KPI numbers match reference queries.</p>
+          <p>Day 4 turns validated Silver into a dimensional Gold model, publishes catalog KPIs (including market×mode), reconciles to Silver and the Day 1 catalog seed, and exposes one coherent <code>snapshot_at</code> for UI freshness.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Task</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>4.1</td><td>Dim/fact basics</td><td>1,019 orders · 3,000 items · 2,000 outcomes</td></tr>
+                <tr><td>4.2</td><td>Gold KPIs by market/mode</td><td><code>kpi_totals</code> + 4 slices</td></tr>
+                <tr><td>4.3</td><td>Reconcile vs Silver/source</td><td>pipeline + catalog gates PASS</td></tr>
+                <tr><td>4.4</td><td>Snapshot for UI freshness</td><td><code>gold.current_snapshot</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Gold layer diagram</h3>
+          <div class="gold-diagram" role="region" aria-label="Gold layer diagram" tabindex="0">
+            <img src="assets/gold-layer.svg"
+                 alt="Validated Silver events feed Gold dimensions and facts. Gold facts produce KPI totals and market-by-mode slices. The KPI tables and publish ledger feed current_snapshot for UI freshness.">
+          </div>
+          <p><a href="assets/gold-layer.svg">Open full-size diagram</a></p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Table</th><th>One row =</th></tr></thead>
+              <tbody>
+                <tr><td><code>dim_date</code></td><td>calendar day</td></tr>
+                <tr><td><code>dim_product</code></td><td>product card</td></tr>
+                <tr><td><code>dim_shipping_mode</code></td><td>mode code</td></tr>
+                <tr><td><code>dim_market_region</code></td><td>market + region</td></tr>
+                <tr><td><code>fact_orders</code></td><td>one order</td></tr>
+                <tr><td><code>fact_order_items</code></td><td>one line</td></tr>
+                <tr><td><code>fact_shipping_outcomes</code></td><td>one line outcome</td></tr>
+                <tr><td><code>kpi_totals</code> / <code>kpi_by_market_mode</code></td><td>snapshot totals / market×mode</td></tr>
+                <tr><td><code>current_snapshot</code></td><td>UI freshness (<code>snapshot_at</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why now?</strong> The UI and Day 6 API must read published, reconciled KPIs with a single freshness timestamp — not recompute from Bronze CSVs.</div>
+        </section>
+
+        <section class="section-panel" id="d4-41" hidden>
+          <h2>4.1 Dim/fact basics</h2>
+          <h3>Results (demo Silver → Gold)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Table</th><th>Rows</th></tr></thead>
+              <tbody>
+                <tr><td><code>gold.dim_date</code></td><td>18</td></tr>
+                <tr><td><code>gold.dim_product</code></td><td>54</td></tr>
+                <tr><td><code>gold.dim_shipping_mode</code></td><td>4</td></tr>
+                <tr><td><code>gold.dim_market_region</code></td><td>3</td></tr>
+                <tr><td><code>gold.fact_orders</code></td><td>1,019</td></tr>
+                <tr><td><code>gold.fact_order_items</code></td><td>3,000</td></tr>
+                <tr><td><code>gold.fact_shipping_outcomes</code></td><td>2,000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Source: validated <code>silver.order_events</code> / <code>shipping_outcomes</code>.</li>
+            <li>Ledger: <code>gold.publish_runs</code> keyed by <code>silver_fingerprint</code>.</li>
+            <li>Same fingerprint → <strong>skip</strong>; <code>--replace</code> rebuilds.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Star-schema grains (order, item, outcome) plus date/product/shipping/market dims give the KPI layer stable keys without recomputing from text Bronze.</div>
+          <pre>./pipelines/gold/run_build_gold.sh
+./pipelines/gold/run_build_gold.sh --replace</pre>
+        </section>
+
+        <section class="section-panel" id="d4-42" hidden>
+          <h2>4.2 Gold KPIs by market/mode</h2>
+          <h3>Totals (demo)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>KPI</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>orders</td><td>1,019</td></tr>
+                <tr><td>units</td><td>6,668</td></tr>
+                <tr><td>revenue</td><td>532,993.52</td></tr>
+                <tr><td>profit</td><td>63,179.56</td></tr>
+                <tr><td>late_shipping_rate</td><td>49.65% (993 / 2,000)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>By market × mode (LATAM)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mode</th><th>Orders</th><th>Revenue</th><th>Late rate</th></tr></thead>
+              <tbody>
+                <tr><td>First Class</td><td>124</td><td>61,074.67</td><td>95.65%</td></tr>
+                <tr><td>Same Day</td><td>52</td><td>28,663.61</td><td>54.08%</td></tr>
+                <tr><td>Second Class</td><td>209</td><td>108,723.20</td><td>76.24%</td></tr>
+                <tr><td>Standard Class</td><td>634</td><td>334,532.04</td><td>32.07%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Tables: <code>gold.kpi_totals</code>, <code>gold.kpi_by_market_mode</code>.</li>
+            <li>Formulas from <code>docs/Day1_KPI_Catalog_v0.md</code> (item-grain commercial measures).</li>
+            <li>Slice additive metrics sum to totals.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> P1 executive views need overall KPIs plus late rate by market×mode without scanning facts on every request.</div>
+          <pre>./pipelines/gold/run_build_gold.sh</pre>
+        </section>
+
+        <section class="section-panel" id="d4-43" hidden>
+          <h2>4.3 Reconcile vs Silver / source</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Gate</th><th>Meaning</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>pipeline</td><td>Gold facts/KPIs == Silver; slices == totals</td><td><strong>PASS</strong></td></tr>
+                <tr><td>catalog</td><td>Bronze seed == Day 1 full-history refs</td><td><strong>PASS</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Catalog refs: 65,752 / 384,079 / 33,054,402.38 / 3,966,902.97 / 54.83%.</li>
+            <li>Demo Gold orders (1,019) ≠ catalog (65,752) until all batches publish — scope note, not a failure.</li>
+            <li>Exit code non-zero on hard failures; <code>--json</code> for machine capture.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Warehouse acceptance is “match the validated reference,” not “look plausible.” Pipeline gate locks the replay path; catalog gate proves the Day 1 seed is still intact.</div>
+          <pre>./pipelines/gold/run_reconcile_gold.sh
+./pipelines/gold/run_reconcile_gold.sh --scope pipeline
+./pipelines/gold/run_reconcile_gold.sh --json</pre>
+        </section>
+
+        <section class="section-panel" id="d4-44" hidden>
+          <h2>4.4 Snapshot timestamp for UI freshness</h2>
+          <p>Canonical read for UI / Day 6 API:</p>
+          <pre>SELECT * FROM gold.current_snapshot;</pre>
+          <ul>
+            <li>One <code>snapshot_at</code> shared by <code>publish_runs</code>, <code>kpi_totals</code>, and all market×mode rows.</li>
+            <li>Contract: <code>docs/Day4_Snapshot_Contract_v0.md</code>.</li>
+            <li>Freshness gate: <code>--scope freshness</code> (also in <code>--scope all</code>).</li>
+            <li>KPI catalog open decision #4 resolved.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Users must see which publish they are looking at. Coherent snapshots prevent mixing stale slice rows with a newer totals row.</div>
+          <pre>./pipelines/gold/run_reconcile_gold.sh --scope freshness</pre>
+        </section>
+
+        <section class="section-panel" id="d4-artifacts" hidden>
+          <h2>Day 4 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Markdown report</td><td><code>day4/Day4_Build_Report.md</code></td></tr>
+                <tr><td>Run captures</td><td><code>day4/runs/day4_*</code></td></tr>
+                <tr><td>Dims/facts DDL</td><td><code>pipelines/gold/001_gold_dims_facts.sql</code></td></tr>
+                <tr><td>KPI DDL</td><td><code>pipelines/gold/002_gold_kpis.sql</code></td></tr>
+                <tr><td>Snapshot view</td><td><code>pipelines/gold/003_gold_snapshot.sql</code></td></tr>
+                <tr><td>Builder / reconcile</td><td><code>pipelines/gold/build_gold.py</code>, <code>reconcile_gold.py</code></td></tr>
+                <tr><td>Snapshot contract</td><td><code>docs/Day4_Snapshot_Contract_v0.md</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Next (Day 5):</strong> Wire DAG/job — release → ingest → validate → gold — with schedule and run history.</p>
         </section>
 
         <div class="pager">
@@ -447,7 +636,8 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
       Also: <a href="day1/Day1_Build_Report.md">Day 1 markdown</a> ·
       <a href="day2/Day2_Build_Report.md">Day 2 markdown</a> ·
       <a href="day3/Day3_Build_Report.md">Day 3 markdown</a> ·
-      <a href="day3/runs/">Day 3 run captures</a> ·
+      <a href="day4/Day4_Build_Report.md">Day 4 markdown</a> ·
+      <a href="day4/runs/">Day 4 run captures</a> ·
       <a href="index.html">Reports hub</a>
     </p>
   </div>

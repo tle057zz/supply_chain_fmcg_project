@@ -1,0 +1,31 @@
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Gold DDL (dims + facts + KPIs)...
+action=replaced  run_id=1  silver_fingerprint=994922a5484b…  snapshot_at=2026-12-16T07:22:40Z  seconds=4.67
+  dim_date: 18
+  dim_product: 54
+  dim_shipping_mode: 4
+  dim_market_region: 3
+  fact_orders: 1,019
+  fact_order_items: 3,000
+  fact_shipping_outcomes: 2,000
+  kpi_totals: 1
+  kpi_by_market_mode: 4
+
+Gold counts:
+  dim_date: 18
+  dim_product: 54
+  dim_shipping_mode: 4
+  dim_market_region: 3
+  fact_orders: 1,019
+  fact_order_items: 3,000
+  fact_shipping_outcomes: 2,000
+  kpi_totals: 1
+  kpi_by_market_mode: 4
+  publish_runs: 1
+KPI totals: orders=1,019  units=6,668  revenue=532,993.52  profit=63,179.56  late_rate=0.4965 (993/2,000)
+KPI by market × mode:
+  LATAM | First Class: orders=124  revenue=61,074.67  profit=7,484.17  late_rate=0.9565 (242/253)
+  LATAM | Same Day: orders=52  revenue=28,663.61  profit=2,170.23  late_rate=0.5408 (53/98)
+  LATAM | Second Class: orders=209  revenue=108,723.20  profit=12,024.48  late_rate=0.7624 (292/383)
+  LATAM | Standard Class: orders=634  revenue=334,532.04  profit=41,500.68  late_rate=0.3207 (406/1,266)
+Latest snapshot_at: 2026-12-16T07:22:40.397568+00:00  (run_id=1)

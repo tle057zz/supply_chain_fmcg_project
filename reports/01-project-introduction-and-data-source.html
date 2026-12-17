@@ -160,6 +160,12 @@
       </table>
     </div>
     <p>Commands: <code>python3 pipelines/ingestion/load_bronze_render.py</code> and <code>python3 pipelines/ingestion/check_bronze_render.py</code>. Credentials stay in gitignored <code>pipelines/ingestion/.db_env</code>.</p>
+    <h3>Bronze → Silver (Day 3 path)</h3>
+    <div class="layer-diagram" role="region" aria-label="Bronze and Silver layer diagram" tabindex="0">
+      <img src="assets/bronze-silver-layer.svg"
+           alt="Incoming batches checksum-gated into Bronze, then typed and validated into Silver with quarantine.">
+    </div>
+    <p><a href="assets/bronze-silver-layer.svg">Open full-size diagram</a> · also on <a href="build_progress.html#d3-overview">Day 3 build progress</a>.</p>
   </section>
         <section class="section-panel" id="kpi" hidden>
     <h2>KPI catalog v0 — definitions and reasoning</h2>

@@ -1,0 +1,58 @@
+{
+  "task": "4.2",
+  "title": "Gold KPIs by market/mode",
+  "built_at": "2026-12-16T07:22:40Z",
+  "action": "replaced",
+  "tables": {
+    "kpi_totals": 1,
+    "kpi_by_market_mode": 4
+  },
+  "kpi_totals": {
+    "orders": 1019,
+    "units": 6668,
+    "revenue": 532993.52,
+    "profit": 63179.56,
+    "outcome_count": 2000,
+    "late_count": 993,
+    "late_shipping_rate": 0.4965
+  },
+  "kpi_by_market_mode": [
+    {
+      "market": "LATAM",
+      "shipping_mode": "First Class",
+      "orders": 124,
+      "revenue": 61074.67,
+      "profit": 7484.17,
+      "late_shipping_rate": 0.9565
+    },
+    {
+      "market": "LATAM",
+      "shipping_mode": "Same Day",
+      "orders": 52,
+      "revenue": 28663.61,
+      "profit": 2170.23,
+      "late_shipping_rate": 0.5408
+    },
+    {
+      "market": "LATAM",
+      "shipping_mode": "Second Class",
+      "orders": 209,
+      "revenue": 108723.2,
+      "profit": 12024.48,
+      "late_shipping_rate": 0.7624
+    },
+    {
+      "market": "LATAM",
+      "shipping_mode": "Standard Class",
+      "orders": 634,
+      "revenue": 334532.04,
+      "profit": 41500.68,
+      "late_shipping_rate": 0.3207
+    }
+  ],
+  "reconcile_vs_silver": true,
+  "commands": [
+    "./pipelines/gold/run_build_gold.sh",
+    "./pipelines/gold/run_build_gold.sh --replace"
+  ]
+}

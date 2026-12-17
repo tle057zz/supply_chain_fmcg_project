@@ -61,9 +61,10 @@ Aligns with `SupplyChainIQ_Project_Plan.md` and prioritizes the P1 vertical slic
 
 ## Day 5 — Orchestration schedule
 
-- Wire DAG/job: release → ingest → validate → gold
-- Schedule (e.g. every N minutes for demo)
-- Run history + failure/retry visibility
+- Manual job: release → ingest → validate → Gold → reconcile ([run-once setup and verification](Day5_Run_Once.md))
+- Auto-recover pending batch before releasing the next (same command; lock blocks overlap)
+- Schedule: `./orchestration/run_schedule.sh` (interval + optional `--ticks`)
+- Durable run history: `<events-dir>/run_history.jsonl` (batch, stages, snapshot_at, errors)
 - Controlled replay endpoint/command
 
 **Done when:** Timer alone advances watermark and refreshes KPIs.

@@ -22,6 +22,16 @@ incoming/*.csv + *.release.json
 
 Without Day 3, Gold KPIs would either re-read raw CSVs or double-count on every pipeline retry.
 
+### Bronze → Silver layer diagram
+
+[![Incoming batches checksum-gated into Bronze, then typed/validated into Silver with quarantine.](../assets/bronze-silver-layer.svg)](../assets/bronze-silver-layer.svg)
+
+| Layer | Role | Key tables |
+|---|---|---|
+| Incoming | Released batch payloads + receipts | `data/batches/incoming/` |
+| Bronze | Raw immutable ingest (text), ledger by `batch_id` | `ingest_batches`, `order_events`, `shipping_outcomes` |
+| Silver | Typed + validated; invalid rows quarantined | `order_events`, `shipping_outcomes`, `publish_batches`, `quarantine` |
+
 ---
 
 ## 2. Task status overview
@@ -242,7 +252,7 @@ Day 4 Gold KPIs / dims-facts
 | Path | Role |
 |---|---|
 | `reports/day3/Day3_Build_Report.md` | This document |
-| `reports/build_progress.html` | Tabbed Day 1–3 progress |
+| `reports/build_progress.html` | Tabbed Day 1–4 progress |
 | `reports/day3/runs/day3_bronze_batch_ingest_*` | 3.1 |
 | `reports/day3/runs/day3_silver_typing_*` | 3.2 |
 | `reports/day3/runs/day3_quarantine_*` | 3.3 |
@@ -252,7 +262,7 @@ Day 4 Gold KPIs / dims-facts
 
 ## 10. Explicitly out of Day 3 (next)
 
-- Gold dim/fact + KPI refresh → **Day 4**
+- Gold dim/fact + KPI refresh → **Day 4** (done — see `day4/Day4_Build_Report.md` / build progress Day 4 tab)
 - Scheduled DAG / timer → **Day 5**
 - FastAPI / UI → **Days 6–7**
 - Runtime anomaly detector on spiked profile → **Day 8**

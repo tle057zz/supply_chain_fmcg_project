@@ -107,6 +107,11 @@ Aligns with `SupplyChainIQ_Project_Plan.md` §5.6. Refine formulas after Silver 
 
 **Slice dimensions (P1):** `market`, `shipping_mode`, time from `order_date` / outcome date.
 
+For market × shipping mode, a released outcome uses its own shipping mode and the
+order's market when known. If that order is not yet in Gold, count the outcome
+under `UNKNOWN` market so the slices still add up to the overall KPI. A later
+snapshot attributes it to the order's market once that order is available.
+
 ---
 
 ## Open decisions (resolve in Silver / Day 4 Gold)
@@ -114,7 +119,7 @@ Aligns with `SupplyChainIQ_Project_Plan.md` §5.6. Refine formulas after Silver 
 1. Cancelled / fraud orders: include or exclude from `orders`, `revenue`, `profit`, `units`?
 2. Confirm currency and rounding (2 dp vs source float).
 3. Standardize late-rate denominator: all rows vs exclude `Shipping canceled`.
-4. Publish snapshot timestamp with every Gold KPI response for UI freshness.
+4. ~~Publish snapshot timestamp with every Gold KPI response for UI freshness.~~ → **Resolved (Day 4.4):** `gold.current_snapshot.snapshot_at`; see `docs/Day4_Snapshot_Contract_v0.md`.
 
 ---
 

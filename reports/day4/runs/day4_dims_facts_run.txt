@@ -1,0 +1,23 @@
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Gold DDL (dims + facts)...
+action=replaced  run_id=1  silver_fingerprint=994922a5484b…  snapshot_at=2026-12-16T07:20:08Z  seconds=4.17
+  dim_date: 18
+  dim_product: 54
+  dim_shipping_mode: 4
+  dim_market_region: 3
+  fact_orders: 1,019
+  fact_order_items: 3,000
+  fact_shipping_outcomes: 2,000
+
+Gold counts:
+  dim_date: 18
+  dim_product: 54
+  dim_shipping_mode: 4
+  dim_market_region: 3
+  fact_orders: 1,019
+  fact_order_items: 3,000
+  fact_shipping_outcomes: 2,000
+  publish_runs: 1
+Order fact metrics: orders=1,019  units=6,668  revenue=532,993.52  profit=63,179.56
+Outcome fact metrics: outcomes=2,000  late=993  late_rate=0.4965
+Latest snapshot_at: 2026-12-16T07:20:08.125640+00:00  (run_id=1)

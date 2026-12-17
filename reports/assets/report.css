@@ -199,6 +199,23 @@ pre {
   line-height: 1.45;
 }
 
+.gold-diagram,
+.layer-diagram {
+  margin: 0.85rem 0 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #f7fbf9;
+  padding: 0.5rem;
+}
+.gold-diagram img,
+.layer-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .why {
   border-left: 3px solid var(--brand);
   padding: 0.35rem 0 0.35rem 0.85rem;
@@ -243,4 +260,6 @@ a { color: var(--brand-dark); }
   .tabs-day, .tabs-section, .pager, .site-nav { display: none !important; }
   .section-panel[hidden], .day-panel[hidden] { display: block !important; }
   .card { border: none; padding: 0; }
+  .gold-diagram img,
+  .layer-diagram img { max-width: 100%; }
 }

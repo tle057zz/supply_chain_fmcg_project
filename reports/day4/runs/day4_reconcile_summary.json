@@ -1,0 +1,266 @@
+{
+  "task": "4.3",
+  "title": "Reconcile Gold vs Silver/source",
+  "built_at": "2026-12-16T07:45:29Z",
+  "scope": "all",
+  "gates": {
+    "pipeline": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "gold.kpi_totals exists",
+          "ok": true,
+          "detail": "run ./pipelines/gold/run_build_gold.sh first"
+        },
+        {
+          "name": "fact_order_items rows == silver.order_events",
+          "ok": true,
+          "left": 3000,
+          "right": 3000
+        },
+        {
+          "name": "fact_orders == silver distinct orders",
+          "ok": true,
+          "left": 1019,
+          "right": 1019
+        },
+        {
+          "name": "fact item units == silver units",
+          "ok": true,
+          "left": 6668,
+          "right": 6668
+        },
+        {
+          "name": "fact_shipping_outcomes == silver outcomes",
+          "ok": true,
+          "left": 2000,
+          "right": 2000
+        },
+        {
+          "name": "fact late_count == silver late_count",
+          "ok": true,
+          "left": 993,
+          "right": 993
+        },
+        {
+          "name": "fact revenue == silver revenue",
+          "ok": true,
+          "left": 532993.52,
+          "right": 532993.52
+        },
+        {
+          "name": "fact profit == silver profit",
+          "ok": true,
+          "left": 63179.56,
+          "right": 63179.56
+        },
+        {
+          "name": "kpi_totals.orders == silver orders",
+          "ok": true,
+          "left": 1019,
+          "right": 1019
+        },
+        {
+          "name": "kpi_totals.units == silver units",
+          "ok": true,
+          "left": 6668,
+          "right": 6668
+        },
+        {
+          "name": "kpi_totals.outcomes == silver outcomes",
+          "ok": true,
+          "left": 2000,
+          "right": 2000
+        },
+        {
+          "name": "kpi_totals.late == silver late",
+          "ok": true,
+          "left": 993,
+          "right": 993
+        },
+        {
+          "name": "kpi_totals.revenue == silver revenue",
+          "ok": true,
+          "left": 532993.52,
+          "right": 532993.52
+        },
+        {
+          "name": "kpi_totals.profit == silver profit",
+          "ok": true,
+          "left": 63179.56,
+          "right": 63179.56
+        },
+        {
+          "name": "kpi_totals.late_rate == silver late_rate",
+          "ok": true,
+          "left": 0.4965,
+          "right": 0.4965
+        },
+        {
+          "name": "slice orders sum == kpi_totals.orders",
+          "ok": true,
+          "left": 1019.0,
+          "right": 1019.0
+        },
+        {
+          "name": "slice units sum == kpi_totals.units",
+          "ok": true,
+          "left": 6668.0,
+          "right": 6668.0
+        },
+        {
+          "name": "slice outcomes sum == kpi_totals.outcomes",
+          "ok": true,
+          "left": 2000.0,
+          "right": 2000.0
+        },
+        {
+          "name": "slice late sum == kpi_totals.late",
+          "ok": true,
+          "left": 993.0,
+          "right": 993.0
+        },
+        {
+          "name": "slice revenue sum == kpi_totals.revenue",
+          "ok": true,
+          "left": 532993.52,
+          "right": 532993.52
+        },
+        {
+          "name": "slice profit sum == kpi_totals.profit",
+          "ok": true,
+          "left": 63179.56,
+          "right": 63179.56
+        },
+        {
+          "name": "kpi_by_market_mode has slices",
+          "ok": true,
+          "left": 4,
+          "right": 1
+        },
+        {
+          "name": "scope note: Gold vs full-history catalog orders",
+          "ok": true,
+          "informational": true,
+          "left": 1019,
+          "right": 65752,
+          "detail": "expected: demo batches only until all Silver batches publish"
+        }
+      ],
+      "metrics": {
+        "silver": {
+          "item_rows": 3000,
+          "orders": 1019,
+          "units": 6668,
+          "revenue": 532993.52,
+          "profit": 63179.56,
+          "outcome_count": 2000,
+          "late_count": 993,
+          "late_shipping_rate": 0.4965
+        },
+        "gold_kpi_totals": {
+          "orders": 1019,
+          "units": 6668,
+          "revenue": 532993.52,
+          "profit": 63179.56,
+          "outcome_count": 2000,
+          "late_count": 993,
+          "late_shipping_rate": 0.4965,
+          "snapshot_at": "2026-12-16T07:22:40.397568+00:00",
+          "silver_fingerprint": "994922a5484bf069758ea3a2ed619f38b84721a25ab7adb74d87a7aa6c28398f"
+        },
+        "gold_facts": {
+          "item_rows": 3000,
+          "orders": 1019,
+          "units": 6668,
+          "revenue": 532993.52,
+          "profit": 63179.56,
+          "outcome_count": 2000,
+          "late_count": 993
+        },
+        "slice_sums": {
+          "orders": 1019,
+          "units": 6668,
+          "revenue": 532993.52,
+          "profit": 63179.56,
+          "outcome_count": 2000,
+          "late_count": 993,
+          "slice_rows": 4
+        }
+      }
+    },
+    "catalog": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "bronze.order_items exists (Day 1 seed)",
+          "ok": true,
+          "detail": "run python3 pipelines/ingestion/load_bronze_render.py"
+        },
+        {
+          "name": "bronze orders == catalog 65,752",
+          "ok": true,
+          "left": 65752,
+          "right": 65752
+        },
+        {
+          "name": "bronze units == catalog 384,079",
+          "ok": true,
+          "left": 384079,
+          "right": 384079
+        },
+        {
+          "name": "bronze revenue ~= catalog 33,054,402.38",
+          "ok": true,
+          "left": 33054402.380216613,
+          "right": 33054402.38
+        },
+        {
+          "name": "bronze profit ~= catalog 3,966,902.97",
+          "ok": true,
+          "left": 3966902.974050357,
+          "right": 3966902.97
+        },
+        {
+          "name": "bronze late_count == catalog 98,977",
+          "ok": true,
+          "left": 98977,
+          "right": 98977
+        },
+        {
+          "name": "bronze row_count == catalog 180,519",
+          "ok": true,
+          "left": 180519,
+          "right": 180519
+        },
+        {
+          "name": "bronze late_rate ~= catalog 0.5483",
+          "ok": true,
+          "left": 0.5482913155955883,
+          "right": 0.5483
+        }
+      ],
+      "metrics": {
+        "bronze_order_items": {
+          "outcome_count": 180519,
+          "orders": 65752,
+          "units": 384079,
+          "revenue": 33054402.380216613,
+          "profit": 3966902.974050357,
+          "late_count": 98977,
+          "late_shipping_rate": 0.5482913155955883
+        },
+        "catalog_refs": {
+          "orders": 65752,
+          "units": 384079,
+          "revenue": 33054402.38,
+          "profit": 3966902.97,
+          "late_count": 98977,
+          "outcome_count": 180519,
+          "late_shipping_rate": 0.5483
+        }
+      }
+    }
+  },
+  "all_ok": true
+}
