@@ -65,9 +65,9 @@ Aligns with `SupplyChainIQ_Project_Plan.md` and prioritizes the P1 vertical slic
 - Auto-recover pending batch before releasing the next (same command; lock blocks overlap)
 - Schedule: `./orchestration/run_schedule.sh` (interval + optional `--ticks`)
 - Durable run history: `<events-dir>/run_history.jsonl` (batch, stages, snapshot_at, errors)
-- Controlled replay endpoint/command
+- Controlled replay / proof: `./orchestration/run_prove_day5.sh` (two ticks + fail/recover)
 
-**Done when:** Timer alone advances watermark and refreshes KPIs.
+**Done when:** Timer alone advances watermark and refreshes KPIs. *(Met — see `reports/day5/`.)*
 
 ---
 

@@ -11,12 +11,13 @@
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
       <h1>Reports</h1>
-      <p class="lede">Short, tabbed HTML pages for Day 1–4 build progress and the project introduction. Raw run logs live under <code>day2/runs/</code>, <code>day3/runs/</code>, and <code>day4/runs/</code>.</p>
+      <p class="lede">Short, tabbed HTML pages for Day 1–5 build progress and the project introduction. Raw run logs live under <code>day2/runs/</code> through <code>day5/runs/</code>.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete</span>
         <span class="chip ok">Day 3 complete</span>
         <span class="chip ok">Day 4 complete</span>
+        <span class="chip ok">Day 5 complete</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -24,7 +25,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html" aria-current="page">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html">Days 1–4 progress</a>
+      <a href="build_progress.html">Days 1–5 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -35,9 +36,9 @@
         <div class="meta">Tabbed · Day 1 context</div>
       </a>
       <a class="tile" href="build_progress.html">
-        <h2>Days 1–4 build progress</h2>
-        <p>Results and reasoning for profiling through Gold: dims/facts, KPIs, reconcile, and snapshot freshness.</p>
-        <div class="meta">Tabbed · Day 1 + 2 + 3 + 4</div>
+        <h2>Days 1–5 build progress</h2>
+        <p>Results and reasoning for profiling through Gold and Day 5 orchestration (run-once, schedule, proof).</p>
+        <div class="meta">Tabbed · Day 1–5</div>
       </a>
       <a class="tile" href="day1/Day1_Build_Report.md">
         <h2>Day 1 markdown archive</h2>
@@ -59,6 +60,11 @@
         <p>Full-text Day 4 write-up covering Gold dims/facts, KPIs, reconcile, and snapshot (4.1–4.4).</p>
         <div class="meta">Markdown</div>
       </a>
+      <a class="tile" href="day5/Day5_Build_Report.md">
+        <h2>Day 5 markdown archive</h2>
+        <p>Full-text Day 5 write-up covering run-once, auto-recover, schedule/history, and unattended proof (5.1–5.4).</p>
+        <div class="meta">Markdown</div>
+      </a>
     </div>
 
     <div class="card hub">
@@ -66,6 +72,7 @@
       <ul>
         <li><a href="assets/bronze-silver-layer.svg">Bronze → Silver</a> (also on Day 3 overview in <a href="build_progress.html#d3-overview">build progress</a>)</li>
         <li><a href="assets/gold-layer.svg">Silver → Gold</a> (Day 4 overview)</li>
+        <li><a href="assets/orchestration-layer.svg">Orchestration schedule</a> (Day 5 overview)</li>
       </ul>
     </div>
 
@@ -74,7 +81,7 @@
       <pre>reports/
   index.html                              ← you are here
   01-project-introduction-and-data-source.html
-  build_progress.html                     ← Days 1–4 tabs
+  build_progress.html                     ← Days 1–5 tabs
   assets/report.css + tabs.js
   source_profile.json                     ← profiler output (do not relocate)
   day1/Day1_Build_Report.md
@@ -83,7 +90,9 @@
   day3/Day3_Build_Report.md
   day3/runs/                              ← Day 3 captured logs / summaries
   day4/Day4_Build_Report.md
-  day4/runs/                              ← Day 4 captured logs / summaries</pre>
+  day4/runs/                              ← Day 4 captured logs / summaries
+  day5/Day5_Build_Report.md
+  day5/runs/                              ← Day 5 proof captures</pre>
       <p>Open the hub in a browser:</p>
       <pre>open reports/index.html</pre>
     </div>
@@ -93,7 +102,8 @@
       <a href="../docs/Day1_KPI_Catalog_v0.md">KPI catalog</a> ·
       <a href="../docs/Day1_Batch_Contract_v0.md">Batch contract</a> ·
       <a href="../docs/Day4_Snapshot_Contract_v0.md">Gold snapshot contract</a> ·
-      <a href="day4/runs/">Day 4 runs</a>
+      <a href="../docs/Day5_Run_Once.md">Day 5 run-once guide</a> ·
+      <a href="day5/runs/">Day 5 runs</a>
     </p>
   </div>
 </body>

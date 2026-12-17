@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="280" viewBox="0 0 1100 280" role="img" aria-labelledby="title desc">
+  <title id="title">Day 5 orchestration</title>
+  <desc id="desc">Schedule ticks call run-once, which releases or recovers a batch through Bronze, Silver, Gold reconcile, then appends run history and refreshes current_snapshot.</desc>
+  <style>
+    .box { fill:#f7f4ef; stroke:#2c3e50; stroke-width:2; rx:10; }
+    .box2 { fill:#eef5f0; stroke:#2c3e50; stroke-width:2; rx:10; }
+    .box3 { fill:#eef2f8; stroke:#2c3e50; stroke-width:2; rx:10; }
+    .t { font: 600 16px Arial, sans-serif; fill:#1a1a1a; }
+    .s { font: 13px Arial, sans-serif; fill:#445; }
+    .arrow { stroke:#2c3e50; stroke-width:2.5; fill:none; marker-end:url(#m); }
+  </style>
+  <defs>
+    <marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2c3e50"/>
+    </marker>
+  </defs>
+  <rect class="box3" x="20" y="90" width="150" height="80"/>
+  <text class="t" x="95" y="122" text-anchor="middle">schedule.py</text>
+  <text class="s" x="95" y="146" text-anchor="middle">interval ticks</text>
+
+  <path class="arrow" d="M170,130 H210"/>
+
+  <rect class="box" x="210" y="80" width="170" height="100"/>
+  <text class="t" x="295" y="118" text-anchor="middle">run_once.py</text>
+  <text class="s" x="295" y="142" text-anchor="middle">lock + pending</text>
+  <text class="s" x="295" y="162" text-anchor="middle">auto-recover</text>
+
+  <path class="arrow" d="M380,130 H420"/>
+
+  <rect class="box2" x="420" y="30" width="150" height="60"/>
+  <text class="t" x="495" y="55" text-anchor="middle">release</text>
+  <text class="s" x="495" y="75" text-anchor="middle">or recover</text>
+
+  <rect class="box2" x="420" y="110" width="150" height="60"/>
+  <text class="t" x="495" y="135" text-anchor="middle">Bronze</text>
+  <text class="s" x="495" y="155" text-anchor="middle">ingest batch</text>
+
+  <rect class="box2" x="420" y="190" width="150" height="60"/>
+  <text class="t" x="495" y="215" text-anchor="middle">Silver</text>
+  <text class="s" x="495" y="235" text-anchor="middle">validate</text>
+
+  <path class="arrow" d="M495,90 V110"/>
+  <path class="arrow" d="M495,170 V190"/>
+  <path class="arrow" d="M570,220 H610"/>
+  <path class="arrow" d="M570,140 H590 V220"/>
+
+  <rect class="box2" x="610" y="110" width="170" height="100"/>
+  <text class="t" x="695" y="148" text-anchor="middle">Gold + reconcile</text>
+  <text class="s" x="695" y="172" text-anchor="middle">pipeline + freshness</text>
+
+  <path class="arrow" d="M780,130 H820"/>
+  <path class="arrow" d="M295,180 V230 H820"/>
+
+  <rect class="box3" x="820" y="50" width="250" height="70"/>
+  <text class="t" x="945" y="80" text-anchor="middle">gold.current_snapshot</text>
+  <text class="s" x="945" y="102" text-anchor="middle">UI freshness</text>
+
+  <rect class="box3" x="820" y="190" width="250" height="70"/>
+  <text class="t" x="945" y="220" text-anchor="middle">run_history.jsonl</text>
+  <text class="s" x="945" y="242" text-anchor="middle">status · stages · errors</text>
+</svg>

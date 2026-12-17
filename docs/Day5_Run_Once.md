@@ -1,4 +1,4 @@
-# Day 5.1–5.3 — Run-once, auto-recover, schedule + history
+# Day 5.1–5.4 — Run-once, auto-recover, schedule + proof
 
 From the repository root, use Python 3 with `psycopg2` (`python3 -m pip install psycopg2-binary` in your virtual environment if needed). The runner uses the existing database config at `pipelines/ingestion/.db_env`, with an `External Database URL: …` line. Use `--env-file` to target a different warehouse.
 
@@ -56,4 +56,12 @@ To confirm publication, read `SELECT * FROM gold.current_snapshot;` in the same 
 SUPPLYCHAINIQ_TEST_POSTGRES=1 python3 -m unittest discover -s tests -v
 ```
 
-Day 5.4 proof: leave the scheduler running for two unattended ticks and confirm watermark + KPIs advance; force a mid-pipeline failure and confirm the next tick recovers the same batch.
+## Proof (Day 5.4)
+
+Run the disposable-Postgres proof (synthetic batches only; does not advance the demo checkpoint):
+
+```bash
+./orchestration/run_prove_day5.sh
+```
+
+It runs two unattended schedule ticks, then forces a Silver failure after release and confirms the next tick recovers the same batch with no duplicate Bronze rows. Captures land in `reports/day5/runs/`.

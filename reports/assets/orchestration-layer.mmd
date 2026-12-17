@@ -1,0 +1,33 @@
+---
+config:
+  theme: neutral
+  htmlLabels: false
+  themeVariables:
+    fontSize: 26px
+    fontFamily: Arial, sans-serif
+  flowchart:
+    useMaxWidth: false
+    curve: basis
+    nodeSpacing: 36
+    rankSpacing: 48
+    padding: 12
+---
+flowchart LR
+  accTitle: Day 5 orchestration diagram
+  accDescr: Schedule ticks call run-once which releases or recovers a batch, then Bronze Silver Gold reconcile, and appends run history.
+
+  SCH["schedule.py<br/>interval ticks"]
+  RUN["run_once.py<br/>lock + pending"]
+  REL["replay checkpoint<br/>release / recover"]
+  BR["Bronze ingest"]
+  SI["Silver validate"]
+  GO["Gold + reconcile"]
+  HIST["run_history.jsonl"]
+  SNAP["gold.current_snapshot"]
+
+  SCH --> RUN
+  RUN --> REL
+  REL --> BR --> SI --> GO
+  GO --> SNAP
+  RUN --> HIST
+  GO --> HIST
