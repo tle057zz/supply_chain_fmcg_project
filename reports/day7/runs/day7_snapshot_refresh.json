@@ -1,0 +1,63 @@
+{
+  "checked_at_note": "Day 7 done-when: one run_once, then the browser showed the new snapshot_at and Gold KPI numbers together",
+  "command": "python3 -m orchestration.run_once",
+  "batch_id": "transactions_order_2015-01-18_0004",
+  "release_seq": 7,
+  "event_type": "order",
+  "row_count": 1000,
+  "silver": {
+    "accepted_count": 1000,
+    "quarantined_count": 0
+  },
+  "reconcile": {
+    "pipeline": "PASS",
+    "freshness": "PASS"
+  },
+  "before": {
+    "run_id": 4,
+    "snapshot_at": "2026-12-16T13:55:37.615022Z",
+    "orders": 1019,
+    "units": 6668,
+    "revenue": "532993.52",
+    "profit": "63179.56",
+    "average_order_value": "523.06",
+    "outcome_count": 3000,
+    "late_count": 1546,
+    "late_shipping_rate": "0.51533333",
+    "slice_count": 8,
+    "markets": ["LATAM", "UNKNOWN"]
+  },
+  "after": {
+    "run_id": 6,
+    "snapshot_at": "2026-12-18T10:19:21.289622Z",
+    "silver_fingerprint": "5e033c3777cfa71167587e7ef41617e33a812f5f13ff1c257a52dd34368e4490",
+    "orders": 1347,
+    "units": 8984,
+    "revenue": "713830.48",
+    "profit": "83036.28",
+    "average_order_value": "529.94",
+    "outcome_count": 3000,
+    "late_count": 1546,
+    "late_shipping_rate": "0.51533333",
+    "slice_count": 4,
+    "markets": ["LATAM"]
+  },
+  "ui": {
+    "overview_header": "Updated Dec 18, 2026, 10:19:21 AM UTC",
+    "overview_run": 6,
+    "overview_cards": {
+      "orders": "1,347",
+      "units": "8,984",
+      "revenue": "$713,830.48",
+      "profit": "$83,036.28",
+      "late_shipping_rate": "51.5%",
+      "late_caption": "1,546 of 3,000 outcomes",
+      "average_order_value": "$529.94"
+    },
+    "orders_list": "1–50 of 1,347",
+    "orders_header_same_snapshot": true,
+    "chart_series": ["LATAM"]
+  },
+  "late_rate_note": "Unchanged because the released batch was orders only. Outcome count stayed 3,000.",
+  "unknown_market_note": "117 UNKNOWN outcomes joined LATAM once their orders were released. LATAM First Class late count moved from 342/356 to 379/393."
+}

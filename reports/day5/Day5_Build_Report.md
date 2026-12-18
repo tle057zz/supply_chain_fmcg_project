@@ -176,4 +176,4 @@ Disposable local Postgres + synthetic batches only — **does not** touch Render
 
 ## 8. Day 5 complete — next
 
-- FastAPI: health, KPIs, orders, pipeline runs, quality → **Day 6**
+- FastAPI: health, KPIs, orders, pipeline runs, quality → **Day 6** (complete — see `reports/day6/Day6_Build_Report.md`)

@@ -10,7 +10,7 @@ open reports/index.html
 |---|---|
 | [`index.html`](index.html) | Hub |
 | [`01-project-introduction-and-data-source.html`](01-project-introduction-and-data-source.html) | Project intro + source (tabbed) |
-| [`build_progress.html`](build_progress.html) | Day 1–5 results & reasoning (tabbed) |
+| [`build_progress.html`](build_progress.html) | Day 1–7 results & reasoning (tabbed) |
 
 ## Layout
 
@@ -31,6 +31,10 @@ reports/
   day4/runs/                                     # Day 4 captured logs / JSON / short notes
   day5/Day5_Build_Report.md
   day5/runs/                                     # Day 5 proof captures
+  day6/Day6_Build_Report.md
+  day6/runs/                                     # Day 6 snapshot check
+  day7/Day7_Build_Report.md
+  day7/runs/                                     # Day 7 snapshot refresh
   assets/orchestration-layer.svg
 ```
 
@@ -43,6 +47,8 @@ reports/
 | 3 | [`day3/Day3_Build_Report.md`](day3/Day3_Build_Report.md) |
 | 4 | [`day4/Day4_Build_Report.md`](day4/Day4_Build_Report.md) |
 | 5 | [`day5/Day5_Build_Report.md`](day5/Day5_Build_Report.md) |
+| 6 | [`day6/Day6_Build_Report.md`](day6/Day6_Build_Report.md) |
+| 7 | [`day7/Day7_Build_Report.md`](day7/Day7_Build_Report.md) |
 
 ## Day 2 run captures
 
@@ -76,6 +82,18 @@ reports/
 |---|---|
 | 5.4 Unattended proof | `day5/runs/day5_proof_*` |
 
+## Day 6 run captures
+
+| Task | Folder files |
+|---|---|
+| 6.8 Snapshot proof | `day6/runs/day6_snapshot_check.json` |
+
+## Day 7 run captures
+
+| Task | Folder files |
+|---|---|
+| Snapshot refresh | `day7/runs/day7_snapshot_refresh.json` |
+
 ## Architecture diagrams
 
 | Diagram | File | Where shown |
@@ -92,6 +110,7 @@ reports/
 - `docs/Day1_Batch_Contract_v0.md`
 - `docs/Day4_Snapshot_Contract_v0.md`
 - `docs/Day5_Run_Once.md`
+- `docs/Day6_API.md`
 
 ## Do not move
 

@@ -6,6 +6,7 @@ Publishes:
   - gold.dim_date / dim_product / dim_shipping_mode / dim_market_region
   - gold.fact_orders / fact_order_items / fact_shipping_outcomes
   - gold.kpi_totals / kpi_by_market_mode (catalog v0)
+  - gold.delivery_risk_publish / feature_delivery_risk (open-order baseline)
   - gold.publish_runs + gold.current_snapshot (UI freshness contract)
 
 Source: silver.order_events + silver.shipping_outcomes (valid rows only).
@@ -39,6 +40,8 @@ DEFAULT_ENV = ROOT / "pipelines" / "ingestion" / ".db_env"
 DDL_DIMS_FACTS = GOLD_DIR / "001_gold_dims_facts.sql"
 DDL_KPIS = GOLD_DIR / "002_gold_kpis.sql"
 DDL_SNAPSHOT = GOLD_DIR / "003_gold_snapshot.sql"
+DDL_RISK = GOLD_DIR / "004_gold_delivery_risk.sql"
+DDL_ALERTS = GOLD_DIR / "005_gold_business_alerts.sql"
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -90,6 +93,8 @@ def apply_ddl(conn) -> None:
         cur.execute(DDL_DIMS_FACTS.read_text(encoding="utf-8"))
         cur.execute(DDL_KPIS.read_text(encoding="utf-8"))
         cur.execute(DDL_SNAPSHOT.read_text(encoding="utf-8"))
+        cur.execute(DDL_RISK.read_text(encoding="utf-8"))
+        cur.execute(DDL_ALERTS.read_text(encoding="utf-8"))
     conn.commit()
 
 
@@ -131,6 +136,8 @@ def truncate_gold(conn) -> None:
         cur.execute(
             """
             TRUNCATE TABLE
+              gold.feature_delivery_risk,
+              gold.delivery_risk_publish,
               gold.kpi_by_market_mode,
               gold.kpi_totals,
               gold.fact_shipping_outcomes,
@@ -143,6 +150,21 @@ def truncate_gold(conn) -> None:
             RESTART IDENTITY
             """
         )
+
+
+def _delivery_risk():
+    import score_delivery_risk
+
+    return score_delivery_risk
+
+
+def _publish_scores(conn) -> dict[str, Any]:
+    try:
+        summary = _delivery_risk().publish_delivery_risk(conn)
+    except _delivery_risk().SnapshotNotPublished as exc:
+        raise SystemExit(str(exc)) from exc
+    print(f"delivery risk: {_delivery_risk().format_summary(summary)}")
+    return summary
 
 
 def kpi_tables_empty(conn) -> bool:
@@ -652,12 +674,36 @@ def main() -> int:
                 kpi_counts = build_kpis(
                     conn, snapshot_at=snapshot_at, fingerprint=fingerprint
                 )
+                _publish_scores(conn)
                 conn.commit()
                 print(
                     f"action=published_kpis_only  "
                     f"run_id={existing['run_id']}  "
                     f"kpi_totals={kpi_counts['kpi_totals']}  "
                     f"kpi_by_market_mode={kpi_counts['kpi_by_market_mode']}"
+                )
+                summary = summarize(conn)
+                _print_summary(summary)
+                return 0
+
+            if not _delivery_risk().scores_published(conn):
+                if args.dry_run:
+                    print(
+                        json.dumps(
+                            {
+                                "action": "would_publish_delivery_risk",
+                                "silver_fingerprint": fingerprint,
+                            },
+                            indent=2,
+                        )
+                    )
+                    return 0
+                _publish_scores(conn)
+                conn.commit()
+                print(
+                    f"action=published_delivery_risk  "
+                    f"run_id={existing['run_id']}  "
+                    f"snapshot_at={existing['snapshot_at'].isoformat()}"
                 )
                 summary = summarize(conn)
                 _print_summary(summary)
@@ -710,6 +756,7 @@ def main() -> int:
             counts=counts,
             notes=notes,
         )
+        _publish_scores(conn)
         conn.commit()
 
         print(

@@ -1,0 +1,326 @@
+# Day 6 — Backend API
+
+Read-only FastAPI over the published warehouse. KPI numbers come from Gold. The API does not recompute them from fact tables.
+
+Install and start from the repository root:
+
+```bash
+python3 -m pip install -r backend/requirements.txt
+SUPPLYCHAIN_API_TOKEN=demo-token python3 -m uvicorn backend.app.main:app --port 8001
+```
+
+The token is the demo auth stub. Send it as `Authorization: Bearer <token>` on every `/api/v1` route. `GET /` and `GET /health` stay open. A missing or wrong token returns **401**. If `SUPPLYCHAIN_API_TOKEN` is unset, `/api/v1` returns **503**.
+
+Money and rates are JSON strings so the published decimals stay exact. `limit` defaults to 50 and cannot exceed 100. `offset` defaults to 0.
+
+## Routes
+
+| Method | Path | Auth | Reads |
+|---|---|---|---|
+| GET | `/` | open | API shell |
+| GET | `/health` | open | Postgres and `gold.current_snapshot` |
+| GET | `/api/v1/session` | bearer | Token check only |
+| GET | `/api/v1/kpis` | bearer | `gold.current_snapshot`, `gold.kpi_by_market_mode` |
+| GET | `/api/v1/orders` | bearer | `gold.fact_orders` |
+| GET | `/api/v1/orders/{order_id}` | bearer | That order, its items, and its shipping outcomes |
+| GET | `/api/v1/predictions/delivery-risk` | bearer | `gold.delivery_risk_publish`, `gold.feature_delivery_risk` |
+| GET | `/api/v1/alerts` | bearer | `gold.business_alerts` for the current snapshot |
+| GET | `/api/v1/pipelines/runs` | bearer | `data/batches/events/clean/run_history.jsonl` |
+| GET | `/api/v1/pipelines/batches` | bearer | `silver.publish_batches`, `bronze.ingest_batches` |
+| GET | `/api/v1/pipelines/replay` | bearer | local `checkpoint.json` and `release_schedule.json` |
+| GET | `/api/v1/data-quality/violations` | bearer | `silver.quarantine` |
+
+`/health` returns **503** when Postgres cannot be reached. KPI, order, delivery-risk, and alert routes return **404** when Gold is not published. Delivery risk also returns **404** when the current snapshot has no score publish. Alerts return **404** when `gold.business_alerts` is missing, and an empty `alerts` list when the current snapshot has no stored alert. An unknown `order_id` on the order route returns **404**. A missing run-history file returns an empty list.
+
+## Examples
+
+`GET /`
+
+```json
+{"service":"supplychainiq","status":"shell"}
+```
+
+`GET /health`
+
+```json
+{"status":"ok","database":"ok","snapshot_at":"2026-12-16T13:55:37.615022Z"}
+```
+
+`GET /api/v1/session`
+
+```json
+{"authenticated":true}
+```
+
+`GET /api/v1/kpis`
+
+Query: `market`, `shipping_mode`. With no filter, `totals` are the published snapshot. With a filter, `totals` are the sums of the matching slices and `snapshot_at` stays the published timestamp. The checked response had 8 slices. One is shown here.
+
+```json
+{
+  "snapshot_at": "2026-12-16T13:55:37.615022Z",
+  "run_id": 4,
+  "silver_fingerprint": "8fc1b95b4d58071fd8b23a066ce7ebd6c9a4cb6d678dee5d5eebc691166a5263",
+  "market": null,
+  "shipping_mode": null,
+  "totals": {
+    "orders": 1019,
+    "units": 6668,
+    "revenue": "532993.52",
+    "profit": "63179.56",
+    "outcome_count": 3000,
+    "late_count": 1546,
+    "late_shipping_rate": "0.51533333"
+  },
+  "slices": [
+    {
+      "market": "LATAM",
+      "shipping_mode": "First Class",
+      "orders": 124,
+      "units": 820,
+      "revenue": "61074.67",
+      "profit": "7484.17",
+      "outcome_count": 356,
+      "late_count": 342,
+      "late_shipping_rate": "0.96067416"
+    }
+  ]
+}
+```
+
+`GET /api/v1/orders?limit=1`
+
+Query: `market`, `shipping_mode`, `order_status`, `date_from`, `date_to`, `limit`, `offset`.
+
+```json
+{
+  "snapshot_at": "2026-12-16T13:55:37.615022Z",
+  "total": 1019,
+  "limit": 1,
+  "offset": 0,
+  "orders": [
+    {
+      "order_id": 1,
+      "order_date": "2015-01-01",
+      "customer_id": 11599,
+      "order_status": "CLOSED",
+      "shipping_mode": "Standard Class",
+      "market": "LATAM",
+      "order_region": "Central America",
+      "order_country": "México",
+      "item_count": 1,
+      "units": 1,
+      "revenue": "239.98",
+      "profit": "88.79",
+      "days_for_shipment_scheduled": 4,
+      "source_batch_id": "transactions_order_2015-01-01_0001"
+    }
+  ]
+}
+```
+
+`GET /api/v1/orders/1`
+
+An order with no shipping outcome yet returns `"outcomes": []`.
+
+```json
+{
+  "snapshot_at": "2026-12-16T13:55:37.615022Z",
+  "order": {
+    "order_id": 1,
+    "order_date": "2015-01-01",
+    "customer_id": 11599,
+    "order_status": "CLOSED",
+    "shipping_mode": "Standard Class",
+    "market": "LATAM",
+    "order_region": "Central America",
+    "order_country": "México",
+    "item_count": 1,
+    "units": 1,
+    "revenue": "239.98",
+    "profit": "88.79",
+    "days_for_shipment_scheduled": 4,
+    "source_batch_id": "transactions_order_2015-01-01_0001"
+  },
+  "items": [
+    {
+      "order_item_id": 1,
+      "product_card_id": 957,
+      "shipping_mode": "Standard Class",
+      "order_item_quantity": 1,
+      "order_item_total": "239.98",
+      "order_profit": "88.79",
+      "sales": "299.98",
+      "days_for_shipment_scheduled": 4,
+      "source_batch_id": "transactions_order_2015-01-01_0001"
+    }
+  ],
+  "outcomes": [
+    {
+      "order_item_id": 1,
+      "shipping_date": "2015-01-03",
+      "shipping_mode": "Standard Class",
+      "days_for_shipping_real": 2,
+      "delivery_status": "Advance shipping",
+      "late_delivery_risk": false,
+      "source_batch_id": "transactions_shipping_outcome_2015-01-03_0001"
+    }
+  ]
+}
+```
+
+`GET /api/v1/predictions/delivery-risk?limit=1`
+
+Query: `market`, `shipping_mode`, `order_status`, `date_from`, `date_to`, `above_threshold`, `order_id`, `limit`, `offset`. Scores are published for the current snapshot by `python3 pipelines/gold/score_delivery_risk.py`. An order is included when it has no shipping outcome yet and its status is not `CANCELED`. `order_status`, `date_from`, and `date_to` filter the published rows the same way as `/api/v1/orders`. The score is the market × mode late rate when that slice has at least `min_sample_size` outcomes (30); otherwise it is the shipping-mode rate. `above_threshold` is true when the score is greater than the snapshot late rate. Rows are ordered by score, then revenue, then order id. The checked call:
+
+```json
+{
+  "snapshot_at": "2026-12-18T10:19:21.289622Z",
+  "model_version": "shipping_mode_late_rate_v1",
+  "min_sample_size": 30,
+  "threshold_rule": "risk_score_gt_snapshot_late_rate",
+  "threshold_rate": "0.51533333",
+  "total": 322,
+  "above_threshold_total": 124,
+  "limit": 1,
+  "offset": 0,
+  "predictions": [
+    {
+      "order_id": 1430,
+      "order_date": "2015-01-21",
+      "market": "LATAM",
+      "shipping_mode": "First Class",
+      "revenue": "1072.39",
+      "risk_score": "0.96437659",
+      "baseline_scope": "market_mode",
+      "baseline_outcome_count": 393,
+      "baseline_late_count": 379,
+      "above_threshold": true
+    }
+  ]
+}
+```
+
+An order that already has a shipping outcome, such as order 1, returns `"total": 0` and an empty `predictions` list.
+
+`GET /api/v1/alerts`
+
+Alerts for the current snapshot, stored by `python3 pipelines/gold/detect_delay_anomaly.py`. The latest outcome batch is compared with earlier outcome batches on the overall late rate and on Standard Class. Each side needs at least 100 outcomes. A row is stored when the latest rate is more than 15 percentage points above that baseline. Running it again for the same snapshot does not add a second row. The checked snapshot has no alert:
+
+```json
+{
+  "snapshot_at": "2026-12-18T10:19:21.289622Z",
+  "total": 0,
+  "alerts": []
+}
+```
+
+`GET /api/v1/pipelines/runs`
+
+The default file is `data/batches/events/clean/run_history.jsonl`. Set `SUPPLYCHAIN_EVENTS_DIR` to read another events directory. Newest run first. A missing file returns an empty list. The checked call found one run:
+
+```json
+{
+  "total": 1,
+  "limit": 1,
+  "offset": 0,
+  "runs": [
+    {
+      "at": "2026-12-18T10:19:38Z",
+      "started_at": "2026-12-18T10:18:56Z",
+      "status": "ok",
+      "batch_id": "transactions_order_2015-01-18_0004",
+      "release_seq": 7,
+      "recovered": false,
+      "watermark": "2015-01-24T10:18:00",
+      "accepted_count": 1000,
+      "quarantined_count": 0,
+      "snapshot_at": "2026-12-18T10:19:21.289622+00:00",
+      "stages": [
+        {"name": "release", "status": "ok", "exit_code": null},
+        {"name": "bronze", "status": "ok", "exit_code": null},
+        {"name": "silver", "status": "ok", "exit_code": null},
+        {"name": "gold", "status": "ok", "exit_code": null},
+        {"name": "reconcile:pipeline", "status": "ok", "exit_code": null},
+        {"name": "reconcile:freshness", "status": "ok", "exit_code": null}
+      ],
+      "error": null
+    }
+  ]
+}
+```
+
+`GET /api/v1/pipelines/batches?limit=1`
+
+Newest release first. `received_count` is the Silver batch row count. Quarantined rows are the rejected records. Totals cover the whole ledger, not only the page. The checked ledger had 7 batches:
+
+```json
+{
+  "total": 7,
+  "received_total": 7000,
+  "accepted_total": 7000,
+  "quarantined_total": 0,
+  "limit": 1,
+  "offset": 0,
+  "batches": [
+    {
+      "batch_id": "transactions_order_2015-01-18_0004",
+      "event_type": "order",
+      "release_seq": 7,
+      "received_count": 1000,
+      "accepted_count": 1000,
+      "quarantined_count": 0,
+      "bronze_status": "accepted",
+      "published_at": "2026-12-18T10:19:16Z"
+    }
+  ]
+}
+```
+
+`GET /api/v1/pipelines/replay`
+
+Reads `checkpoint.json` and the next step in `release_schedule.json` from the same events directory as run history. A missing checkpoint returns `"status": "missing"` and `"next_batch": null`. The checked clean profile:
+
+```json
+{
+  "profile": "clean",
+  "status": "ready",
+  "last_release_seq": 7,
+  "last_batch_id": "transactions_order_2015-01-18_0004",
+  "watermark": "2015-01-24T10:18:00",
+  "total_steps": 362,
+  "released_count": 7,
+  "updated_at": "2026-12-18T10:18:56Z",
+  "next_batch": {
+    "release_seq": 8,
+    "batch_id": "transactions_shipping_outcome_2015-01-22_0004",
+    "event_type": "shipping_outcome",
+    "row_count": 1000,
+    "watermark_after": "2015-01-27T22:34:00"
+  }
+}
+```
+
+`GET /api/v1/data-quality/violations`
+
+Query: `batch_id`, `event_type`, `reason_code`, `limit`, `offset`. `reason_code` matches one entry in `reason_codes`. The row payload is not returned. The checked warehouse had no quarantined rows:
+
+```json
+{"total":0,"limit":50,"offset":0,"violations":[]}
+```
+
+## Snapshot check
+
+`GET /health` and both KPI calls returned `snapshot_at` `2026-12-16T13:55:37.615022Z`. The unfiltered KPI totals matched `gold.current_snapshot` for run 4:
+
+| Field | Warehouse and API |
+|---|---|
+| orders | 1019 |
+| units | 6668 |
+| revenue | 532993.52 |
+| profit | 63179.56 |
+| outcome_count | 3000 |
+| late_count | 1546 |
+| late_shipping_rate | 0.51533333 |
+
+The second KPI call, with no new Gold publish, returned the same `snapshot_at` and the same totals. After the next `python3 -m orchestration.run_once` or `./pipelines/gold/run_build_gold.sh`, the following KPI call must show the new `snapshot_at`.

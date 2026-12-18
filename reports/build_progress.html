@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SupplyChainIQ | Day 1–5 Build Progress</title>
+  <title>SupplyChainIQ | Day 1–7 Build Progress</title>
   <link rel="stylesheet" href="assets/report.css">
 </head>
 <body>
   <div class="shell" data-report-tabs>
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
-      <h1>Build progress — Days 1–5</h1>
+      <h1>Build progress — Days 1–7</h1>
       <p class="lede">Tabbed results and reasoning for the P1 baseline through orchestration. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
@@ -18,6 +18,8 @@
         <span class="chip ok">Day 3 complete (3.1–3.4)</span>
         <span class="chip ok">Day 4 complete (4.1–4.4)</span>
         <span class="chip ok">Day 5 complete (5.1–5.4)</span>
+        <span class="chip ok">Day 6 complete (6.1–6.8)</span>
+        <span class="chip ok">Day 7 complete</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -25,7 +27,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html" aria-current="page">Days 1–5 progress</a>
+      <a href="build_progress.html" aria-current="page">Days 1–7 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -36,6 +38,8 @@
       <button class="tab" role="tab" id="tab-day3" aria-controls="panel-day3" aria-selected="false" data-day="day3">Day 3 · Ingest + quality</button>
       <button class="tab" role="tab" id="tab-day4" aria-controls="panel-day4" aria-selected="false" data-day="day4">Day 4 · Gold warehouse</button>
       <button class="tab" role="tab" id="tab-day5" aria-controls="panel-day5" aria-selected="false" data-day="day5">Day 5 · Orchestration</button>
+      <button class="tab" role="tab" id="tab-day6" aria-controls="panel-day6" aria-selected="false" data-day="day6">Day 6 · API</button>
+      <button class="tab" role="tab" id="tab-day7" aria-controls="panel-day7" aria-selected="false" data-day="day7">Day 7 · Web app</button>
     </div>
 
     <!-- DAY 1 -->
@@ -161,7 +165,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p>Later days (now complete through Day 5): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4), orchestration schedule (Day 5). Next up: FastAPI (Day 6).</p>
+          <p>Later days (now complete through Day 7): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4), orchestration schedule (Day 5), FastAPI read API (Day 6), Executive Overview and Order &amp; Logistics (Day 7). Next up: Day 8 risk, anomaly, and Data Operations.</p>
         </section>
 
         <div class="pager">
@@ -298,7 +302,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p><strong>Next:</strong> Day 3–5 are complete — see those tabs. Day 6 adds the FastAPI serving layer.</p>
+          <p><strong>Next:</strong> Days 3–6 are complete — see those tabs. Day 7 is complete — see the Day 7 tab.</p>
         </section>
 
         <div class="pager">
@@ -445,7 +449,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p><strong>Next:</strong> Day 4–5 are complete — see those tabs. Day 6 adds the FastAPI serving layer.</p>
+          <p><strong>Next:</strong> Days 4–6 are complete — see those tabs. Day 7 is complete — see the Day 7 tab.</p>
         </section>
 
         <div class="pager">
@@ -624,7 +628,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p><strong>Next (Day 6):</strong> FastAPI health/KPIs/orders/pipeline runs. Day 5 orchestration is complete — see <code>reports/day5/Day5_Build_Report.md</code>.</p>
+          <p><strong>Next:</strong> Day 5–6 are complete — see those tabs. Day 6 serves this Gold snapshot. Day 7 is complete — see the Day 7 tab.</p>
         </section>
 
         <div class="pager">
@@ -766,7 +770,245 @@ python3 -m orchestration.run_once</pre>
               </tbody>
             </table>
           </div>
-          <p><strong>Next (Day 6):</strong> FastAPI health, KPIs, orders, pipeline runs, and quality endpoints reading Gold + run history.</p>
+          <p><strong>Next:</strong> Day 6 is complete — see the Day 6 tab and <code>day6/Day6_Build_Report.md</code>. Day 7 is complete — see the Day 7 tab.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 6 -->
+    <div class="day-panel" id="panel-day6" role="tabpanel" aria-labelledby="tab-day6" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 6 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d6-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d6-shell">6.1–6.2 Shell + auth</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d6-kpis">6.3–6.4 Health + KPIs</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d6-orders">6.5 Orders</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d6-ops">6.6–6.7 Runs + quality</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d6-proof">6.8 Snapshot proof</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d6-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d6-overview">
+          <h2>Day 6 overview</h2>
+          <p><strong>Done when:</strong> a UI can be built against stable endpoints.</p>
+          <p>Day 6 is a read API over the Render warehouse. It returns published Gold, quarantine rows, and the local run-history file. It does not recompute KPI totals, and it does not copy Gold into a second schema.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Task</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>6.1</td><td>FastAPI shell</td><td><code>GET /</code> plus Render <code>SELECT 1</code></td></tr>
+                <tr><td>6.2</td><td>Demo bearer token</td><td><code>/api/v1/*</code> returns 401 without it</td></tr>
+                <tr><td>6.3</td><td>Health</td><td>open route, snapshot <code>2026-12-16T13:55:37.615022Z</code></td></tr>
+                <tr><td>6.4</td><td>KPIs</td><td>1,019 orders · revenue 532,993.52 · late rate 0.51533333</td></tr>
+                <tr><td>6.5</td><td>Orders</td><td>1,019 orders; detail includes items and outcomes</td></tr>
+                <tr><td>6.6</td><td>Pipeline runs</td><td>empty list — history file not on disk</td></tr>
+                <tr><td>6.7</td><td>Quality violations</td><td>empty list — quarantine has 0 rows</td></tr>
+                <tr><td>6.8</td><td>Contract + proof</td><td>API totals match <code>gold.current_snapshot</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why now?</strong> The Day 7 screens need one freshness timestamp and stable JSON. They must not recompute orders, revenue, or late rate in the browser.</div>
+          <pre>SUPPLYCHAIN_API_TOKEN=demo-token python3 -m uvicorn backend.app.main:app --port 8001</pre>
+        </section>
+
+        <section class="section-panel" id="d6-shell" hidden>
+          <h2>6.1–6.2 Shell and auth</h2>
+          <ul>
+            <li>Connection uses <code>pipelines/ingestion/.db_env</code> and <code>sslmode=require</code>.</li>
+            <li><code>python3 -m backend.app.db</code> printed the Render host and <code>database ok</code>.</li>
+            <li><code>GET /</code> returned <code>{"service":"supplychainiq","status":"shell"}</code>.</li>
+            <li>No token and <code>Bearer wrong</code> returned <strong>401</strong>. The matching token returned <code>{"authenticated":true}</code>.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> A single demo token is enough to keep <code>/api/v1</code> closed while <code>/health</code> stays open for a process check.</div>
+        </section>
+
+        <section class="section-panel" id="d6-kpis" hidden>
+          <h2>6.3–6.4 Health and KPIs</h2>
+          <p><code>GET /health</code> is open. The checked body was <code>status=ok</code> and snapshot <code>2026-12-16T13:55:37.615022Z</code>.</p>
+          <h3>Unfiltered KPI totals (run 4)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Field</th><th>Published Gold and API</th></tr></thead>
+              <tbody>
+                <tr><td>orders</td><td>1,019</td></tr>
+                <tr><td>units</td><td>6,668</td></tr>
+                <tr><td>revenue</td><td>532,993.52</td></tr>
+                <tr><td>profit</td><td>63,179.56</td></tr>
+                <tr><td>outcomes / late</td><td>3,000 / 1,546</td></tr>
+                <tr><td>late rate</td><td>0.51533333</td></tr>
+                <tr><td>slices</td><td>8 (LATAM and UNKNOWN × 4 modes)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>?market=LATAM</code> kept the same snapshot and returned 4 slices. Outcomes fell to 2,883 because 117 outcomes are still <code>UNKNOWN</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> Totals come from <code>gold.current_snapshot</code>. A filtered call sums published slices and still labels them with that snapshot. The request path does not scan fact tables for KPI math.</div>
+        </section>
+
+        <section class="section-panel" id="d6-orders" hidden>
+          <h2>6.5 Orders</h2>
+          <ul>
+            <li>List filters: market, shipping mode, status, and order-date range.</li>
+            <li><code>limit</code> defaults to 50 and stops at 100. <code>offset</code> defaults to 0.</li>
+            <li>Checked page: total <strong>1,019</strong>, same snapshot as health. First row is order <strong>1</strong> (CLOSED, Standard Class, LATAM, 2015-01-01).</li>
+            <li>Order 1 has 1 item and 1 outcome. Order 1050 has 2 items and <code>outcomes: []</code>. Unknown id <strong>999999999</strong> returned 404.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> An order can be published before its shipping outcome. An empty outcome list is a valid detail, not a missing order.</div>
+        </section>
+
+        <section class="section-panel" id="d6-ops" hidden>
+          <h2>6.6–6.7 Pipeline runs and quality</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Route</th><th>Source</th><th>Checked result</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /api/v1/pipelines/runs</code></td><td><code>data/batches/events/clean/run_history.jsonl</code></td><td><strong>200</strong>, total 0. The file is not on disk.</td></tr>
+                <tr><td><code>GET /api/v1/data-quality/violations</code></td><td><code>silver.quarantine</code></td><td><strong>200</strong>, total 0. The Day 3 inject demo was restored.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Both routes returned <strong>401</strong> with no token. A temporary history file confirmed newest-first order. Violation responses omit the quarantined row payload.</p>
+          <div class="why"><strong>Reasoning:</strong> Empty lists are the current data, not failed routes. Run history lives on disk because Day 5 writes JSONL, not a warehouse table.</div>
+        </section>
+
+        <section class="section-panel" id="d6-proof" hidden>
+          <h2>6.8 Contract and snapshot proof</h2>
+          <p>Two KPI calls and <code>GET /health</code> returned snapshot <code>2026-12-16T13:55:37.615022Z</code>. Unfiltered totals matched <code>gold.current_snapshot</code> for run 4. Capture: <code>day6/runs/day6_snapshot_check.json</code>.</p>
+          <p>The route list, query parameters, and example bodies are in <code>docs/Day6_API.md</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The UI freshness label has to be the warehouse publish time. If <code>snapshot_at</code> is unchanged, the numbers stay the same.</div>
+        </section>
+
+        <section class="section-panel" id="d6-artifacts" hidden>
+          <h2>Day 6 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Markdown report</td><td><code>day6/Day6_Build_Report.md</code></td></tr>
+                <tr><td>Snapshot check</td><td><code>day6/runs/day6_snapshot_check.json</code></td></tr>
+                <tr><td>API contract</td><td><code>docs/Day6_API.md</code></td></tr>
+                <tr><td>App</td><td><code>backend/app/main.py</code></td></tr>
+                <tr><td>Requirements</td><td><code>backend/requirements.txt</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Next:</strong> Day 7 is complete — see the Day 7 tab and <code>day7/Day7_Build_Report.md</code>.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 7 -->
+    <div class="day-panel" id="panel-day7" role="tabpanel" aria-labelledby="tab-day7" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 7 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d7-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d7-overview-screen">Executive Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d7-orders">Order &amp; Logistics</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d7-proof">Snapshot refresh</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d7-markets">Markets</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d7-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d7-overview">
+          <h2>Day 7 overview</h2>
+          <p><strong>Done when:</strong> the app reflects the live Gold snapshot after a batch run.</p>
+          <p>Day 7 is the web app on the Day 6 API. Two screens are live. KPI totals stay in Gold. The page derives only average order value (<code>revenue / orders</code>). The demo token stays in <code>frontend/.env.local</code> and never uses a <code>NEXT_PUBLIC_</code> name.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Screen</th><th>Route</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>Shared shell</td><td>every page</td><td>Header snapshot time; Overview and Orders navigate; Data Operations and Decision Center say Later</td></tr>
+                <tr><td>Executive Overview</td><td><code>/</code></td><td>Six KPI cards, market and mode filters, late-rate / revenue / profit charts</td></tr>
+                <tr><td>Order &amp; Logistics</td><td><code>/orders</code></td><td>Filterable list, paging, shared late-rate chart, order detail</td></tr>
+                <tr><td>Refresh proof</td><td>both screens</td><td>Run 6 snapshot <code>2026-12-18T10:19:21.289622Z</code>, orders 1,347</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why now?</strong> Day 6 made the numbers stable. Day 7 shows that one publish time and those numbers on a screen a person can refresh.</div>
+          <pre>cd frontend &amp;&amp; npm run dev -- --port 3001</pre>
+        </section>
+
+        <section class="section-panel" id="d7-overview-screen" hidden>
+          <h2>Executive Overview</h2>
+          <ul>
+            <li>Cards: orders, units, revenue, profit, late shipping rate, average order value.</li>
+            <li>Late rate uses the published ratio. The caption is <code>late_count of outcome_count outcomes</code>.</li>
+            <li>Market and shipping-mode filters. Option lists come from an unfiltered KPI call, because a filtered response only contains matching slices.</li>
+            <li>Charts group shipping mode on the x-axis and use one series per market in the snapshot.</li>
+            <li>Unpublished Gold: “Gold snapshot is not published.” Warehouse down: “Warehouse is unavailable.”</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> The browser must not sum the order list into a second set of KPIs. Filtered totals are the API’s slice sums, still labeled with the published <code>snapshot_at</code>.</div>
+        </section>
+
+        <section class="section-panel" id="d7-orders" hidden>
+          <h2>Order &amp; Logistics</h2>
+          <ul>
+            <li>List page size is 50. Previous and Next keep the filters. Apply starts again at the first page.</li>
+            <li>Market and shipping mode filter the list and the late-rate chart. Status and dates filter the list only.</li>
+            <li>Order 1, on the earlier snapshot: scheduled 4 days, real 2, “Advance shipping”, observed late On time.</li>
+            <li>Order 1050, on that same snapshot: two line items and no shipping outcome yet.</li>
+            <li>A missing id shows “Order not found.”</li>
+          </ul>
+          <p>The Day 7 risk panel was the sentence “Late-shipping risk scores are not published yet.” Observed <code>late_delivery_risk</code> stays a shipment result, not a model score.</p>
+          <div class="why"><strong>Reasoning:</strong> An empty outcome list means the shipment is not in this snapshot. It does not mean the order is missing.</div>
+        </section>
+
+        <section class="section-panel" id="d7-proof" hidden>
+          <h2>Snapshot refresh</h2>
+          <p><code>python3 -m orchestration.run_once</code> released seq 7 <code>transactions_order_2015-01-18_0004</code>. Silver accepted 1,000 rows and quarantined 0. Gold run 6 passed pipeline and freshness reconciliation on snapshot <code>2026-12-18T10:19:21.289622Z</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th></th><th>Before (run 4)</th><th>After (run 6)</th></tr></thead>
+              <tbody>
+                <tr><td>Orders</td><td>1,019</td><td>1,347</td></tr>
+                <tr><td>Units</td><td>6,668</td><td>8,984</td></tr>
+                <tr><td>Revenue</td><td>532,993.52</td><td>713,830.48</td></tr>
+                <tr><td>Profit</td><td>63,179.56</td><td>83,036.28</td></tr>
+                <tr><td>Average order value</td><td>523.06</td><td>529.94</td></tr>
+                <tr><td>Late shipping</td><td>1,546 of 3,000 (51.5%)</td><td>1,546 of 3,000 (51.5%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Both screens reloaded to <strong>Updated Dec 18, 2026, 10:19:21 AM UTC</strong>. The order list showed 1–50 of 1,347. The late rate stayed 51.5% because the batch was orders only.</p>
+          <p>Capture: <code>day7/runs/day7_snapshot_refresh.json</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> A new header time with old KPI cards would mean the UI was mixing snapshots. Both moved together.</div>
+        </section>
+
+        <section class="section-panel" id="d7-markets" hidden>
+          <h2>Why the market list is LATAM</h2>
+          <p>The dropdown is the markets in the published slices. Replay is at step 7 of 362, through 24 January 2015, and that window is LATAM.</p>
+          <ul>
+            <li>Europe first appears at step 51 (31 May 2015).</li>
+            <li>Pacific Asia at step 101, USCA at step 157, Africa around step 205.</li>
+            <li><code>UNKNOWN</code> was the label for 117 shipments whose orders had not been released. Seq 7 included those orders, so those shipments now count as LATAM. The late total stayed 1,546.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> Later markets show up when their batches are released. The screens do not keep a separate market list. The Day 10 demo does not require all 362 steps.</div>
+        </section>
+
+        <section class="section-panel" id="d7-artifacts" hidden>
+          <h2>Day 7 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Markdown report</td><td><code>day7/Day7_Build_Report.md</code></td></tr>
+                <tr><td>Refresh capture</td><td><code>day7/runs/day7_snapshot_refresh.json</code></td></tr>
+                <tr><td>App</td><td><code>frontend/</code></td></tr>
+                <tr><td>Overview</td><td><code>frontend/src/app/page.tsx</code></td></tr>
+                <tr><td>Orders</td><td><code>frontend/src/app/orders/page.tsx</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Next (Day 8):</strong> late-shipping risk scores, anomaly alerts, and the Data Operations page.</p>
         </section>
 
         <div class="pager">
@@ -782,7 +1024,10 @@ python3 -m orchestration.run_once</pre>
       <a href="day3/Day3_Build_Report.md">Day 3 markdown</a> ·
       <a href="day4/Day4_Build_Report.md">Day 4 markdown</a> ·
       <a href="day5/Day5_Build_Report.md">Day 5 markdown</a> ·
-      <a href="day5/runs/">Day 5 run captures</a> ·
+      <a href="day6/Day6_Build_Report.md">Day 6 markdown</a> ·
+      <a href="day6/runs/">Day 6 snapshot check</a> ·
+      <a href="day7/Day7_Build_Report.md">Day 7 markdown</a> ·
+      <a href="day7/runs/">Day 7 snapshot refresh</a> ·
       <a href="index.html">Reports hub</a>
     </p>
   </div>

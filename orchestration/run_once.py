@@ -1,4 +1,4 @@
-"""Release and reconcile one scheduled replay batch; auto-recover pending work."""
+"""Release and reconcile one scheduled replay batch, then detect late-rate alerts."""
 
 from __future__ import annotations
 
@@ -286,6 +286,13 @@ def run_locked(
             scope,
             ctx=ctx,
         )
+    run_stage(
+        "anomaly",
+        batch_id,
+        "pipelines/gold/detect_delay_anomaly.py",
+        *db_args,
+        ctx=ctx,
+    )
     pending_path.unlink()
     cp = load_checkpoint(checkpoint_path) or {}
     ctx.watermark = cp.get("watermark")

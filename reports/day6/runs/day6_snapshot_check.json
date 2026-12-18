@@ -1,0 +1,30 @@
+{
+  "checked_at_note": "Day 6.8 snapshot proof against Render gold.current_snapshot and GET /api/v1/kpis",
+  "match": true,
+  "run_id": 4,
+  "silver_fingerprint": "8fc1b95b4d58071fd8b23a066ce7ebd6c9a4cb6d678dee5d5eebc691166a5263",
+  "snapshot_at": "2026-12-16T13:55:37.615022Z",
+  "health_snapshot_at": "2026-12-16T13:55:37.615022Z",
+  "second_kpi_call_same_snapshot": true,
+  "totals": {
+    "orders": 1019,
+    "units": 6668,
+    "revenue": "532993.52",
+    "profit": "63179.56",
+    "outcome_count": 3000,
+    "late_count": 1546,
+    "late_shipping_rate": "0.51533333"
+  },
+  "slice_count": 8,
+  "latam_filter": {
+    "slice_count": 4,
+    "outcome_count": 2883,
+    "late_count": 1493,
+    "late_shipping_rate": "0.51786334"
+  },
+  "orders_total": 1019,
+  "pipeline_runs_total": 0,
+  "pipeline_runs_note": "data/batches/events/clean/run_history.jsonl was not on disk",
+  "quarantine_total": 0,
+  "quarantine_note": "Day 3 inject demo was restored; silver.quarantine has no rows"
+}
