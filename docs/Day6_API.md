@@ -25,12 +25,18 @@ Money and rates are JSON strings so the published decimals stay exact. `limit` d
 | GET | `/api/v1/orders/{order_id}` | bearer | That order, its items, and its shipping outcomes |
 | GET | `/api/v1/predictions/delivery-risk` | bearer | `gold.delivery_risk_publish`, `gold.feature_delivery_risk` |
 | GET | `/api/v1/alerts` | bearer | `gold.business_alerts` for the current snapshot |
+| GET | `/api/v1/alerts/{alert_id}` | bearer | That alert on the current snapshot, plus `gold.current_snapshot` |
+| GET | `/api/v1/recommendations` | bearer | `gold.ai_recommendations` for the current snapshot |
+| GET | `/api/v1/recommendations/{id}` | bearer | That recommendation, `gold.decision_history`, and `gold.action_tasks` |
+| POST | `/api/v1/recommendations/{id}/decision` | bearer | Updates that recommendation's status and appends `gold.decision_history` |
+| POST | `/api/v1/tasks` | bearer | Assigns one task after approval and appends `gold.decision_history` |
+| POST | `/api/v1/copilot/query` | bearer | One read-only tool result, with every answer number checked against that result |
 | GET | `/api/v1/pipelines/runs` | bearer | `data/batches/events/clean/run_history.jsonl` |
 | GET | `/api/v1/pipelines/batches` | bearer | `silver.publish_batches`, `bronze.ingest_batches` |
 | GET | `/api/v1/pipelines/replay` | bearer | local `checkpoint.json` and `release_schedule.json` |
 | GET | `/api/v1/data-quality/violations` | bearer | `silver.quarantine` |
 
-`/health` returns **503** when Postgres cannot be reached. KPI, order, delivery-risk, and alert routes return **404** when Gold is not published. Delivery risk also returns **404** when the current snapshot has no score publish. Alerts return **404** when `gold.business_alerts` is missing, and an empty `alerts` list when the current snapshot has no stored alert. An unknown `order_id` on the order route returns **404**. A missing run-history file returns an empty list.
+`/health` returns **503** when Postgres cannot be reached. KPI, order, delivery-risk, and alert routes return **404** when Gold is not published. Delivery risk also returns **404** when the current snapshot has no score publish. Alerts return **404** when `gold.business_alerts` is missing, and an empty `alerts` list when the current snapshot has no stored alert. An unknown `order_id` on the order route returns **404**. An `alert_id` that is not on the current snapshot returns **404**. Recommendations return **404** when `gold.ai_recommendations` is missing, and an empty `recommendations` list when the current snapshot has no stored recommendation. A recommendation id that is not on the current snapshot returns **404**. Approve and reject return **409** unless the status is `pending_review`. Assign returns **409** unless the status is `approved`. A blank reviewer or rationale returns **422**. A missing run-history file returns an empty list.
 
 ## Examples
 
@@ -215,6 +221,118 @@ Alerts for the current snapshot, stored by `python3 pipelines/gold/detect_delay_
 }
 ```
 
+`GET /api/v1/alerts/{alert_id}`
+
+Template incident report for one stored alert on the current snapshot. `baseline_rate` and `observed_rate` are copied from that row. The handler does not divide late counts by outcome counts. `hypotheses[].label` is `hypothesis`. Backlog and capacity are not findings. The checked snapshot above has no alert, so this example shows the shape with stored rates that differ from `late_count / outcome_count` (those counts would be 0.1 and 0.25):
+
+```json
+{
+  "report_kind": "template",
+  "alert_id": 7,
+  "snapshot_at": "2026-03-02T00:00:00Z",
+  "run_id": 4,
+  "detected_at": "2026-03-02T01:00:00Z",
+  "severity": "high",
+  "title": "Late shipping incident: Standard Class",
+  "summary": "Stored alert 7 for snapshot 2026-03-02T00:00:00+00:00. The Standard Class late shipping rate in batch transactions_shipping_outcome_spike is 0.7 (50 late outcomes out of 200). Earlier outcome batches are 0.4 (100 late outcomes out of 1000). The metric is late_shipping_rate. The stored rule is observed_minus_baseline_gt_0_15. These rates are copied from the alert and are not recalculated from the counts.",
+  "evidence": {
+    "source": "gold.business_alerts",
+    "metric": "late_shipping_rate",
+    "scope": "shipping_mode:Standard Class",
+    "baseline_rate": "0.4",
+    "observed_rate": "0.7",
+    "baseline_outcome_count": 1000,
+    "observed_outcome_count": 200,
+    "baseline_late_count": 100,
+    "observed_late_count": 50,
+    "batch_id": "transactions_shipping_outcome_spike",
+    "threshold_rule": "observed_minus_baseline_gt_0_15",
+    "min_sample_size": 100
+  },
+  "hypotheses": [
+    {"label": "hypothesis", "statement": "Fulfilment backlog"},
+    {"label": "hypothesis", "statement": "Capacity constraint"}
+  ],
+  "assumptions": [
+    "baseline_rate and observed_rate are copied from gold.business_alerts. This report does not divide late counts by outcome counts.",
+    "Counts are shipping-outcome rows stored on the alert. They are not confirmed distinct shipments.",
+    "Statements labeled hypothesis are not findings. The alert does not establish a cause."
+  ]
+}
+```
+
+`GET /api/v1/recommendations`
+
+Pending recommendations for the current snapshot, stored by `python3 pipelines/gold/publish_recommendations.py`. One row per alert. The same snapshot and scope does not insert a second row, and publishing again does not change the stored row. `status` is `pending_review`. `requires_human_approval` is true. Rates are copied from the alert. Saving a recommendation does not change shipping outcomes, orders, or prices. The checked snapshot has no alert, so the queue is empty:
+
+```json
+{
+  "snapshot_at": "2026-12-18T10:19:21.289622Z",
+  "total": 0,
+  "recommendations": []
+}
+```
+
+Shape for one stored alert. These rates are the stored alert values. The counts would imply 0.1 and 0.25. The row keeps 0.4 and 0.7:
+
+```json
+{
+  "recommendation_id": 1,
+  "alert_id": 7,
+  "snapshot_at": "2026-03-02T00:00:00Z",
+  "run_id": 4,
+  "scope": "shipping_mode:Standard Class",
+  "metric": "late_shipping_rate",
+  "title": "Late shipping incident: Standard Class",
+  "severity": "high",
+  "summary": "Stored alert 7 for snapshot 2026-03-02T00:00:00+00:00. The Standard Class late shipping rate in batch transactions_shipping_outcome_spike is 0.7 (50 late outcomes out of 200). Earlier outcome batches are 0.4 (100 late outcomes out of 1000). The metric is late_shipping_rate. The stored rule is observed_minus_baseline_gt_0_15. These rates are copied from the alert and are not recalculated from the counts.",
+  "evidence": [
+    {
+      "source": "gold.business_alerts",
+      "metric": "late_shipping_rate",
+      "scope": "shipping_mode:Standard Class",
+      "baseline_rate": "0.4",
+      "observed_rate": "0.7",
+      "baseline_outcome_count": 1000,
+      "observed_outcome_count": 200,
+      "baseline_late_count": 100,
+      "observed_late_count": 50,
+      "batch_id": "transactions_shipping_outcome_spike",
+      "threshold_rule": "observed_minus_baseline_gt_0_15",
+      "min_sample_size": 100,
+      "grain": "shipping_outcome"
+    }
+  ],
+  "hypotheses": [
+    {"label": "hypothesis", "statement": "Fulfilment backlog"},
+    {"label": "hypothesis", "statement": "Capacity constraint"}
+  ],
+  "recommended_actions": [
+    "Review the product categories and regions in the affected batch.",
+    "Request fulfilment capacity information for this shipping scope."
+  ],
+  "assumptions": [
+    "baseline_rate and observed_rate are copied from gold.business_alerts. This report does not divide late counts by outcome counts.",
+    "Counts are shipping-outcome rows stored on the alert. They are not confirmed distinct shipments.",
+    "Statements labeled hypothesis are not findings. The alert does not establish a cause.",
+    "Recommended actions are proposals for a person to review. Saving this recommendation does not change shipping, orders, or prices."
+  ],
+  "status": "pending_review",
+  "requires_human_approval": true,
+  "created_at": "2026-03-02T02:00:00Z"
+}
+```
+
+`POST /api/v1/recommendations/{id}/decision`
+
+Body: `action` is `approve` or `reject`, plus `reviewer` and `rationale`. Only a `pending_review` row on the current snapshot can be decided. The handler copies that row's stored evidence into `gold.decision_history`. It does not divide late counts by outcome counts, and it does not change shipping outcomes, orders, or prices. Publishing recommendations again does not change the decision. The bearer token gates the route. The reviewer name is the body field.
+
+`POST /api/v1/tasks`
+
+Body: `recommendation_id`, `owner`, `due_date`, `reviewer`, and `rationale`. The recommendation must already be `approved`. The status becomes `assigned`, one open task is stored, and the history records `approved` → `assigned`. A rejected or pending recommendation returns **409**. A second task for the same recommendation returns **409**.
+
+`GET /api/v1/recommendations/{id}` returns the recommendation, `decisions` in order, and `task` when one is stored.
+
 `GET /api/v1/pipelines/runs`
 
 The default file is `data/batches/events/clean/run_history.jsonl`. Set `SUPPLYCHAIN_EVENTS_DIR` to read another events directory. Newest run first. A missing file returns an empty list. The checked call found one run:
@@ -308,6 +426,28 @@ Query: `batch_id`, `event_type`, `reason_code`, `limit`, `offset`. `reason_code`
 ```json
 {"total":0,"limit":50,"offset":0,"violations":[]}
 ```
+
+## Copilot
+
+`POST /api/v1/copilot/query` reads one published tool and returns a template answer. The question is not sent to SQL. Optional `tool` is one of `get_business_kpis`, `analyze_shipping_mode`, `get_high_risk_orders`, `investigate_anomaly`, or `get_recommendations`. With no `tool`, the question selects one of those tools. A blank question returns **422**.
+
+Every number in `answer` is copied from the tool payload. `evidence` records the path, scope, grain, and source. `validation.status` is `matched` when those numbers equal the payload. If a draft number does not match, the draft is withheld and `answer_status` is `evidence_only`, with the matching figures only. Forecasts, scenario math, period comparison, and SQL in the question return `unsupported` and no figures. The route does not approve, assign, or change shipping, orders, or prices. `model_version` is `template`.
+
+The checked snapshot answered the published totals. The same call’s evidence matched `GET /api/v1/kpis`:
+
+```json
+{
+  "schema_version": "copilot_answer_v1",
+  "model_version": "template",
+  "prompt_version": "copilot_template_v1",
+  "answer_status": "answered",
+  "tool": "get_business_kpis",
+  "answer": "Published orders are 1347. Units are 8984. Revenue is 713830.48. Profit is 83036.28. Late shipping rate is 0.51533333, from 1546 late outcomes out of 3000.",
+  "validation": {"status": "matched", "checked_numbers": 7, "mismatches": []}
+}
+```
+
+`Why did late shipping increase?` on that snapshot returned that the records do not establish a cause, and that no late-shipping alerts are stored. `What if we lower the late rate?` returned `unsupported` and no figures.
 
 ## Snapshot check
 

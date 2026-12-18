@@ -32,13 +32,14 @@ function apiToken(): string {
   return token;
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+async function apiSend<T>(path: string, init: RequestInit): Promise<T> {
   await connection();
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Authorization", `Bearer ${apiToken()}`);
   const response = await fetch(`${apiBase()}${path}`, {
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${apiToken()}`,
-    },
+    ...init,
+    headers,
     cache: "no-store",
   });
   if (!response.ok) {
@@ -54,4 +55,16 @@ export async function apiGet<T>(path: string): Promise<T> {
     throw new ApiError(response.status, path, detail);
   }
   return (await response.json()) as T;
+}
+
+export function apiGet<T>(path: string): Promise<T> {
+  return apiSend<T>(path, { method: "GET" });
+}
+
+export function apiPost<T>(path: string, body: unknown): Promise<T> {
+  return apiSend<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }

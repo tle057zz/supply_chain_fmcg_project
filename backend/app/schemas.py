@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, PlainSerializer
+from pydantic import BaseModel, Field, PlainSerializer, field_validator
 
 
 def _decimal_json(value: Decimal) -> str:
@@ -257,3 +257,202 @@ class BusinessAlertList(BaseModel):
     snapshot_at: datetime
     total: int
     alerts: list[BusinessAlert]
+
+
+class IncidentHypothesis(BaseModel):
+    label: Literal["hypothesis"]
+    statement: str
+
+
+class IncidentEvidence(BaseModel):
+    source: Literal["gold.business_alerts"]
+    metric: str
+    scope: str
+    baseline_rate: JsonDecimal
+    observed_rate: JsonDecimal
+    baseline_outcome_count: int
+    observed_outcome_count: int
+    baseline_late_count: int
+    observed_late_count: int
+    batch_id: str
+    threshold_rule: str
+    min_sample_size: int
+
+
+class IncidentReport(BaseModel):
+    report_kind: Literal["template"]
+    alert_id: int
+    snapshot_at: datetime
+    run_id: int
+    detected_at: datetime
+    severity: str
+    title: str
+    summary: str
+    evidence: IncidentEvidence
+    hypotheses: list[IncidentHypothesis]
+    assumptions: list[str]
+
+
+class RecommendationEvidence(BaseModel):
+    source: Literal["gold.business_alerts"]
+    metric: str
+    scope: str
+    baseline_rate: JsonDecimal
+    observed_rate: JsonDecimal
+    baseline_outcome_count: int
+    observed_outcome_count: int
+    baseline_late_count: int
+    observed_late_count: int
+    batch_id: str
+    threshold_rule: str
+    min_sample_size: int
+    grain: Literal["shipping_outcome"]
+
+
+class Recommendation(BaseModel):
+    recommendation_id: int
+    alert_id: int
+    snapshot_at: datetime
+    run_id: int
+    scope: str
+    metric: str
+    title: str
+    severity: str
+    summary: str
+    evidence: list[RecommendationEvidence]
+    hypotheses: list[IncidentHypothesis]
+    recommended_actions: list[str]
+    assumptions: list[str]
+    status: Literal["pending_review", "approved", "rejected", "assigned"]
+    requires_human_approval: Literal[True]
+    created_at: datetime
+
+
+class RecommendationList(BaseModel):
+    snapshot_at: datetime
+    total: int
+    recommendations: list[Recommendation]
+
+
+def _stripped(value: str) -> str:
+    text = value.strip()
+    if not text:
+        raise ValueError("must not be blank")
+    return text
+
+
+class DecisionCreate(BaseModel):
+    action: Literal["approve", "reject"]
+    reviewer: str = Field(min_length=1, max_length=200)
+    rationale: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("reviewer", "rationale")
+    @classmethod
+    def strip_text(cls, value: str) -> str:
+        return _stripped(value)
+
+
+class DecisionRecord(BaseModel):
+    decision_id: int
+    recommendation_id: int
+    from_status: Literal["pending_review", "approved", "rejected", "assigned"]
+    to_status: Literal["pending_review", "approved", "rejected", "assigned"]
+    reviewer: str
+    rationale: str
+    evidence: list[RecommendationEvidence]
+    decided_at: datetime
+
+
+class DecisionResponse(BaseModel):
+    recommendation: Recommendation
+    decision: DecisionRecord
+
+
+class TaskCreate(BaseModel):
+    recommendation_id: int = Field(gt=0)
+    owner: str = Field(min_length=1, max_length=200)
+    due_date: date
+    reviewer: str = Field(min_length=1, max_length=200)
+    rationale: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("owner", "reviewer", "rationale")
+    @classmethod
+    def strip_text(cls, value: str) -> str:
+        return _stripped(value)
+
+
+class ActionTask(BaseModel):
+    task_id: int
+    recommendation_id: int
+    owner: str
+    due_date: date
+    reviewer: str
+    rationale: str
+    status: Literal["open"]
+    created_at: datetime
+
+
+class TaskResponse(BaseModel):
+    recommendation: Recommendation
+    task: ActionTask
+    decision: DecisionRecord
+
+
+class RecommendationDetail(BaseModel):
+    recommendation: Recommendation
+    decisions: list[DecisionRecord]
+    task: ActionTask | None = None
+
+
+class CopilotQuery(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    tool: Literal[
+        "get_business_kpis",
+        "analyze_shipping_mode",
+        "get_high_risk_orders",
+        "investigate_anomaly",
+        "get_recommendations",
+    ] | None = None
+
+    @field_validator("question")
+    @classmethod
+    def strip_question(cls, value: str) -> str:
+        return _stripped(value)
+
+
+class CopilotArguments(BaseModel):
+    market: str | None = None
+    shipping_mode: str | None = None
+    limit: int | None = None
+
+
+class CopilotClaim(BaseModel):
+    tool: str
+    metric: str
+    scope: str
+    grain: str
+    source: str
+    path: str
+    value: JsonDecimal
+
+
+class CopilotValidation(BaseModel):
+    status: Literal["matched", "rejected"]
+    checked_numbers: int
+    mismatches: list[str]
+
+
+class CopilotAnswer(BaseModel):
+    schema_version: Literal["copilot_answer_v1"]
+    model_version: Literal["template"]
+    prompt_version: Literal["copilot_template_v1"]
+    answer_status: Literal["answered", "evidence_only", "withheld", "unsupported"]
+    snapshot_at: datetime | None
+    tool: str | None
+    arguments: CopilotArguments
+    answer: str
+    hypotheses: list[IncidentHypothesis]
+    evidence: list[CopilotClaim]
+    validation: CopilotValidation
+    latency_ms: int
+    score_model_version: str | None = None

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     default: "SupplyChainIQ",
     template: "%s · SupplyChainIQ",
   },
-  description: "Executive overview, order logistics, and data operations",
+  description: "Executive overview, order logistics, data operations, and decisions",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

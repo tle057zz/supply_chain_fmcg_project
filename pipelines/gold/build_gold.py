@@ -42,6 +42,8 @@ DDL_KPIS = GOLD_DIR / "002_gold_kpis.sql"
 DDL_SNAPSHOT = GOLD_DIR / "003_gold_snapshot.sql"
 DDL_RISK = GOLD_DIR / "004_gold_delivery_risk.sql"
 DDL_ALERTS = GOLD_DIR / "005_gold_business_alerts.sql"
+DDL_RECOMMENDATIONS = GOLD_DIR / "006_gold_recommendations.sql"
+DDL_DECISIONS = GOLD_DIR / "007_gold_decisions.sql"
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -95,6 +97,8 @@ def apply_ddl(conn) -> None:
         cur.execute(DDL_SNAPSHOT.read_text(encoding="utf-8"))
         cur.execute(DDL_RISK.read_text(encoding="utf-8"))
         cur.execute(DDL_ALERTS.read_text(encoding="utf-8"))
+        cur.execute(DDL_RECOMMENDATIONS.read_text(encoding="utf-8"))
+        cur.execute(DDL_DECISIONS.read_text(encoding="utf-8"))
     conn.commit()
 
 

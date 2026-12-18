@@ -1,4 +1,4 @@
-"""Release and reconcile one scheduled replay batch, then detect late-rate alerts."""
+"""Release and reconcile one scheduled replay batch, then detect late-rate alerts and save recommendations."""
 
 from __future__ import annotations
 
@@ -290,6 +290,13 @@ def run_locked(
         "anomaly",
         batch_id,
         "pipelines/gold/detect_delay_anomaly.py",
+        *db_args,
+        ctx=ctx,
+    )
+    run_stage(
+        "recommendations",
+        batch_id,
+        "pipelines/gold/publish_recommendations.py",
         *db_args,
         ctx=ctx,
     )

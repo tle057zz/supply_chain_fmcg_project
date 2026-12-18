@@ -9,7 +9,18 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, FastAPI
 
 from backend.app.auth import require_demo_token
-from backend.app.routers import alerts, health, kpis, orders, pipelines, quality, risk, session
+from backend.app.routers import (
+    alerts,
+    copilot,
+    health,
+    kpis,
+    orders,
+    pipelines,
+    quality,
+    recommendations,
+    risk,
+    session,
+)
 from backend.app.schemas import ShellStatus
 
 app = FastAPI(title="SupplyChainIQ", version="0.1.0")
@@ -23,6 +34,8 @@ api.include_router(kpis.router)
 api.include_router(orders.router)
 api.include_router(risk.router)
 api.include_router(alerts.router)
+api.include_router(recommendations.router)
+api.include_router(copilot.router)
 api.include_router(pipelines.router)
 api.include_router(quality.router)
 

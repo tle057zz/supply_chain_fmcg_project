@@ -7,9 +7,8 @@ const links = [
   { href: "/", label: "Executive Overview" },
   { href: "/orders", label: "Order & Logistics" },
   { href: "/operations", label: "Data Operations" },
+  { href: "/decisions", label: "Decision Center" },
 ] as const;
-
-const later = ["Decision Center"] as const;
 
 function isCurrent(pathname: string, href: string): boolean {
   if (href === "/") {
@@ -41,18 +40,6 @@ export function AppNav() {
             </Link>
           );
         })}
-      </div>
-      <div className="flex items-center">
-        <span aria-hidden className="mx-2 hidden h-4 w-px bg-zinc-200 sm:block dark:bg-zinc-800" />
-        {later.map((label) => (
-          <span
-            key={label}
-            className="shrink-0 px-3 py-2 text-sm text-zinc-400 dark:text-zinc-600"
-          >
-            {label}
-            <span className="ml-1.5 text-xs">Later</span>
-          </span>
-        ))}
       </div>
     </nav>
   );
