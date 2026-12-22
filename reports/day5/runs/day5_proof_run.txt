@@ -1,9 +1,9 @@
 === Day 5.4 proof starting ===
-Disposable Postgres ready (socket under /tmp/sciq-pg-proof-dvgv8pm8)
+Disposable Postgres ready (socket under /tmp/sciq-pg-proof-izzx2rdk)
 
 ======== PART A — two unattended schedule ticks ========
 checkpoint: seq=2 batch=synthetic_shipping_outcome watermark=2024-01-04T10:00:00
-gold snapshot: {'snapshot_at': datetime.datetime(2026, 12, 17, 16, 57, 28, 467183, tzinfo=datetime.timezone(datetime.timedelta(seconds=39600))), 'orders': 1, 'units': 2, 'outcome_count': 1, 'late_count': 1, 'late_shipping_rate': Decimal('1.00000000'), 'market_mode_slices': 1}
+gold snapshot: {'snapshot_at': datetime.datetime(2026, 12, 19, 23, 38, 26, 783247, tzinfo=datetime.timezone(datetime.timedelta(seconds=39600))), 'orders': 1, 'units': 2, 'outcome_count': 1, 'late_count': 1, 'late_shipping_rate': Decimal('1.00000000'), 'market_mode_slices': 1}
 history rows after A: 2
 PART A PASS
 
@@ -11,7 +11,7 @@ PART A PASS
 Installed Silver BEFORE INSERT fail trigger on silver.order_events
 after fail: seq=3 pending=True bronze_rows=1 gold_snapshot_unchanged=True
 Dropped fail trigger; next tick should auto-recover
-after recover: seq=3 watermark=2024-01-07T10:00:00 orders=2 snapshot_at=2026-12-17 16:57:29.137255+11:00
+after recover: seq=3 watermark=2024-01-07T10:00:00 orders=2 snapshot_at=2026-12-19 23:38:27.474526+11:00
 PART B PASS
 
 === Day 5.4 proof PASS ===

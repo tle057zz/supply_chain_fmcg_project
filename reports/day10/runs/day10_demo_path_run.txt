@@ -1,0 +1,504 @@
+[demo] recovery check on disposable Postgres
+=== Day 5.4 proof starting ===
+Disposable Postgres ready (socket under /tmp/sciq-pg-proof-izzx2rdk)
+
+======== PART A — two unattended schedule ticks ========
+
+======== schedule tick 1 at 2026-12-19T12:38:25Z (interval=0.05s) ========
+[release] batch=synthetic_order
+Releasing seq=1 synthetic_order (order) ...
+  accepted → incoming/synthetic_order.csv | watermark=2024-01-01T10:00:00
+
+profile:           clean
+status:            ready
+last_release_seq:  1 / 3
+last_batch_id:     synthetic_order
+watermark:         2024-01-01T10:00:00
+released_count:    1
+updated_at:        2026-12-19T12:38:25Z
+checkpoint:        /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/checkpoint.json
+next:              seq=2 synthetic_shipping_outcome (shipping_outcome) → watermark 2024-01-04T10:00:00
+history:           /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/release_history.jsonl
+[bronze] batch=synthetic_order
+Connecting to localhost/postgres
+Incoming: /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/incoming (1 batch(es))
+Applying batch Bronze DDL...
+
+→ synthetic_order (order, 1 rows)
+  action=loaded  {"batch_id": "synthetic_order", "event_type": "order", "row_count": 1, "table": "bronze.order_events", "seconds": 0.0, "checksum": "sha256:f773db6946bb1141a2f13b951400ad1bbb3fcd0f17c9a552379c6a42d25e176b"}
+
+Bronze batch counts:
+  ingest_batches: 1
+  order_events: 1
+  shipping_outcomes: 0
+
+Done: 1 loaded/replaced, 0 skipped, 1 total
+[silver] batch=synthetic_order
+Connecting to localhost/postgres
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ synthetic_order (order, ledger_rows=1)
+  action=published  {"batch_id": "synthetic_order", "event_type": "order", "row_count": 1, "accepted_count": 1, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 0.0}
+
+Silver counts:
+  publish_batches: 1
+  order_events: 1
+  shipping_outcomes: 0
+  quarantine: 0
+Order typed metrics: units=2  revenue=15.00  profit=3.00
+Outcome typed metrics: outcomes=0  late=0  late_rate=0.0000
+
+Done: 1 published/replaced, 0 skipped, 1 total
+[gold] batch=synthetic_order
+Connecting to localhost/postgres
+Applying Gold DDL (dims + facts + KPIs + snapshot view)...
+delivery risk: snapshot_at=2026-12-19T23:38:26.139885+11:00  scored=0  above_threshold=0  market_mode=0  shipping_mode=0  open_orders=1  unscored_open=1  threshold=0E-8  min_sample=30  model=shipping_mode_late_rate_v1
+action=published  run_id=1  silver_fingerprint=51e1c09f8da2…  snapshot_at=2026-12-19T12:38:26Z  seconds=0.02
+  dim_date: 1
+  dim_product: 1
+  dim_shipping_mode: 1
+  dim_market_region: 1
+  fact_orders: 1
+  fact_order_items: 1
+  fact_shipping_outcomes: 0
+  kpi_totals: 1
+  kpi_by_market_mode: 1
+
+Gold counts:
+  dim_date: 1
+  dim_product: 1
+  dim_shipping_mode: 1
+  dim_market_region: 1
+  fact_orders: 1
+  fact_order_items: 1
+  fact_shipping_outcomes: 0
+  kpi_totals: 1
+  kpi_by_market_mode: 1
+  publish_runs: 1
+KPI totals: orders=1  units=2  revenue=15.00  profit=3.00  late_rate=0.0000 (0/0)
+KPI by market × mode:
+  Demo | Standard Class: orders=1  revenue=15.00  profit=3.00  late_rate=n/a (0/0)
+UI freshness (gold.current_snapshot): snapshot_at=2026-12-19T23:38:26.139885+11:00  run_id=1  slices=1
+[reconcile:pipeline] batch=synthetic_order
+Connecting to localhost/postgres
+
+Day 4.3/4.4 reconcile  scope=pipeline  at=2026-12-19T12:38:26Z
+
+=== gate: pipeline → PASS ===
+  OK    gold.kpi_totals exists  — run ./pipelines/gold/run_build_gold.sh first
+  OK    fact_order_items rows == silver.order_events  (left=1 right=1)
+  OK    fact_orders == silver distinct orders  (left=1 right=1)
+  OK    fact item units == silver units  (left=2 right=2)
+  OK    fact_shipping_outcomes == silver outcomes  (left=0 right=0)
+  OK    fact late_count == silver late_count  (left=0 right=0)
+  OK    fact revenue == silver revenue  (left=15.0 right=15.0)
+  OK    fact profit == silver profit  (left=3.0 right=3.0)
+  OK    kpi_totals.orders == silver orders  (left=1 right=1)
+  OK    kpi_totals.units == silver units  (left=2 right=2)
+  OK    kpi_totals.outcomes == silver outcomes  (left=0 right=0)
+  OK    kpi_totals.late == silver late  (left=0 right=0)
+  OK    kpi_totals.revenue == silver revenue  (left=15.0 right=15.0)
+  OK    kpi_totals.profit == silver profit  (left=3.0 right=3.0)
+  OK    kpi_totals.late_rate == silver late_rate  (left=0.0 right=0.0)
+  OK    slice orders sum == kpi_totals.orders  (left=1.0 right=1.0)
+  OK    slice units sum == kpi_totals.units  (left=2.0 right=2.0)
+  OK    slice outcomes sum == kpi_totals.outcomes  (left=0.0 right=0.0)
+  OK    slice late sum == kpi_totals.late  (left=0.0 right=0.0)
+  OK    slice revenue sum == kpi_totals.revenue  (left=15.0 right=15.0)
+  OK    slice profit sum == kpi_totals.profit  (left=3.0 right=3.0)
+  OK    kpi_by_market_mode has slices  (left=1 right=1)
+  NOTE  scope note: Gold vs full-history catalog orders  (left=1 right=65752)  — expected: demo batches only until all Silver batches publish
+  KPI snapshot: orders=1  units=2  revenue=15.00  profit=3.00  late_rate=0.0000
+
+Overall: PASS (1/1 gates)
+[reconcile:freshness] batch=synthetic_order
+Connecting to localhost/postgres
+
+Day 4.3/4.4 reconcile  scope=freshness  at=2026-12-19T12:38:26Z
+
+=== gate: freshness → PASS ===
+  OK    gold.current_snapshot view exists  — apply pipelines/gold/003_gold_snapshot.sql via build_gold
+  OK    gold.current_snapshot has one current row  — run ./pipelines/gold/run_build_gold.sh
+  OK    kpi_totals.snapshot_at == current_snapshot.snapshot_at  (left=2026-12-19T23:38:26.139885+11:00 right=2026-12-19T23:38:26.139885+11:00)
+  OK    kpi_totals.fingerprint == current_snapshot.fingerprint  (left=51e1c09f8da2… right=51e1c09f8da2…)
+  OK    kpi_by_market_mode has rows  (left=1 right=1)
+  OK    kpi_by_market_mode has exactly one snapshot_at  (left=1 right=1)
+  OK    kpi_by_market_mode.snapshot_at == current_snapshot  (left=2026-12-19T23:38:26.139885+11:00 right=2026-12-19T23:38:26.139885+11:00)
+  OK    current_snapshot.market_mode_slices == slice row count  (left=1 right=1)
+  OK    publish_runs.snapshot_at == current_snapshot for fingerprint  (left=2026-12-19T23:38:26.139885+11:00 right=2026-12-19T23:38:26.139885+11:00)
+  UI freshness: snapshot_at=2026-12-19T23:38:26.139885+11:00  run_id=1  orders=1
+
+Overall: PASS (1/1 gates)
+[anomaly] batch=synthetic_order
+Connecting to localhost/postgres
+action=published  snapshot_at=2026-12-19T23:38:26.139885+11:00  inserted=0  alerts=0  scopes=none  min_sample=100  min_delta=0.15  rule=observed_minus_baseline_gt_0_15
+[recommendations] batch=synthetic_order
+Connecting to localhost/postgres
+action=published  snapshot_at=2026-12-19T23:38:26.139885+11:00  inserted=0  recommendations=0  scopes=none
+Reconciled batch=synthetic_order release_seq=1.
+[history] wrote /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/run_history.jsonl
+[schedule] tick=1 status=ok batch=synthetic_order release_seq=1 recovered=False snapshot_at=2026-12-19T23:38:26.139885+11:00
+[schedule] sleeping 0.05s until next tick…
+
+======== schedule tick 2 at 2026-12-19T12:38:26Z (interval=0.05s) ========
+[release] batch=synthetic_shipping_outcome
+Releasing seq=2 synthetic_shipping_outcome (shipping_outcome) ...
+  accepted → incoming/synthetic_shipping_outcome.csv | watermark=2024-01-04T10:00:00
+
+profile:           clean
+status:            ready
+last_release_seq:  2 / 3
+last_batch_id:     synthetic_shipping_outcome
+watermark:         2024-01-04T10:00:00
+released_count:    2
+updated_at:        2026-12-19T12:38:26Z
+checkpoint:        /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/checkpoint.json
+next:              seq=3 synthetic_order_b (order) → watermark 2024-01-07T10:00:00
+history:           /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/release_history.jsonl
+[bronze] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+Incoming: /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/incoming (1 batch(es))
+Applying batch Bronze DDL...
+
+→ synthetic_shipping_outcome (shipping_outcome, 1 rows)
+  action=loaded  {"batch_id": "synthetic_shipping_outcome", "event_type": "shipping_outcome", "row_count": 1, "table": "bronze.shipping_outcomes", "seconds": 0.0, "checksum": "sha256:8b5d11a7dd8f2f65e030a452a6e31c5f978175619cf99806664704625d7edd7c"}
+
+Bronze batch counts:
+  ingest_batches: 2
+  order_events: 1
+  shipping_outcomes: 1
+
+Done: 1 loaded/replaced, 0 skipped, 1 total
+[silver] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ synthetic_shipping_outcome (shipping_outcome, ledger_rows=1)
+  action=published  {"batch_id": "synthetic_shipping_outcome", "event_type": "shipping_outcome", "row_count": 1, "accepted_count": 1, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 0.0}
+
+Silver counts:
+  publish_batches: 2
+  order_events: 1
+  shipping_outcomes: 1
+  quarantine: 0
+Order typed metrics: units=2  revenue=15.00  profit=3.00
+Outcome typed metrics: outcomes=1  late=1  late_rate=1.0000
+
+Done: 1 published/replaced, 0 skipped, 1 total
+[gold] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+Applying Gold DDL (dims + facts + KPIs + snapshot view)...
+delivery risk: snapshot_at=2026-12-19T23:38:26.783247+11:00  scored=0  above_threshold=0  market_mode=0  shipping_mode=0  open_orders=0  unscored_open=0  threshold=1.00000000  min_sample=30  model=shipping_mode_late_rate_v1
+action=published  run_id=2  silver_fingerprint=6bbe3696bba9…  snapshot_at=2026-12-19T12:38:26Z  seconds=0.02
+  dim_date: 2
+  dim_product: 1
+  dim_shipping_mode: 1
+  dim_market_region: 1
+  fact_orders: 1
+  fact_order_items: 1
+  fact_shipping_outcomes: 1
+  kpi_totals: 1
+  kpi_by_market_mode: 1
+
+Gold counts:
+  dim_date: 2
+  dim_product: 1
+  dim_shipping_mode: 1
+  dim_market_region: 1
+  fact_orders: 1
+  fact_order_items: 1
+  fact_shipping_outcomes: 1
+  kpi_totals: 1
+  kpi_by_market_mode: 1
+  publish_runs: 2
+KPI totals: orders=1  units=2  revenue=15.00  profit=3.00  late_rate=1.0000 (1/1)
+KPI by market × mode:
+  Demo | Standard Class: orders=1  revenue=15.00  profit=3.00  late_rate=1.0000 (1/1)
+UI freshness (gold.current_snapshot): snapshot_at=2026-12-19T23:38:26.783247+11:00  run_id=2  slices=1
+[reconcile:pipeline] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+
+Day 4.3/4.4 reconcile  scope=pipeline  at=2026-12-19T12:38:26Z
+
+=== gate: pipeline → PASS ===
+  OK    gold.kpi_totals exists  — run ./pipelines/gold/run_build_gold.sh first
+  OK    fact_order_items rows == silver.order_events  (left=1 right=1)
+  OK    fact_orders == silver distinct orders  (left=1 right=1)
+  OK    fact item units == silver units  (left=2 right=2)
+  OK    fact_shipping_outcomes == silver outcomes  (left=1 right=1)
+  OK    fact late_count == silver late_count  (left=1 right=1)
+  OK    fact revenue == silver revenue  (left=15.0 right=15.0)
+  OK    fact profit == silver profit  (left=3.0 right=3.0)
+  OK    kpi_totals.orders == silver orders  (left=1 right=1)
+  OK    kpi_totals.units == silver units  (left=2 right=2)
+  OK    kpi_totals.outcomes == silver outcomes  (left=1 right=1)
+  OK    kpi_totals.late == silver late  (left=1 right=1)
+  OK    kpi_totals.revenue == silver revenue  (left=15.0 right=15.0)
+  OK    kpi_totals.profit == silver profit  (left=3.0 right=3.0)
+  OK    kpi_totals.late_rate == silver late_rate  (left=1.0 right=1.0)
+  OK    slice orders sum == kpi_totals.orders  (left=1.0 right=1.0)
+  OK    slice units sum == kpi_totals.units  (left=2.0 right=2.0)
+  OK    slice outcomes sum == kpi_totals.outcomes  (left=1.0 right=1.0)
+  OK    slice late sum == kpi_totals.late  (left=1.0 right=1.0)
+  OK    slice revenue sum == kpi_totals.revenue  (left=15.0 right=15.0)
+  OK    slice profit sum == kpi_totals.profit  (left=3.0 right=3.0)
+  OK    kpi_by_market_mode has slices  (left=1 right=1)
+  NOTE  scope note: Gold vs full-history catalog orders  (left=1 right=65752)  — expected: demo batches only until all Silver batches publish
+  KPI snapshot: orders=1  units=2  revenue=15.00  profit=3.00  late_rate=1.0000
+
+Overall: PASS (1/1 gates)
+[reconcile:freshness] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+
+Day 4.3/4.4 reconcile  scope=freshness  at=2026-12-19T12:38:26Z
+
+=== gate: freshness → PASS ===
+  OK    gold.current_snapshot view exists  — apply pipelines/gold/003_gold_snapshot.sql via build_gold
+  OK    gold.current_snapshot has one current row  — run ./pipelines/gold/run_build_gold.sh
+  OK    kpi_totals.snapshot_at == current_snapshot.snapshot_at  (left=2026-12-19T23:38:26.783247+11:00 right=2026-12-19T23:38:26.783247+11:00)
+  OK    kpi_totals.fingerprint == current_snapshot.fingerprint  (left=6bbe3696bba9… right=6bbe3696bba9…)
+  OK    kpi_by_market_mode has rows  (left=1 right=1)
+  OK    kpi_by_market_mode has exactly one snapshot_at  (left=1 right=1)
+  OK    kpi_by_market_mode.snapshot_at == current_snapshot  (left=2026-12-19T23:38:26.783247+11:00 right=2026-12-19T23:38:26.783247+11:00)
+  OK    current_snapshot.market_mode_slices == slice row count  (left=1 right=1)
+  OK    publish_runs.snapshot_at == current_snapshot for fingerprint  (left=2026-12-19T23:38:26.783247+11:00 right=2026-12-19T23:38:26.783247+11:00)
+  UI freshness: snapshot_at=2026-12-19T23:38:26.783247+11:00  run_id=2  orders=1
+
+Overall: PASS (1/1 gates)
+[anomaly] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+action=published  snapshot_at=2026-12-19T23:38:26.783247+11:00  inserted=0  alerts=0  scopes=none  min_sample=100  min_delta=0.15  rule=observed_minus_baseline_gt_0_15
+[recommendations] batch=synthetic_shipping_outcome
+Connecting to localhost/postgres
+action=published  snapshot_at=2026-12-19T23:38:26.783247+11:00  inserted=0  recommendations=0  scopes=none
+Reconciled batch=synthetic_shipping_outcome release_seq=2.
+[history] wrote /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/run_history.jsonl
+[schedule] tick=2 status=ok batch=synthetic_shipping_outcome release_seq=2 recovered=False snapshot_at=2026-12-19T23:38:26.783247+11:00
+[schedule] finished after 2 tick(s).
+checkpoint: seq=2 batch=synthetic_shipping_outcome watermark=2024-01-04T10:00:00
+gold snapshot: {'snapshot_at': datetime.datetime(2026, 12, 19, 23, 38, 26, 783247, tzinfo=datetime.timezone(datetime.timedelta(seconds=39600))), 'orders': 1, 'units': 2, 'outcome_count': 1, 'late_count': 1, 'late_shipping_rate': Decimal('1.00000000'), 'market_mode_slices': 1}
+history rows after A: 2
+PART A PASS
+
+======== PART B — fail after release, recover next tick ========
+Installed Silver BEFORE INSERT fail trigger on silver.order_events
+
+======== schedule tick 1 at 2026-12-19T12:38:27Z (interval=0.05s) ========
+[release] batch=synthetic_order_b
+Releasing seq=3 synthetic_order_b (order) ...
+  accepted → incoming/synthetic_order_b.csv | watermark=2024-01-07T10:00:00
+
+profile:           clean
+status:            complete
+last_release_seq:  3 / 3
+last_batch_id:     synthetic_order_b
+watermark:         2024-01-07T10:00:00
+released_count:    3
+updated_at:        2026-12-19T12:38:27Z
+checkpoint:        /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/checkpoint.json
+next:              (complete — no more steps)
+history:           /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/release_history.jsonl
+[bronze] batch=synthetic_order_b
+Connecting to localhost/postgres
+Incoming: /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/incoming (1 batch(es))
+Applying batch Bronze DDL...
+
+→ synthetic_order_b (order, 1 rows)
+  action=loaded  {"batch_id": "synthetic_order_b", "event_type": "order", "row_count": 1, "table": "bronze.order_events", "seconds": 0.0, "checksum": "sha256:344ee767124e66222c8fe0cf563bdd0aa5c9babef9f0e58db4e09f1c45a8f1ce"}
+
+Bronze batch counts:
+  ingest_batches: 3
+  order_events: 2
+  shipping_outcomes: 1
+
+Done: 1 loaded/replaced, 0 skipped, 1 total
+[silver] batch=synthetic_order_b
+Connecting to localhost/postgres
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ synthetic_order_b (order, ledger_rows=1)
+[history] wrote /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/run_history.jsonl
+[schedule] finished after 1 tick(s).
+after fail: seq=3 pending=True bronze_rows=1 gold_snapshot_unchanged=True
+Dropped fail trigger; next tick should auto-recover
+
+======== schedule tick 1 at 2026-12-19T12:38:27Z (interval=0.05s) ========
+[recover] finishing pending batch=synthetic_order_b release_seq=3
+[release] batch=synthetic_order_b already released; continuing
+[bronze] batch=synthetic_order_b
+Connecting to localhost/postgres
+Incoming: /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/incoming (1 batch(es))
+Applying batch Bronze DDL...
+
+→ synthetic_order_b (order, 1 rows)
+  action=skipped  {"batch_id": "synthetic_order_b", "reason": "already_accepted", "event_type": "order", "row_count": 1, "live_rows": 1, "checksum": "sha256:344ee767124e66222c8fe0cf563bdd0aa5c9babef9f0e58db4e09f1c45a8f1ce"}
+
+Bronze batch counts:
+  ingest_batches: 3
+  order_events: 2
+  shipping_outcomes: 1
+
+Done: 0 loaded/replaced, 1 skipped, 1 total
+[silver] batch=synthetic_order_b
+Connecting to localhost/postgres
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ synthetic_order_b (order, ledger_rows=1)
+  action=published  {"batch_id": "synthetic_order_b", "event_type": "order", "row_count": 1, "accepted_count": 1, "quarantined_count": 0, "reconcile_ok": true, "inject_violations": false, "seconds": 0.0}
+
+Silver counts:
+  publish_batches: 3
+  order_events: 2
+  shipping_outcomes: 1
+  quarantine: 0
+Order typed metrics: units=4  revenue=30.00  profit=6.00
+Outcome typed metrics: outcomes=1  late=1  late_rate=1.0000
+
+Done: 1 published/replaced, 0 skipped, 1 total
+[gold] batch=synthetic_order_b
+Connecting to localhost/postgres
+Applying Gold DDL (dims + facts + KPIs + snapshot view)...
+delivery risk: snapshot_at=2026-12-19T23:38:27.474526+11:00  scored=1  above_threshold=0  market_mode=0  shipping_mode=1  open_orders=1  unscored_open=0  threshold=1.00000000  min_sample=30  model=shipping_mode_late_rate_v1
+action=published  run_id=3  silver_fingerprint=2258df621a55…  snapshot_at=2026-12-19T12:38:27Z  seconds=0.02
+  dim_date: 3
+  dim_product: 1
+  dim_shipping_mode: 1
+  dim_market_region: 1
+  fact_orders: 2
+  fact_order_items: 2
+  fact_shipping_outcomes: 1
+  kpi_totals: 1
+  kpi_by_market_mode: 1
+
+Gold counts:
+  dim_date: 3
+  dim_product: 1
+  dim_shipping_mode: 1
+  dim_market_region: 1
+  fact_orders: 2
+  fact_order_items: 2
+  fact_shipping_outcomes: 1
+  kpi_totals: 1
+  kpi_by_market_mode: 1
+  publish_runs: 3
+KPI totals: orders=2  units=4  revenue=30.00  profit=6.00  late_rate=1.0000 (1/1)
+KPI by market × mode:
+  Demo | Standard Class: orders=2  revenue=30.00  profit=6.00  late_rate=1.0000 (1/1)
+UI freshness (gold.current_snapshot): snapshot_at=2026-12-19T23:38:27.474526+11:00  run_id=3  slices=1
+[reconcile:pipeline] batch=synthetic_order_b
+Connecting to localhost/postgres
+
+Day 4.3/4.4 reconcile  scope=pipeline  at=2026-12-19T12:38:27Z
+
+=== gate: pipeline → PASS ===
+  OK    gold.kpi_totals exists  — run ./pipelines/gold/run_build_gold.sh first
+  OK    fact_order_items rows == silver.order_events  (left=2 right=2)
+  OK    fact_orders == silver distinct orders  (left=2 right=2)
+  OK    fact item units == silver units  (left=4 right=4)
+  OK    fact_shipping_outcomes == silver outcomes  (left=1 right=1)
+  OK    fact late_count == silver late_count  (left=1 right=1)
+  OK    fact revenue == silver revenue  (left=30.0 right=30.0)
+  OK    fact profit == silver profit  (left=6.0 right=6.0)
+  OK    kpi_totals.orders == silver orders  (left=2 right=2)
+  OK    kpi_totals.units == silver units  (left=4 right=4)
+  OK    kpi_totals.outcomes == silver outcomes  (left=1 right=1)
+  OK    kpi_totals.late == silver late  (left=1 right=1)
+  OK    kpi_totals.revenue == silver revenue  (left=30.0 right=30.0)
+  OK    kpi_totals.profit == silver profit  (left=6.0 right=6.0)
+  OK    kpi_totals.late_rate == silver late_rate  (left=1.0 right=1.0)
+  OK    slice orders sum == kpi_totals.orders  (left=2.0 right=2.0)
+  OK    slice units sum == kpi_totals.units  (left=4.0 right=4.0)
+  OK    slice outcomes sum == kpi_totals.outcomes  (left=1.0 right=1.0)
+  OK    slice late sum == kpi_totals.late  (left=1.0 right=1.0)
+  OK    slice revenue sum == kpi_totals.revenue  (left=30.0 right=30.0)
+  OK    slice profit sum == kpi_totals.profit  (left=6.0 right=6.0)
+  OK    kpi_by_market_mode has slices  (left=1 right=1)
+  NOTE  scope note: Gold vs full-history catalog orders  (left=2 right=65752)  — expected: demo batches only until all Silver batches publish
+  KPI snapshot: orders=2  units=4  revenue=30.00  profit=6.00  late_rate=1.0000
+
+Overall: PASS (1/1 gates)
+[reconcile:freshness] batch=synthetic_order_b
+Connecting to localhost/postgres
+
+Day 4.3/4.4 reconcile  scope=freshness  at=2026-12-19T12:38:27Z
+
+=== gate: freshness → PASS ===
+  OK    gold.current_snapshot view exists  — apply pipelines/gold/003_gold_snapshot.sql via build_gold
+  OK    gold.current_snapshot has one current row  — run ./pipelines/gold/run_build_gold.sh
+  OK    kpi_totals.snapshot_at == current_snapshot.snapshot_at  (left=2026-12-19T23:38:27.474526+11:00 right=2026-12-19T23:38:27.474526+11:00)
+  OK    kpi_totals.fingerprint == current_snapshot.fingerprint  (left=2258df621a55… right=2258df621a55…)
+  OK    kpi_by_market_mode has rows  (left=1 right=1)
+  OK    kpi_by_market_mode has exactly one snapshot_at  (left=1 right=1)
+  OK    kpi_by_market_mode.snapshot_at == current_snapshot  (left=2026-12-19T23:38:27.474526+11:00 right=2026-12-19T23:38:27.474526+11:00)
+  OK    current_snapshot.market_mode_slices == slice row count  (left=1 right=1)
+  OK    publish_runs.snapshot_at == current_snapshot for fingerprint  (left=2026-12-19T23:38:27.474526+11:00 right=2026-12-19T23:38:27.474526+11:00)
+  UI freshness: snapshot_at=2026-12-19T23:38:27.474526+11:00  run_id=3  orders=2
+
+Overall: PASS (1/1 gates)
+[anomaly] batch=synthetic_order_b
+Connecting to localhost/postgres
+action=published  snapshot_at=2026-12-19T23:38:27.474526+11:00  inserted=0  alerts=0  scopes=none  min_sample=100  min_delta=0.15  rule=observed_minus_baseline_gt_0_15
+[recommendations] batch=synthetic_order_b
+Connecting to localhost/postgres
+action=published  snapshot_at=2026-12-19T23:38:27.474526+11:00  inserted=0  recommendations=0  scopes=none
+Reconciled batch=synthetic_order_b release_seq=3.
+[history] wrote /private/var/folders/r1/qcpg7cv94vb4z8m841x9mt9h0000gn/T/sciq-day5-proof-1ghpxoja/events/run_history.jsonl
+[schedule] tick=1 status=ok batch=synthetic_order_b release_seq=3 recovered=True snapshot_at=2026-12-19T23:38:27.474526+11:00
+[schedule] finished after 1 tick(s).
+after recover: seq=3 watermark=2024-01-07T10:00:00 orders=2 snapshot_at=2026-12-19 23:38:27.474526+11:00
+PART B PASS
+
+=== Day 5.4 proof PASS ===
+{
+  "ok": true,
+  "prepared": {
+    "action": "unchanged",
+    "profile": "anomaly_delay_spike",
+    "events_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike",
+    "incoming_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/anomaly_delay_spike",
+    "last_release_seq": 12,
+    "last_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+    "next_batch_id": "transactions_order_2015-02-05_0007",
+    "next_release_seq": 13,
+    "spike_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+    "spike_release_seq": 12,
+    "clean_checkpoint_unchanged": true
+  },
+  "ticks": 0,
+  "last_release_seq": 12,
+  "last_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+  "spike_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+  "alerts": [
+    {
+      "alert_id": 15,
+      "scope": "overall",
+      "batch_id": "transactions_shipping_outcome_2015-02-02_0006"
+    },
+    {
+      "alert_id": 16,
+      "scope": "shipping_mode:Standard Class",
+      "batch_id": "transactions_shipping_outcome_2015-02-02_0006"
+    }
+  ],
+  "recommendations": [
+    {
+      "recommendation_id": 23,
+      "alert_id": 15,
+      "scope": "overall",
+      "status": "approved"
+    },
+    {
+      "recommendation_id": 24,
+      "alert_id": 16,
+      "scope": "shipping_mode:Standard Class",
+      "status": "rejected"
+    }
+  ],
+  "errors": [],
+  "clean_checkpoint_unchanged": true,
+  "recovery_checked": true
+}

@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "prepared": {
+    "action": "unchanged",
+    "profile": "anomaly_delay_spike",
+    "events_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/events/anomaly_delay_spike",
+    "incoming_dir": "/Users/thanhle/thanhle_drive/supply_chain_fmcg_project/data/batches/incoming/anomaly_delay_spike",
+    "last_release_seq": 12,
+    "last_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+    "next_batch_id": "transactions_order_2015-02-05_0007",
+    "next_release_seq": 13,
+    "spike_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+    "spike_release_seq": 12,
+    "clean_checkpoint_unchanged": true
+  },
+  "ticks": 0,
+  "last_release_seq": 12,
+  "last_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+  "spike_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+  "alerts": [
+    {
+      "alert_id": 15,
+      "scope": "overall",
+      "batch_id": "transactions_shipping_outcome_2015-02-02_0006"
+    },
+    {
+      "alert_id": 16,
+      "scope": "shipping_mode:Standard Class",
+      "batch_id": "transactions_shipping_outcome_2015-02-02_0006"
+    }
+  ],
+  "recommendations": [
+    {
+      "recommendation_id": 23,
+      "alert_id": 15,
+      "scope": "overall",
+      "status": "approved"
+    },
+    {
+      "recommendation_id": 24,
+      "alert_id": 16,
+      "scope": "shipping_mode:Standard Class",
+      "status": "rejected"
+    }
+  ],
+  "errors": [],
+  "clean_checkpoint_unchanged": true,
+  "recovery_checked": true
+}

@@ -1,0 +1,64 @@
+{
+  "task": "10.6",
+  "title": "Day 10 integration proof",
+  "built_at": "2026-12-19T12:41:00Z",
+  "ok": true,
+  "startup_check": "ok",
+  "reconcile": {
+    "scope": "all",
+    "all_ok": true,
+    "snapshot_at": "2026-12-19T06:01:55.752816Z",
+    "run_id": 11
+  },
+  "demo_path": {
+    "ticks": 0,
+    "last_release_seq": 12,
+    "last_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+    "alerts": 2,
+    "recommendations": [
+      {"recommendation_id": 23, "status": "approved"},
+      {"recommendation_id": 24, "status": "rejected"}
+    ],
+    "clean_checkpoint_unchanged": true,
+    "recovery_checked": true,
+    "recovery_ok": true
+  },
+  "kpis": {
+    "orders": 2012,
+    "units": 13291,
+    "revenue": "1062259.99",
+    "profit": "129886.07",
+    "outcome_count": 6000,
+    "late_count": 3315,
+    "late_shipping_rate": "0.5525"
+  },
+  "alerts": [
+    {
+      "alert_id": 15,
+      "scope": "overall",
+      "observed_rate": "0.682",
+      "baseline_rate": "0.5266"
+    },
+    {
+      "alert_id": 16,
+      "scope": "shipping_mode:Standard Class",
+      "observed_rate": "0.56859504",
+      "baseline_rate": "0.359447"
+    }
+  ],
+  "quarantine_beat": {
+    "batch_id": "transactions_order_2015-01-30_0006",
+    "inject_quarantined": 5,
+    "restore_quarantined": 0,
+    "gold_snapshot_unchanged": true
+  },
+  "unit_tests": {
+    "ran": 43,
+    "ok": true,
+    "skipped": 1
+  },
+  "checkpoints": {
+    "anomaly_delay_spike": 12,
+    "clean": 7
+  }
+}

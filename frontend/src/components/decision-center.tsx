@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { AssignForm, DecisionForms } from "@/components/decision-forms";
 import { formatCount, formatRate, formatSnapshot } from "@/lib/format";
 import type {
@@ -153,6 +155,14 @@ function RecommendationCard({ detail }: { detail: RecommendationDetail }) {
         <p className="text-xs uppercase tracking-wide text-zinc-500">{statusLabel(status)}</p>
       </div>
       <p className="text-sm leading-6">{recommendation.summary}</p>
+      <p className="text-sm">
+        <Link
+          href={`/alerts/${recommendation.alert_id}`}
+          className="text-zinc-500 hover:text-foreground"
+        >
+          Incident report
+        </Link>
+      </p>
       <section className="flex flex-col gap-3">
         <h3 className="text-sm font-medium">Evidence</h3>
         <EvidenceList evidence={recommendation.evidence} />
@@ -219,12 +229,12 @@ export async function DecisionCenter() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-xs text-zinc-500">
-        {formatCount(details.length)} for this snapshot. A decision does not change shipping,
-        orders, or prices.
+        {formatCount(details.length)} stored. A later batch keeps this queue. A decision
+        does not change shipping, orders, or prices.
       </p>
       {details.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          No recommendations for this snapshot. One is saved when a late-shipping alert is stored.
+          No recommendations are stored. One is saved when a late-shipping alert is stored.
         </p>
       ) : (
         details.map((detail) => (

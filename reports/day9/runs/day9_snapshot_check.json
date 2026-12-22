@@ -1,0 +1,363 @@
+{
+  "checked_at": "2026-12-22",
+  "health": {
+    "status": "ok",
+    "database": "ok",
+    "snapshot_at": "2026-12-19T06:01:55.752816Z"
+  },
+  "kpis": {
+    "snapshot_at": "2026-12-19T06:01:55.752816Z",
+    "run_id": 11,
+    "totals": {
+      "orders": 2012,
+      "units": 13291,
+      "revenue": "1062259.99",
+      "profit": "129886.07",
+      "outcome_count": 6000,
+      "late_count": 3315,
+      "late_shipping_rate": "0.5525"
+    }
+  },
+  "alerts": {
+    "snapshot_at": "2026-12-19T06:01:55.752816Z",
+    "total": 2,
+    "alerts": [
+      {
+        "alert_id": 16,
+        "detected_at": "2026-12-19T06:02:20.337366Z",
+        "metric": "late_shipping_rate",
+        "scope": "shipping_mode:Standard Class",
+        "baseline_rate": "0.359447",
+        "observed_rate": "0.56859504",
+        "baseline_outcome_count": 3038,
+        "observed_outcome_count": 605,
+        "baseline_late_count": 1092,
+        "observed_late_count": 344,
+        "severity": "high",
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "threshold_rule": "observed_minus_baseline_gt_0_15",
+        "min_sample_size": 100
+      },
+      {
+        "alert_id": 15,
+        "detected_at": "2026-12-19T06:02:20.101356Z",
+        "metric": "late_shipping_rate",
+        "scope": "overall",
+        "baseline_rate": "0.5266",
+        "observed_rate": "0.682",
+        "baseline_outcome_count": 5000,
+        "observed_outcome_count": 1000,
+        "baseline_late_count": 2633,
+        "observed_late_count": 682,
+        "severity": "high",
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "threshold_rule": "observed_minus_baseline_gt_0_15",
+        "min_sample_size": 100
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "recommendation_id": 23,
+      "alert_id": 15,
+      "scope": "overall",
+      "status": "approved",
+      "requires_human_approval": true,
+      "evidence": [
+        {
+          "source": "gold.business_alerts",
+          "metric": "late_shipping_rate",
+          "scope": "overall",
+          "baseline_rate": "0.5266",
+          "observed_rate": "0.682",
+          "baseline_outcome_count": 5000,
+          "observed_outcome_count": 1000,
+          "baseline_late_count": 2633,
+          "observed_late_count": 682,
+          "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+          "threshold_rule": "observed_minus_baseline_gt_0_15",
+          "min_sample_size": 100,
+          "grain": "shipping_outcome"
+        }
+      ],
+      "hypotheses": [
+        {
+          "label": "hypothesis",
+          "statement": "Fulfilment backlog"
+        },
+        {
+          "label": "hypothesis",
+          "statement": "Capacity constraint"
+        }
+      ],
+      "recommended_actions": [
+        "Review the product categories and regions in the affected batch.",
+        "Request fulfilment capacity information for this shipping scope."
+      ],
+      "decisions": [
+        {
+          "decision_id": 10,
+          "from_status": "pending_review",
+          "to_status": "approved",
+          "reviewer": "demo-reviewer",
+          "rationale": "Approve the overall late-shipping review for the spike batch.",
+          "decided_at": "2026-12-19T06:07:23.031843Z",
+          "evidence": [
+            {
+              "source": "gold.business_alerts",
+              "metric": "late_shipping_rate",
+              "scope": "overall",
+              "baseline_rate": "0.5266",
+              "observed_rate": "0.682",
+              "baseline_outcome_count": 5000,
+              "observed_outcome_count": 1000,
+              "baseline_late_count": 2633,
+              "observed_late_count": 682,
+              "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+              "threshold_rule": "observed_minus_baseline_gt_0_15",
+              "min_sample_size": 100,
+              "grain": "shipping_outcome"
+            }
+          ]
+        }
+      ],
+      "task": null
+    },
+    {
+      "recommendation_id": 24,
+      "alert_id": 16,
+      "scope": "shipping_mode:Standard Class",
+      "status": "rejected",
+      "requires_human_approval": true,
+      "evidence": [
+        {
+          "source": "gold.business_alerts",
+          "metric": "late_shipping_rate",
+          "scope": "shipping_mode:Standard Class",
+          "baseline_rate": "0.359447",
+          "observed_rate": "0.56859504",
+          "baseline_outcome_count": 3038,
+          "observed_outcome_count": 605,
+          "baseline_late_count": 1092,
+          "observed_late_count": 344,
+          "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+          "threshold_rule": "observed_minus_baseline_gt_0_15",
+          "min_sample_size": 100,
+          "grain": "shipping_outcome"
+        }
+      ],
+      "hypotheses": [
+        {
+          "label": "hypothesis",
+          "statement": "Fulfilment backlog"
+        },
+        {
+          "label": "hypothesis",
+          "statement": "Capacity constraint"
+        }
+      ],
+      "recommended_actions": [
+        "Review the product categories and regions in the affected batch.",
+        "Request fulfilment capacity information for this shipping scope."
+      ],
+      "decisions": [
+        {
+          "decision_id": 11,
+          "from_status": "pending_review",
+          "to_status": "rejected",
+          "reviewer": "Lee",
+          "rationale": "No clue",
+          "decided_at": "2026-12-19T07:15:33.087360Z",
+          "evidence": [
+            {
+              "source": "gold.business_alerts",
+              "metric": "late_shipping_rate",
+              "scope": "shipping_mode:Standard Class",
+              "baseline_rate": "0.359447",
+              "observed_rate": "0.56859504",
+              "baseline_outcome_count": 3038,
+              "observed_outcome_count": 605,
+              "baseline_late_count": 1092,
+              "observed_late_count": 344,
+              "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+              "threshold_rule": "observed_minus_baseline_gt_0_15",
+              "min_sample_size": 100,
+              "grain": "shipping_outcome"
+            }
+          ]
+        }
+      ],
+      "task": null
+    }
+  ],
+  "incidents": [
+    {
+      "alert_id": 16,
+      "title": "Late shipping incident: Standard Class",
+      "report_kind": "template",
+      "summary": "Stored alert 16 for snapshot 2026-12-19T06:01:55.752816+00:00. The Standard Class late shipping rate in batch transactions_shipping_outcome_2015-02-02_0006 is 0.56859504 (344 late outcomes out of 605). Earlier outcome batches are 0.359447 (1092 late outcomes out of 3038). The metric is late_shipping_rate. The stored rule is observed_minus_baseline_gt_0_15. These rates are copied from the alert and are not recalculated from the counts.",
+      "evidence": {
+        "source": "gold.business_alerts",
+        "metric": "late_shipping_rate",
+        "scope": "shipping_mode:Standard Class",
+        "baseline_rate": "0.359447",
+        "observed_rate": "0.56859504",
+        "baseline_outcome_count": 3038,
+        "observed_outcome_count": 605,
+        "baseline_late_count": 1092,
+        "observed_late_count": 344,
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "threshold_rule": "observed_minus_baseline_gt_0_15",
+        "min_sample_size": 100
+      },
+      "hypotheses": [
+        {
+          "label": "hypothesis",
+          "statement": "Fulfilment backlog"
+        },
+        {
+          "label": "hypothesis",
+          "statement": "Capacity constraint"
+        }
+      ]
+    },
+    {
+      "alert_id": 15,
+      "title": "Late shipping incident: overall",
+      "report_kind": "template",
+      "summary": "Stored alert 15 for snapshot 2026-12-19T06:01:55.752816+00:00. The overall late shipping rate in batch transactions_shipping_outcome_2015-02-02_0006 is 0.682 (682 late outcomes out of 1000). Earlier outcome batches are 0.5266 (2633 late outcomes out of 5000). The metric is late_shipping_rate. The stored rule is observed_minus_baseline_gt_0_15. These rates are copied from the alert and are not recalculated from the counts.",
+      "evidence": {
+        "source": "gold.business_alerts",
+        "metric": "late_shipping_rate",
+        "scope": "overall",
+        "baseline_rate": "0.5266",
+        "observed_rate": "0.682",
+        "baseline_outcome_count": 5000,
+        "observed_outcome_count": 1000,
+        "baseline_late_count": 2633,
+        "observed_late_count": 682,
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "threshold_rule": "observed_minus_baseline_gt_0_15",
+        "min_sample_size": 100
+      },
+      "hypotheses": [
+        {
+          "label": "hypothesis",
+          "statement": "Fulfilment backlog"
+        },
+        {
+          "label": "hypothesis",
+          "statement": "Capacity constraint"
+        }
+      ]
+    }
+  ],
+  "copilot": {
+    "kpis": {
+      "answer_status": "answered",
+      "tool": "get_business_kpis",
+      "answer": "Published orders are 2012. Units are 13291. Revenue is 1062259.99. Profit is 129886.07. Late shipping rate is 0.5525, from 3315 late outcomes out of 6000.",
+      "validation": {
+        "status": "matched",
+        "checked_numbers": 7,
+        "mismatches": []
+      },
+      "evidence": [
+        {
+          "tool": "get_business_kpis",
+          "metric": "orders",
+          "scope": "overall",
+          "grain": "order",
+          "source": "gold.current_snapshot",
+          "path": "totals.orders",
+          "value": "2012"
+        },
+        {
+          "tool": "get_business_kpis",
+          "metric": "units",
+          "scope": "overall",
+          "grain": "order",
+          "source": "gold.current_snapshot",
+          "path": "totals.units",
+          "value": "13291"
+        },
+        {
+          "tool": "get_business_kpis",
+          "metric": "revenue",
+          "scope": "overall",
+          "grain": "order_item",
+          "source": "gold.current_snapshot",
+          "path": "totals.revenue",
+          "value": "1062259.99"
+        },
+        {
+          "tool": "get_business_kpis",
+          "metric": "profit",
+          "scope": "overall",
+          "grain": "order_item",
+          "source": "gold.current_snapshot",
+          "path": "totals.profit",
+          "value": "129886.07"
+        },
+        {
+          "tool": "get_business_kpis",
+          "metric": "late_count",
+          "scope": "overall",
+          "grain": "shipping_outcome",
+          "source": "gold.current_snapshot",
+          "path": "totals.late_count",
+          "value": "3315"
+        },
+        {
+          "tool": "get_business_kpis",
+          "metric": "outcome_count",
+          "scope": "overall",
+          "grain": "shipping_outcome",
+          "source": "gold.current_snapshot",
+          "path": "totals.outcome_count",
+          "value": "6000"
+        },
+        {
+          "tool": "get_business_kpis",
+          "metric": "late_shipping_rate",
+          "scope": "overall",
+          "grain": "shipping_outcome",
+          "source": "gold.current_snapshot",
+          "path": "totals.late_shipping_rate",
+          "value": "0.5525"
+        }
+      ]
+    },
+    "why": {
+      "answer_status": "answered",
+      "tool": "investigate_anomaly",
+      "answer": "The stored records do not establish a cause. Hypothesis: Fulfilment backlog. Hypothesis: Capacity constraint. These are not findings. Alert 16 for shipping_mode:Standard Class has observed rate 0.56859504 and baseline rate 0.359447. Observed outcomes are 344 late out of 605. Baseline outcomes are 1092 late out of 3038. Alert 15 for overall has observed rate 0.682 and baseline rate 0.5266. Observed outcomes are 682 late out of 1000. Baseline outcomes are 2633 late out of 5000.",
+      "validation": {
+        "status": "matched",
+        "checked_numbers": 14,
+        "mismatches": []
+      },
+      "hypotheses": [
+        {
+          "label": "hypothesis",
+          "statement": "Fulfilment backlog"
+        },
+        {
+          "label": "hypothesis",
+          "statement": "Capacity constraint"
+        }
+      ]
+    },
+    "scenario": {
+      "answer_status": "unsupported",
+      "tool": null,
+      "answer": "Forecasts and scenario calculations are not part of this copilot.",
+      "evidence": [],
+      "validation": {
+        "status": "matched",
+        "checked_numbers": 0,
+        "mismatches": []
+      }
+    }
+  }
+}

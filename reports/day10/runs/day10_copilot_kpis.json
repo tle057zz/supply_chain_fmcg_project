@@ -1,0 +1,87 @@
+{
+  "schema_version": "copilot_answer_v1",
+  "model_version": "template",
+  "prompt_version": "copilot_template_v1",
+  "answer_status": "answered",
+  "snapshot_at": "2026-12-19T06:01:55.752816Z",
+  "tool": "get_business_kpis",
+  "arguments": {
+    "market": null,
+    "shipping_mode": null,
+    "limit": null
+  },
+  "answer": "Published orders are 2012. Units are 13291. Revenue is 1062259.99. Profit is 129886.07. Late shipping rate is 0.5525, from 3315 late outcomes out of 6000.",
+  "hypotheses": [],
+  "evidence": [
+    {
+      "tool": "get_business_kpis",
+      "metric": "orders",
+      "scope": "overall",
+      "grain": "order",
+      "source": "gold.current_snapshot",
+      "path": "totals.orders",
+      "value": "2012"
+    },
+    {
+      "tool": "get_business_kpis",
+      "metric": "units",
+      "scope": "overall",
+      "grain": "order",
+      "source": "gold.current_snapshot",
+      "path": "totals.units",
+      "value": "13291"
+    },
+    {
+      "tool": "get_business_kpis",
+      "metric": "revenue",
+      "scope": "overall",
+      "grain": "order_item",
+      "source": "gold.current_snapshot",
+      "path": "totals.revenue",
+      "value": "1062259.99"
+    },
+    {
+      "tool": "get_business_kpis",
+      "metric": "profit",
+      "scope": "overall",
+      "grain": "order_item",
+      "source": "gold.current_snapshot",
+      "path": "totals.profit",
+      "value": "129886.07"
+    },
+    {
+      "tool": "get_business_kpis",
+      "metric": "late_count",
+      "scope": "overall",
+      "grain": "shipping_outcome",
+      "source": "gold.current_snapshot",
+      "path": "totals.late_count",
+      "value": "3315"
+    },
+    {
+      "tool": "get_business_kpis",
+      "metric": "outcome_count",
+      "scope": "overall",
+      "grain": "shipping_outcome",
+      "source": "gold.current_snapshot",
+      "path": "totals.outcome_count",
+      "value": "6000"
+    },
+    {
+      "tool": "get_business_kpis",
+      "metric": "late_shipping_rate",
+      "scope": "overall",
+      "grain": "shipping_outcome",
+      "source": "gold.current_snapshot",
+      "path": "totals.late_shipping_rate",
+      "value": "0.5525"
+    }
+  ],
+  "validation": {
+    "status": "matched",
+    "checked_numbers": 7,
+    "mismatches": []
+  },
+  "latency_ms": 2085,
+  "score_model_version": null
+}

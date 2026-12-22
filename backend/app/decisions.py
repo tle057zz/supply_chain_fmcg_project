@@ -101,18 +101,17 @@ def _snapshot_at(conn):
     return row["snapshot_at"]
 
 
-def _load_recommendation(conn, recommendation_id: int, snapshot_at, *, lock: bool) -> dict[str, Any]:
+def _load_recommendation(conn, recommendation_id: int, *, lock: bool) -> dict[str, Any]:
     sql = f"""
         SELECT {RECOMMENDATION_COLUMNS}
         FROM gold.ai_recommendations
         WHERE recommendation_id = %s
-          AND snapshot_at = %s
     """
     if lock:
         sql += " FOR UPDATE"
     with conn.cursor(cursor_factory=RealDictCursor) as cur:
         try:
-            cur.execute(sql, (recommendation_id, snapshot_at))
+            cur.execute(sql, (recommendation_id,))
             row = cur.fetchone()
         except UndefinedTable as exc:
             raise RecommendationsNotPublished() from exc
@@ -122,7 +121,7 @@ def _load_recommendation(conn, recommendation_id: int, snapshot_at, *, lock: boo
 
 
 class RecommendationNotFound(Exception):
-    """The recommendation is not on the current Gold snapshot."""
+    """The recommendation is not stored."""
 
 
 def _decision_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -203,11 +202,11 @@ def apply_decision(
     reviewer: str,
     rationale: str,
 ) -> dict[str, Any]:
-    """Approve or reject one current-snapshot recommendation. Does not commit."""
+    """Approve or reject one stored recommendation. Does not commit."""
     reviewer = _required_text(reviewer, "Reviewer")
     rationale = _required_text(rationale, "Rationale")
-    snapshot_at = _snapshot_at(conn)
-    current = _load_recommendation(conn, recommendation_id, snapshot_at, lock=True)
+    _snapshot_at(conn)
+    current = _load_recommendation(conn, recommendation_id, lock=True)
     to_status = decision_transition(current["status"], action)
     _set_status(conn, recommendation_id, current["status"], to_status)
     decision = _insert_history(
@@ -218,7 +217,7 @@ def apply_decision(
         reviewer=reviewer,
         rationale=rationale,
     )
-    updated = _load_recommendation(conn, recommendation_id, snapshot_at, lock=False)
+    updated = _load_recommendation(conn, recommendation_id, lock=False)
     return {"recommendation": updated, "decision": decision}
 
 
@@ -248,8 +247,8 @@ def apply_task(
     owner = _required_text(owner, "Owner")
     reviewer = _required_text(reviewer, "Reviewer")
     rationale = _required_text(rationale, "Rationale")
-    snapshot_at = _snapshot_at(conn)
-    current = _load_recommendation(conn, recommendation_id, snapshot_at, lock=True)
+    _snapshot_at(conn)
+    current = _load_recommendation(conn, recommendation_id, lock=True)
     to_status = task_transition(current["status"])
     with conn.cursor(cursor_factory=RealDictCursor) as cur:
         try:
@@ -280,7 +279,7 @@ def apply_task(
         reviewer=reviewer,
         rationale=rationale,
     )
-    updated = _load_recommendation(conn, recommendation_id, snapshot_at, lock=False)
+    updated = _load_recommendation(conn, recommendation_id, lock=False)
     return {"recommendation": updated, "task": _task_row(task), "decision": decision}
 
 
@@ -340,17 +339,15 @@ def record_task(
 
 
 def fetch_recommendation_detail(recommendation_id: int) -> dict[str, Any]:
-    """Read one current-snapshot recommendation, its history, and its task."""
+    """Read one stored recommendation, its history, and its task."""
     dsn = load_dsn()
     try:
         conn = connect(dsn)
     except psycopg2.OperationalError as exc:
         raise WarehouseUnavailable(str(exc)) from exc
     try:
-        snapshot_at = _snapshot_at(conn)
-        recommendation = _load_recommendation(
-            conn, recommendation_id, snapshot_at, lock=False
-        )
+        _snapshot_at(conn)
+        recommendation = _load_recommendation(conn, recommendation_id, lock=False)
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             try:
                 cur.execute(
@@ -465,7 +462,7 @@ def prove_decisions(conn) -> list[str]:
         publisher.publish_recommendations(conn)
         stored = {
             row["scope"]: row
-            for row in publisher.stored_recommendations(conn, snapshot_at)
+            for row in publisher.stored_recommendations(conn)
             if row["scope"] in {approve_scope, reject_scope}
         }
         if set(stored) != {approve_scope, reject_scope}:
@@ -496,7 +493,7 @@ def prove_decisions(conn) -> list[str]:
             errors.append("Decision proof: summary recomputed the late rate.")
         history_before = _history_count(conn, approved_id)
         publisher.publish_recommendations(conn)
-        again = _load_recommendation(conn, approved_id, snapshot_at, lock=False)
+        again = _load_recommendation(conn, approved_id, lock=False)
         if again["status"] != APPROVED:
             errors.append("Decision proof: publishing again cleared the approval.")
         if _history_count(conn, approved_id) != history_before:
@@ -550,7 +547,7 @@ def prove_decisions(conn) -> list[str]:
         if rejected["recommendation"]["status"] != REJECTED:
             errors.append("Decision proof: reject did not set status to rejected.")
         publisher.publish_recommendations(conn)
-        rejected_again = _load_recommendation(conn, rejected_id, snapshot_at, lock=False)
+        rejected_again = _load_recommendation(conn, rejected_id, lock=False)
         if rejected_again["status"] != REJECTED:
             errors.append("Decision proof: publishing again cleared the rejection.")
         try:

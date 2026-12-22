@@ -38,7 +38,7 @@ ASSUMPTIONS = (
 
 
 class AlertNotFound(Exception):
-    """The alert is not stored on the current Gold snapshot."""
+    """The alert is not stored."""
 
 
 def _scope_phrase(scope: str) -> str:
@@ -115,7 +115,7 @@ def build_incident_report(
 
 
 def fetch_incident(alert_id: int) -> dict[str, Any]:
-    """Load one current-snapshot alert and assemble its incident report."""
+    """Load one stored alert and assemble its incident report."""
     dsn = load_dsn()
     try:
         conn = connect(dsn)
@@ -130,7 +130,6 @@ def fetch_incident(alert_id: int) -> dict[str, Any]:
                 raise GoldNotPublished() from exc
             if snapshot is None or snapshot["snapshot_at"] is None or snapshot["run_id"] is None:
                 raise GoldNotPublished()
-            snapshot_at = snapshot["snapshot_at"]
             run_id = int(snapshot["run_id"])
             try:
                 cur.execute(
@@ -149,12 +148,12 @@ def fetch_incident(alert_id: int) -> dict[str, Any]:
                         severity,
                         batch_id,
                         threshold_rule,
-                        min_sample_size
+                        min_sample_size,
+                        snapshot_at
                     FROM gold.business_alerts
-                    WHERE snapshot_at = %s
-                      AND alert_id = %s
+                    WHERE alert_id = %s
                     """,
-                    (snapshot_at, alert_id),
+                    (alert_id,),
                 )
                 row = cur.fetchone()
             except UndefinedTable as exc:
@@ -163,4 +162,7 @@ def fetch_incident(alert_id: int) -> dict[str, Any]:
         conn.close()
     if row is None:
         raise AlertNotFound()
-    return build_incident_report(dict(row), snapshot_at=snapshot_at, run_id=run_id)
+    alert = dict(row)
+    return build_incident_report(
+        alert, snapshot_at=alert["snapshot_at"], run_id=run_id
+    )

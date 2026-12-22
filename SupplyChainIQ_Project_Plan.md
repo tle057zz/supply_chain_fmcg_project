@@ -884,3 +884,5 @@ The main demo should tell one coherent business story instead of touring unrelat
 The original datasets supply historical business activity. The simulator makes that activity arrive incrementally. The data pipeline makes it reliable and accessible. Machine learning provides predictive signals. AI converts verified evidence into recommendations. The web application enables people to investigate, decide, assign actions and evaluate subsequent performance.
 
 **Recommended first vertical slice:** transaction replay → validation → Gold shipping KPIs → business anomaly detection → AI incident report → manager decision. Build this workflow end to end before expanding the product.
+
+The compressed build schedule is `docs/10_Day_Build_Plan.md` for Days 1–10 and `docs/Day11_20_Build_Plan.md` for Days 11–20. Days 11–20 cover period comparison, a fitted risk model with registry and drift monitoring, sales and demand pages, decision evaluation, scenario math, LLM investigation with template fallback, RAG, and Docker or hosted startup.

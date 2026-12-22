@@ -193,6 +193,41 @@ class ReplayStatus(BaseModel):
     next_batch: ReplayNextBatch | None = None
 
 
+class ReplayControlResult(BaseModel):
+    action: str
+    status: str
+    replay: ReplayStatus
+    batch_id: str | None = None
+    release_seq: int | None = None
+    snapshot_at: str | None = None
+
+
+class ReplayProgressStep(BaseModel):
+    name: str
+    label: str
+    status: str
+
+
+class ReplayProgress(BaseModel):
+    action: str | None = None
+    status: str
+    batch_id: str | None = None
+    release_seq: int | None = None
+    current_step: str | None = None
+    done_count: int = 0
+    total_steps: int = 0
+    steps: list[ReplayProgressStep] = Field(default_factory=list)
+    error: str | None = None
+    updated_at: str | None = None
+    target_seq: int | None = None
+    batches_completed: int = 0
+    batches_total: int = 0
+
+
+class ReplayUntilRequest(BaseModel):
+    batch_number: int
+
+
 class QualityViolation(BaseModel):
     quarantine_id: int
     batch_id: str

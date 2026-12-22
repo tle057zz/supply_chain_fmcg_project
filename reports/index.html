@@ -11,7 +11,7 @@
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
       <h1>Reports</h1>
-      <p class="lede">Short, tabbed HTML pages for Day 1–7 build progress and the project introduction. Raw run logs live under <code>day2/runs/</code> through <code>day7/runs/</code>.</p>
+      <p class="lede">Short, tabbed HTML pages for Day 1–9 build progress and the project introduction. The Day 10 proof is the markdown report. Raw run logs live under <code>day2/runs/</code> through <code>day10/runs/</code>.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete</span>
@@ -20,6 +20,9 @@
         <span class="chip ok">Day 5 complete</span>
         <span class="chip ok">Day 6 complete</span>
         <span class="chip ok">Day 7 complete</span>
+        <span class="chip ok">Day 8 complete</span>
+        <span class="chip ok">Day 9 complete</span>
+        <span class="chip ok">Day 10 complete</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -27,7 +30,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html" aria-current="page">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html">Days 1–7 progress</a>
+      <a href="build_progress.html">Days 1–9 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -38,9 +41,9 @@
         <div class="meta">Tabbed · Day 1 context</div>
       </a>
       <a class="tile" href="build_progress.html">
-        <h2>Days 1–7 build progress</h2>
-        <p>Results and reasoning for profiling through Gold, Day 5 orchestration, the Day 6 read API, and the Day 7 web app.</p>
-        <div class="meta">Tabbed · Day 1–7</div>
+        <h2>Days 1–9 build progress</h2>
+        <p>Results and reasoning for profiling through Gold, the API, the web app, risk and alerts, and the Day 9 Decision Center.</p>
+        <div class="meta">Tabbed · Day 1–9</div>
       </a>
       <a class="tile" href="day1/Day1_Build_Report.md">
         <h2>Day 1 markdown archive</h2>
@@ -77,6 +80,21 @@
         <p>Full-text Day 7 write-up covering Executive Overview, Order &amp; Logistics, and the live Gold snapshot refresh.</p>
         <div class="meta">Markdown</div>
       </a>
+      <a class="tile" href="day8/Day8_Build_Report.md">
+        <h2>Day 8 markdown archive</h2>
+        <p>Late-shipping risk, the delay-spike alerts, and the Data Operations page.</p>
+        <div class="meta">Markdown</div>
+      </a>
+      <a class="tile" href="day9/Day9_Build_Report.md">
+        <h2>Day 9 markdown archive</h2>
+        <p>Incident report, recommendations, approve/reject/assign, and the read-only copilot.</p>
+        <div class="meta">Markdown</div>
+      </a>
+      <a class="tile" href="day10/Day10_Build_Report.md">
+        <h2>Day 10 markdown archive</h2>
+        <p>Integration proof, demo script, architecture notes, and the delay-spike run capture.</p>
+        <div class="meta">Markdown</div>
+      </a>
     </div>
 
     <div class="card hub">
@@ -93,7 +111,7 @@
       <pre>reports/
   index.html                              ← you are here
   01-project-introduction-and-data-source.html
-  build_progress.html                     ← Days 1–7 tabs
+  build_progress.html                     ← Days 1–9 tabs
   assets/report.css + tabs.js
   source_profile.json                     ← profiler output (do not relocate)
   day1/Day1_Build_Report.md
@@ -108,13 +126,20 @@
   day6/Day6_Build_Report.md
   day6/runs/                              ← Day 6 snapshot check
   day7/Day7_Build_Report.md
-  day7/runs/                              ← Day 7 snapshot refresh</pre>
+  day7/runs/                              ← Day 7 snapshot refresh
+  day8/Day8_Build_Report.md
+  day8/runs/                              ← Day 8 snapshot check
+  day9/Day9_Build_Report.md
+  day9/runs/                              ← Day 9 snapshot check
+  day10/Day10_Build_Report.md
+  day10/runs/                             ← Day 10 proof captures</pre>
       <p>Open the hub in a browser:</p>
       <pre>open reports/index.html</pre>
     </div>
 
     <p class="footer-links">
       Also: <a href="../docs/10_Day_Build_Plan.md">10-day plan</a> ·
+      <a href="../docs/Day11_20_Build_Plan.md">Day 11–20 plan</a> ·
       <a href="../docs/Day1_KPI_Catalog_v0.md">KPI catalog</a> ·
       <a href="../docs/Day1_Batch_Contract_v0.md">Batch contract</a> ·
       <a href="../docs/Day4_Snapshot_Contract_v0.md">Gold snapshot contract</a> ·
@@ -122,7 +147,13 @@
       <a href="../docs/Day6_API.md">Day 6 API contract</a> ·
       <a href="day6/runs/">Day 6 snapshot check</a> ·
       <a href="day7/Day7_Build_Report.md">Day 7 report</a> ·
-      <a href="day7/runs/">Day 7 snapshot refresh</a>
+      <a href="day7/runs/">Day 7 snapshot refresh</a> ·
+      <a href="day8/Day8_Build_Report.md">Day 8 report</a> ·
+      <a href="day8/runs/">Day 8 snapshot check</a> ·
+      <a href="day9/Day9_Build_Report.md">Day 9 report</a> ·
+      <a href="day9/runs/">Day 9 snapshot check</a> ·
+      <a href="day10/Day10_Build_Report.md">Day 10 report</a> ·
+      <a href="../docs/Day10_Demo_Script.md">Day 10 demo script</a>
     </p>
   </div>
 </body>

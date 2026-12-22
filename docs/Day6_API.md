@@ -2,10 +2,16 @@
 
 Read-only FastAPI over the published warehouse. KPI numbers come from Gold. The API does not recompute them from fact tables.
 
-Install and start from the repository root:
+Install and start from the repository root. One command starts the API and the web app (`docs/Day10_Local_Startup.md`):
 
 ```bash
 python3 -m pip install -r backend/requirements.txt
+./scripts/start_local.sh
+```
+
+The API alone is:
+
+```bash
 SUPPLYCHAIN_API_TOKEN=demo-token python3 -m uvicorn backend.app.main:app --port 8001
 ```
 
@@ -24,19 +30,23 @@ Money and rates are JSON strings so the published decimals stay exact. `limit` d
 | GET | `/api/v1/orders` | bearer | `gold.fact_orders` |
 | GET | `/api/v1/orders/{order_id}` | bearer | That order, its items, and its shipping outcomes |
 | GET | `/api/v1/predictions/delivery-risk` | bearer | `gold.delivery_risk_publish`, `gold.feature_delivery_risk` |
-| GET | `/api/v1/alerts` | bearer | `gold.business_alerts` for the current snapshot |
-| GET | `/api/v1/alerts/{alert_id}` | bearer | That alert on the current snapshot, plus `gold.current_snapshot` |
-| GET | `/api/v1/recommendations` | bearer | `gold.ai_recommendations` for the current snapshot |
+| GET | `/api/v1/alerts` | bearer | Stored `gold.business_alerts` |
+| GET | `/api/v1/alerts/{alert_id}` | bearer | That stored alert, plus `gold.current_snapshot` |
+| GET | `/api/v1/recommendations` | bearer | Stored `gold.ai_recommendations` |
 | GET | `/api/v1/recommendations/{id}` | bearer | That recommendation, `gold.decision_history`, and `gold.action_tasks` |
 | POST | `/api/v1/recommendations/{id}/decision` | bearer | Updates that recommendation's status and appends `gold.decision_history` |
 | POST | `/api/v1/tasks` | bearer | Assigns one task after approval and appends `gold.decision_history` |
 | POST | `/api/v1/copilot/query` | bearer | One read-only tool result, with every answer number checked against that result |
-| GET | `/api/v1/pipelines/runs` | bearer | `data/batches/events/clean/run_history.jsonl` |
+| GET | `/api/v1/pipelines/runs` | bearer | `data/batches/events/anomaly_delay_spike/run_history.jsonl` |
 | GET | `/api/v1/pipelines/batches` | bearer | `silver.publish_batches`, `bronze.ingest_batches` |
 | GET | `/api/v1/pipelines/replay` | bearer | local `checkpoint.json` and `release_schedule.json` |
+| GET | `/api/v1/pipelines/replay/progress` | bearer | Live Reset or Inject step progress from `replay_progress.json`. Inject until also reports `batches_completed` and `batches_total` |
+| POST | `/api/v1/pipelines/replay/next` | bearer | Releases and publishes the next replay batch through run-once |
+| POST | `/api/v1/pipelines/replay/until` | bearer | Injects batches until `batch_number`. The number must be higher than the injected count |
+| POST | `/api/v1/pipelines/replay/reset` | bearer | Clears replay warehouse rows and returns the checkpoint to sequence 0 |
 | GET | `/api/v1/data-quality/violations` | bearer | `silver.quarantine` |
 
-`/health` returns **503** when Postgres cannot be reached. KPI, order, delivery-risk, and alert routes return **404** when Gold is not published. Delivery risk also returns **404** when the current snapshot has no score publish. Alerts return **404** when `gold.business_alerts` is missing, and an empty `alerts` list when the current snapshot has no stored alert. An unknown `order_id` on the order route returns **404**. An `alert_id` that is not on the current snapshot returns **404**. Recommendations return **404** when `gold.ai_recommendations` is missing, and an empty `recommendations` list when the current snapshot has no stored recommendation. A recommendation id that is not on the current snapshot returns **404**. Approve and reject return **409** unless the status is `pending_review`. Assign returns **409** unless the status is `approved`. A blank reviewer or rationale returns **422**. A missing run-history file returns an empty list.
+`/health` returns **503** when Postgres cannot be reached. KPI, order, delivery-risk, and alert routes return **404** when Gold is not published. Delivery risk also returns **404** when the current snapshot has no score publish. Alerts return **404** when `gold.business_alerts` is missing, and an empty `alerts` list when no alert is stored. An unknown `order_id` on the order route returns **404**. An unknown `alert_id` returns **404**. Recommendations return **404** when `gold.ai_recommendations` is missing, and an empty `recommendations` list when none are stored. An unknown recommendation id returns **404**. Approve and reject return **409** unless the status is `pending_review`. Assign returns **409** unless the status is `approved`. A blank reviewer or rationale returns **422**. A missing run-history file returns an empty list. A later snapshot keeps stored alerts, recommendations, and decisions.
 
 ## Examples
 
@@ -211,7 +221,7 @@ An order that already has a shipping outcome, such as order 1, returns `"total":
 
 `GET /api/v1/alerts`
 
-Alerts for the current snapshot, stored by `python3 pipelines/gold/detect_delay_anomaly.py`. The latest outcome batch is compared with earlier outcome batches on the overall late rate and on Standard Class. Each side needs at least 100 outcomes. A row is stored when the latest rate is more than 15 percentage points above that baseline. Running it again for the same snapshot does not add a second row. The checked snapshot has no alert:
+Stored alerts from `python3 pipelines/gold/detect_delay_anomaly.py`. The latest outcome batch is compared with earlier outcome batches on the overall late rate and on Standard Class. Each side needs at least 100 outcomes. A row is stored when the latest rate is more than 15 percentage points above that baseline. The same metric, scope, and batch does not add a second row. `snapshot_at` on the list is the current Gold snapshot. A later snapshot keeps the stored rows. The checked warehouse has no alert:
 
 ```json
 {
@@ -223,7 +233,7 @@ Alerts for the current snapshot, stored by `python3 pipelines/gold/detect_delay_
 
 `GET /api/v1/alerts/{alert_id}`
 
-Template incident report for one stored alert on the current snapshot. `baseline_rate` and `observed_rate` are copied from that row. The handler does not divide late counts by outcome counts. `hypotheses[].label` is `hypothesis`. Backlog and capacity are not findings. The checked snapshot above has no alert, so this example shows the shape with stored rates that differ from `late_count / outcome_count` (those counts would be 0.1 and 0.25):
+Template incident report for one stored alert. `baseline_rate`, `observed_rate`, and `snapshot_at` are copied from that row. The handler does not divide late counts by outcome counts. `hypotheses[].label` is `hypothesis`. Backlog and capacity are not findings. The checked warehouse above has no alert, so this example shows the shape with stored rates that differ from `late_count / outcome_count` (those counts would be 0.1 and 0.25):
 
 ```json
 {
@@ -263,7 +273,7 @@ Template incident report for one stored alert on the current snapshot. `baseline
 
 `GET /api/v1/recommendations`
 
-Pending recommendations for the current snapshot, stored by `python3 pipelines/gold/publish_recommendations.py`. One row per alert. The same snapshot and scope does not insert a second row, and publishing again does not change the stored row. `status` is `pending_review`. `requires_human_approval` is true. Rates are copied from the alert. Saving a recommendation does not change shipping outcomes, orders, or prices. The checked snapshot has no alert, so the queue is empty:
+Stored recommendations from `python3 pipelines/gold/publish_recommendations.py`. One row per alert. The same alert does not insert a second row, and publishing again does not change the stored row. `status` is `pending_review` until a person decides. `requires_human_approval` is true. Rates are copied from the alert. Saving a recommendation does not change shipping outcomes, orders, or prices. A later snapshot keeps the row. The checked warehouse has no alert, so the queue is empty:
 
 ```json
 {
@@ -325,7 +335,7 @@ Shape for one stored alert. These rates are the stored alert values. The counts 
 
 `POST /api/v1/recommendations/{id}/decision`
 
-Body: `action` is `approve` or `reject`, plus `reviewer` and `rationale`. Only a `pending_review` row on the current snapshot can be decided. The handler copies that row's stored evidence into `gold.decision_history`. It does not divide late counts by outcome counts, and it does not change shipping outcomes, orders, or prices. Publishing recommendations again does not change the decision. The bearer token gates the route. The reviewer name is the body field.
+Body: `action` is `approve` or `reject`, plus `reviewer` and `rationale`. Only a stored `pending_review` row can be decided, including after a later snapshot. The handler copies that row's stored evidence into `gold.decision_history`. It does not divide late counts by outcome counts, and it does not change shipping outcomes, orders, or prices. Publishing recommendations again does not change the decision. The bearer token gates the route. The reviewer name is the body field.
 
 `POST /api/v1/tasks`
 
@@ -335,7 +345,7 @@ Body: `recommendation_id`, `owner`, `due_date`, `reviewer`, and `rationale`. The
 
 `GET /api/v1/pipelines/runs`
 
-The default file is `data/batches/events/clean/run_history.jsonl`. Set `SUPPLYCHAIN_EVENTS_DIR` to read another events directory. Newest run first. A missing file returns an empty list. The checked call found one run:
+The default file is `data/batches/events/anomaly_delay_spike/run_history.jsonl`. Set `SUPPLYCHAIN_EVENTS_DIR` to read another events directory. Newest run first. A missing file returns an empty list. The checked call found one run:
 
 ```json
 {
@@ -397,11 +407,11 @@ Newest release first. `received_count` is the Silver batch row count. Quarantine
 
 `GET /api/v1/pipelines/replay`
 
-Reads `checkpoint.json` and the next step in `release_schedule.json` from the same events directory as run history. A missing checkpoint returns `"status": "missing"` and `"next_batch": null`. The checked clean profile:
+Reads `checkpoint.json` and the next step in `release_schedule.json` from the same events directory as run history. A missing checkpoint returns `"status": "missing"` and `"next_batch": null`. After `./orchestration/run_prepare_demo_replay.sh`, the demo profile is aligned to the warehouse prefix:
 
 ```json
 {
-  "profile": "clean",
+  "profile": "anomaly_delay_spike",
   "status": "ready",
   "last_release_seq": 7,
   "last_batch_id": "transactions_order_2015-01-18_0004",

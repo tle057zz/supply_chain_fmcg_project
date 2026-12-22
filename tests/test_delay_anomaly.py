@@ -15,6 +15,20 @@ def rate(late: int, outcomes: int) -> Decimal:
     return detector._rate(late, outcomes)
 
 
+class DelayAnomalyPersistenceTest(unittest.TestCase):
+    def test_alert_is_unique_by_metric_scope_and_batch(self):
+        sql = (ROOT / "pipelines" / "gold" / "005_gold_business_alerts.sql").read_text(
+            encoding="utf-8"
+        )
+        detector_source = (
+            ROOT / "pipelines" / "gold" / "detect_delay_anomaly.py"
+        ).read_text(encoding="utf-8")
+        alerts = (ROOT / "backend" / "app" / "alerts.py").read_text(encoding="utf-8")
+        self.assertIn("UNIQUE (metric, scope, batch_id)", sql)
+        self.assertIn("ON CONFLICT (metric, scope, batch_id) DO NOTHING", detector_source)
+        self.assertNotIn("WHERE snapshot_at = %s", alerts)
+
+
 class DelayAnomalyRuleTest(unittest.TestCase):
     def test_small_sample_does_not_alert(self):
         observed = rate(20, 20)

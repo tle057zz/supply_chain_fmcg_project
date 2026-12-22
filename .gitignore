@@ -2,6 +2,8 @@
 pipelines/ingestion/.db_env
 .env
 .env.*
+!.env.example
+!**/.env.example
 
 # Replay batch payloads (derived from private source; contain PII)
 data/batches/

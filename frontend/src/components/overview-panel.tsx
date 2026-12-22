@@ -1,6 +1,7 @@
 import { BusinessAlerts } from "@/components/business-alerts";
 import { OverviewCharts, type ChartSlice } from "@/components/overview-charts";
 import { OverviewFilters } from "@/components/overview-filters";
+import { PendingRecommendations } from "@/components/pending-recommendations";
 import { alertErrorMessage, fetchAlerts, type BusinessAlertList } from "@/lib/alerts";
 import { formatCount, formatMoney, formatRate } from "@/lib/format";
 import { fetchKpis, kpiErrorMessage, type KpiResponse, type KpiTotals } from "@/lib/kpis";
@@ -111,11 +112,13 @@ export async function OverviewPanel({
   ) : alerts ? (
     <BusinessAlerts alerts={alerts} />
   ) : null;
+  const recommendationSection = <PendingRecommendations />;
 
   if (!catalog || !view) {
     return (
       <div className="flex flex-col gap-8">
         {alertSection}
+        {recommendationSection}
         <p className="text-sm text-zinc-500">{kpiMessage}</p>
       </div>
     );
@@ -135,6 +138,7 @@ export async function OverviewPanel({
   return (
     <div className="flex flex-col gap-8">
       {alertSection}
+      {recommendationSection}
       <OverviewFilters
         key={`${market ?? ""}|${shippingMode ?? ""}`}
         markets={markets}

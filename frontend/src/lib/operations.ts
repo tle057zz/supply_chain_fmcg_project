@@ -73,6 +73,17 @@ export type ReplayStatus = {
   next_batch: ReplayNextBatch | null;
 };
 
+export type ReplayControlResult = {
+  action: string;
+  status: string;
+  replay: ReplayStatus;
+  batch_id: string | null;
+  release_seq: number | null;
+  snapshot_at: string | null;
+};
+
+export type { ReplayProgress, ReplayProgressStep } from "@/lib/replay-progress";
+
 export type QualityViolation = {
   quarantine_id: number;
   batch_id: string;

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SupplyChainIQ | Day 1–7 Build Progress</title>
+  <title>SupplyChainIQ | Day 1–9 Build Progress</title>
   <link rel="stylesheet" href="assets/report.css">
 </head>
 <body>
   <div class="shell" data-report-tabs>
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
-      <h1>Build progress — Days 1–7</h1>
-      <p class="lede">Tabbed results and reasoning for the P1 baseline through orchestration. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
+      <h1>Build progress — Days 1–9</h1>
+      <p class="lede">Tabbed results and reasoning for the P1 baseline through the Decision Center. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete (2.1–2.4)</span>
@@ -20,6 +20,8 @@
         <span class="chip ok">Day 5 complete (5.1–5.4)</span>
         <span class="chip ok">Day 6 complete (6.1–6.8)</span>
         <span class="chip ok">Day 7 complete</span>
+        <span class="chip ok">Day 8 complete</span>
+        <span class="chip ok">Day 9 complete</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -27,7 +29,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html" aria-current="page">Days 1–7 progress</a>
+      <a href="build_progress.html" aria-current="page">Days 1–9 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -40,6 +42,8 @@
       <button class="tab" role="tab" id="tab-day5" aria-controls="panel-day5" aria-selected="false" data-day="day5">Day 5 · Orchestration</button>
       <button class="tab" role="tab" id="tab-day6" aria-controls="panel-day6" aria-selected="false" data-day="day6">Day 6 · API</button>
       <button class="tab" role="tab" id="tab-day7" aria-controls="panel-day7" aria-selected="false" data-day="day7">Day 7 · Web app</button>
+      <button class="tab" role="tab" id="tab-day8" aria-controls="panel-day8" aria-selected="false" data-day="day8">Day 8 · Risk + alerts</button>
+      <button class="tab" role="tab" id="tab-day9" aria-controls="panel-day9" aria-selected="false" data-day="day9">Day 9 · Decision Center</button>
     </div>
 
     <!-- DAY 1 -->
@@ -165,7 +169,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p>Later days (now complete through Day 7): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4), orchestration schedule (Day 5), FastAPI read API (Day 6), Executive Overview and Order &amp; Logistics (Day 7). Next up: Day 8 risk, anomaly, and Data Operations.</p>
+          <p>Later days (now complete through Day 9): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4), orchestration schedule (Day 5), FastAPI read API (Day 6), Executive Overview and Order &amp; Logistics (Day 7), late-shipping risk, delay alerts, and Data Operations (Day 8), and the Decision Center (Day 9). Next up: Day 10 demo proof.</p>
         </section>
 
         <div class="pager">
@@ -1018,6 +1022,238 @@ python3 -m orchestration.run_once</pre>
       </div>
     </div>
 
+    <!-- DAY 8 -->
+    <div class="day-panel" id="panel-day8" role="tabpanel" aria-labelledby="tab-day8" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 8 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d8-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d8-risk">Risk</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d8-alerts">Alerts</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d8-operations">Data Operations</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d8-proof">Snapshot check</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d8-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d8-overview">
+          <h2>Day 8 overview</h2>
+          <p><strong>Done when:</strong> Injected delay batch creates a visible alert.</p>
+          <p>Day 8 scores open orders, stores a late-rate alert when the latest outcome batch jumps, and shows pipeline state on Data Operations. The screens read published Gold and the local replay files. They do not recompute the late rate, and they do not release a batch.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Where</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>Late-shipping risk</td><td><code>/orders</code></td><td>Open, non-canceled orders scored from the published late rate</td></tr>
+                <tr><td>Delay alerts</td><td><code>/</code></td><td>Sequence 12 stored two high alerts, both visible on Executive Overview</td></tr>
+                <tr><td>Data Operations</td><td><code>/operations</code></td><td>Replay, accepted and quarantined batches, runs, and quarantine</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why now?</strong> Day 7 showed the published snapshot. Day 8 adds the open-order score, the delay-spike alert, and the pipeline view a person needs before a decision.</div>
+          <pre>python3 pipelines/gold/score_delivery_risk.py --check
+python3 pipelines/gold/detect_delay_anomaly.py --check</pre>
+        </section>
+
+        <section class="section-panel" id="d8-risk" hidden>
+          <h2>Late-shipping risk</h2>
+          <ul>
+            <li>Eligible order: no shipping outcome yet, and status is not <code>CANCELED</code>.</li>
+            <li>Score: market × mode late rate when that slice has at least 30 outcomes; otherwise the shipping-mode rate.</li>
+            <li>High risk: the score is above <code>gold.current_snapshot.late_shipping_rate</code>.</li>
+            <li>API: <code>GET /api/v1/predictions/delivery-risk</code>. Tables: <code>gold.delivery_risk_publish</code>, <code>gold.feature_delivery_risk</code>.</li>
+            <li>Order &amp; Logistics lists the highest scores and uses the same market, mode, status, and date filters as the order list.</li>
+          </ul>
+          <p>On the 18 December clean snapshot the checked call scored <strong>322</strong> open orders, <strong>124</strong> above the snapshot late rate of <strong>0.51533333</strong>. The top row was order <strong>1430</strong>, LATAM First Class, score <strong>0.96437659</strong>.</p>
+          <div class="why"><strong>Reasoning:</strong> The score uses published outcome rates for the order’s market and mode. It does not read that order’s shipping days, delivery status, or late label.</div>
+        </section>
+
+        <section class="section-panel" id="d8-alerts" hidden>
+          <h2>Late-rate alerts</h2>
+          <ul>
+            <li>The detector reads published <code>gold.fact_shipping_outcomes</code> only.</li>
+            <li>It compares the latest outcome batch with every earlier outcome batch, overall and for Standard Class.</li>
+            <li>Both sides need at least 100 outcomes. An alert is stored when the latest rate is more than 15 percentage points above that baseline.</li>
+            <li>One row per metric, scope, and batch. A later snapshot keeps the stored alert. Valid late rows stay in Gold.</li>
+            <li>API: <code>GET /api/v1/alerts</code>. Executive Overview lists stored alerts above the filters.</li>
+          </ul>
+          <p>The 15-point gap sits above the clean replay’s largest jump (12.04 points on Standard Class, 9.78 points overall) and below the delay-spike batch versus earlier outcome batches (15.54 points overall, 20.91 points on Standard Class).</p>
+          <div class="why"><strong>Reasoning:</strong> Clean batches stay under the threshold. The injected delay batch is the case that should create a visible alert. The detector does not read the ground-truth files.</div>
+        </section>
+
+        <section class="section-panel" id="d8-operations" hidden>
+          <h2>Data Operations</h2>
+          <ul>
+            <li>Replay: local checkpoint and the next release. The page says the scheduler releases the next batch.</li>
+            <li>Accepted and quarantined: Silver publish ledger joined to Bronze ingest. Quarantined count is the rejected count.</li>
+            <li>Pipeline runs: <code>run_history.jsonl</code>.</li>
+            <li>Quarantine: <code>silver.quarantine</code>. The row payload is not returned.</li>
+          </ul>
+          <p>The default events directory is <code>data/batches/events/anomaly_delay_spike</code>. <code>SUPPLYCHAIN_EVENTS_DIR</code> selects another profile. Page size is 20.</p>
+          <div class="why"><strong>Reasoning:</strong> Data Operations shows where the replay stands and which rows were accepted or rejected. Release stays on the scheduler.</div>
+        </section>
+
+        <section class="section-panel" id="d8-proof" hidden>
+          <h2>Snapshot check</h2>
+          <p>Checked at 2026-12-22 08:40 UTC. Header time: <strong>Updated Dec 19, 2026, 6:01:55 AM UTC</strong>. Run <strong>11</strong>. Snapshot <code>2026-12-19T06:01:55.752816Z</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Check</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Warehouse</td><td>2,012 orders, 6,000 outcomes, 3,315 late, late rate 55.3%</td></tr>
+                <tr><td>Risk</td><td>39 open orders, 8 above the snapshot late rate. Top order 2265, LATAM Second Class, score 0.77581864</td></tr>
+                <tr><td>Alert 16</td><td>Standard Class, 56.9% (344 of 605) versus 35.9% (1,092 of 3,038)</td></tr>
+                <tr><td>Alert 15</td><td>Overall, 68.2% (682 of 1,000) versus 52.7% (2,633 of 5,000)</td></tr>
+                <tr><td>Spike batch</td><td><code>transactions_shipping_outcome_2015-02-02_0006</code></td></tr>
+                <tr><td>Data Operations</td><td>Sequence 12 released, 12 batches, 12,000 accepted, 0 quarantined</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Capture: <code>day8/runs/day8_snapshot_check.json</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The Day 8 exit check is the visible alert from the injected delay batch. Both stored alerts name that batch, and Executive Overview shows them.</div>
+        </section>
+
+        <section class="section-panel" id="d8-artifacts" hidden>
+          <h2>Day 8 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Markdown report</td><td><code>day8/Day8_Build_Report.md</code></td></tr>
+                <tr><td>Snapshot capture</td><td><code>day8/runs/day8_snapshot_check.json</code></td></tr>
+                <tr><td>Risk publish</td><td><code>pipelines/gold/score_delivery_risk.py</code></td></tr>
+                <tr><td>Alert publish</td><td><code>pipelines/gold/detect_delay_anomaly.py</code></td></tr>
+                <tr><td>Data Operations</td><td><code>frontend/src/app/operations/page.tsx</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Next (Day 9):</strong> incident report, recommendation, approve/reject/assign, and the copilot.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 9 -->
+    <div class="day-panel" id="panel-day9" role="tabpanel" aria-labelledby="tab-day9" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 9 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d9-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d9-incident">Incident</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d9-decision">Decision</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d9-copilot">Copilot</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d9-proof">Snapshot check</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d9-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d9-overview">
+          <h2>Day 9 overview</h2>
+          <p><strong>Done when:</strong> A manager can approve or reject a recommendation with an audit trail.</p>
+          <p>Day 9 turns a stored late-shipping alert into a review. The incident report, the recommendation, and the copilot answer are templates. There is no language model. A decision does not change shipping, orders, or prices, and the reports do not recompute the late rate.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Where</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>Incident report</td><td><code>GET /api/v1/alerts/{alert_id}</code></td><td>Copied alert rates, counts, batch, and rule. Hypotheses labeled</td></tr>
+                <tr><td>Recommendation</td><td><code>GET /api/v1/recommendations</code></td><td>One pending row per alert. A second publish does not overwrite a decision</td></tr>
+                <tr><td>Decision Center</td><td><code>/decisions</code></td><td>Approve, reject, or assign, with the audit history on the card</td></tr>
+                <tr><td>Copilot</td><td><code>POST /api/v1/copilot/query</code></td><td>One read-only tool. Every answer number must match that tool</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why now?</strong> Day 8 stored the alert. Day 9 is the review: a person sees the copied evidence and records the decision.</div>
+          <pre>python3 pipelines/gold/publish_recommendations.py --check
+python3 -m backend.app.decisions --check
+python3 -m unittest tests.test_incident_report tests.test_recommendations tests.test_decisions tests.test_copilot</pre>
+        </section>
+
+        <section class="section-panel" id="d9-incident" hidden>
+          <h2>Incident report and recommendation</h2>
+          <ul>
+            <li>The incident loads one <code>gold.business_alerts</code> row on the current snapshot.</li>
+            <li>It copies <code>metric</code>, <code>scope</code>, <code>baseline_rate</code>, <code>observed_rate</code>, both outcome counts, <code>batch_id</code>, <code>threshold_rule</code>, and <code>snapshot_at</code>.</li>
+            <li>Fulfilment backlog and Capacity constraint are hypotheses, not findings.</li>
+            <li>One <code>gold.ai_recommendations</code> row is stored per alert. Status starts at <code>pending_review</code>. <code>requires_human_approval</code> stays true.</li>
+            <li>Evidence adds grain <code>shipping_outcome</code>. The two actions are a review of the affected batch and a request for fulfilment capacity.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> The late rate is the stored alert rate. Dividing the counts would hide a mismatch between the alert and the report. The recommendation waits for a person.</div>
+        </section>
+
+        <section class="section-panel" id="d9-decision" hidden>
+          <h2>Approve, reject, and assign</h2>
+          <ul>
+            <li><code>POST /api/v1/recommendations/{id}/decision</code> approves or rejects a pending row. Reviewer and rationale are required.</li>
+            <li><code>POST /api/v1/tasks</code> assigns one follow-up only after approval, then the status becomes <code>assigned</code>.</li>
+            <li>Each transition appends <code>gold.decision_history</code> and copies the stored evidence onto that row.</li>
+            <li>A blank reviewer or rationale returns 422. A decision on a row that is not pending returns 409. Assign before approval, after rejection, or when a task already exists returns 409.</li>
+            <li><code>/decisions</code> shows the evidence, hypotheses, actions, assumptions, and audit. A rejected card says it cannot be assigned.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> The audit keeps who decided and the rates that were on the recommendation. Approving a review does not change a shipment, an order, or a price.</div>
+        </section>
+
+        <section class="section-panel" id="d9-copilot" hidden>
+          <h2>Read-only copilot</h2>
+          <ul>
+            <li>Tools: <code>get_business_kpis</code>, <code>analyze_shipping_mode</code>, <code>get_high_risk_orders</code>, <code>investigate_anomaly</code>, <code>get_recommendations</code>.</li>
+            <li>The question is not sent to SQL. Forecasts, scenario math, and period comparison return no figures.</li>
+            <li>Every number in the answer must match the tool payload at the cited path, scope, and grain.</li>
+            <li>A mismatch is withheld. The returned text is then the matching tool values, or no figures if that list cannot be checked.</li>
+            <li><code>model_version</code> is <code>template</code>. The copilot does not approve, assign, or change a recommendation.</li>
+          </ul>
+          <div class="why"><strong>Reasoning:</strong> The answer is only as trusted as the published tool. A number that is not in that tool result is not shown as a fact.</div>
+        </section>
+
+        <section class="section-panel" id="d9-proof" hidden>
+          <h2>Snapshot check</h2>
+          <p>Checked on 22 December 2026 against the live warehouse. Snapshot <code>2026-12-19T06:01:55.752816Z</code>, run <strong>11</strong>. This check read the stored decisions. It did not approve or reject again.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Check</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Warehouse</td><td>2,012 orders, 6,000 outcomes, 3,315 late, late rate 0.5525</td></tr>
+                <tr><td>Alert 16</td><td>Standard Class, 0.56859504 (344 of 605) versus 0.359447 (1,092 of 3,038)</td></tr>
+                <tr><td>Alert 15</td><td>Overall, 0.682 (682 of 1,000) versus 0.5266 (2,633 of 5,000)</td></tr>
+                <tr><td>Recommendation 23</td><td>Approved. demo-reviewer, pending review → approved. Evidence copied, including 0.682 and 0.5266</td></tr>
+                <tr><td>Recommendation 24</td><td>Rejected. Lee, pending review → rejected. Evidence copied, including 0.56859504 and 0.359447</td></tr>
+                <tr><td>Tasks</td><td>Neither recommendation has a task</td></tr>
+                <tr><td>Copilot KPIs</td><td>7 numbers matched: 2,012 orders, revenue 1062259.99, profit 129886.07, late rate 0.5525 from 3,315 of 6,000</td></tr>
+                <tr><td>Copilot cause</td><td>14 numbers matched. The answer says the records do not establish a cause and labels both hypotheses</td></tr>
+                <tr><td>Copilot scenario</td><td>Unsupported. No figures</td></tr>
+                <tr><td>Unit tests</td><td>24 tests, OK</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Capture: <code>day9/runs/day9_snapshot_check.json</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The Day 9 exit check is a stored decision with an audit row. Both spike recommendations already have that row, and the copied rates match the stored alerts.</div>
+        </section>
+
+        <section class="section-panel" id="d9-artifacts" hidden>
+          <h2>Day 9 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Markdown report</td><td><code>day9/Day9_Build_Report.md</code></td></tr>
+                <tr><td>Snapshot capture</td><td><code>day9/runs/day9_snapshot_check.json</code></td></tr>
+                <tr><td>Incident report</td><td><code>backend/app/incidents.py</code></td></tr>
+                <tr><td>Recommendations</td><td><code>pipelines/gold/publish_recommendations.py</code></td></tr>
+                <tr><td>Decisions</td><td><code>backend/app/decisions.py</code></td></tr>
+                <tr><td>Copilot</td><td><code>backend/app/copilot.py</code></td></tr>
+                <tr><td>Screen</td><td><code>frontend/src/app/decisions/page.tsx</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Next (Day 10):</strong> the scripted demo through the delay spike, one-command startup, and the quarantine beat.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
     <p class="footer-links">
       Also: <a href="day1/Day1_Build_Report.md">Day 1 markdown</a> ·
       <a href="day2/Day2_Build_Report.md">Day 2 markdown</a> ·
@@ -1028,6 +1264,10 @@ python3 -m orchestration.run_once</pre>
       <a href="day6/runs/">Day 6 snapshot check</a> ·
       <a href="day7/Day7_Build_Report.md">Day 7 markdown</a> ·
       <a href="day7/runs/">Day 7 snapshot refresh</a> ·
+      <a href="day8/Day8_Build_Report.md">Day 8 markdown</a> ·
+      <a href="day8/runs/">Day 8 snapshot check</a> ·
+      <a href="day9/Day9_Build_Report.md">Day 9 markdown</a> ·
+      <a href="day9/runs/">Day 9 snapshot check</a> ·
       <a href="index.html">Reports hub</a>
     </p>
   </div>

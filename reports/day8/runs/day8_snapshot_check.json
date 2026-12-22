@@ -1,0 +1,190 @@
+{
+  "captured_at": "2026-12-22T08:40:28Z",
+  "health": {
+    "status": "ok",
+    "database": "ok",
+    "snapshot_at": "2026-12-19T06:01:55.752816Z"
+  },
+  "kpis": {
+    "snapshot_at": "2026-12-19T06:01:55.752816Z",
+    "run_id": 11,
+    "totals": {
+      "orders": 2012,
+      "units": 13291,
+      "revenue": "1062259.99",
+      "profit": "129886.07",
+      "outcome_count": 6000,
+      "late_count": 3315,
+      "late_shipping_rate": "0.5525"
+    },
+    "slice_count": 8
+  },
+  "delivery_risk": {
+    "snapshot_at": "2026-12-19T06:01:55.752816Z",
+    "model_version": "shipping_mode_late_rate_v1",
+    "min_sample_size": 30,
+    "threshold_rule": "risk_score_gt_snapshot_late_rate",
+    "threshold_rate": "0.5525",
+    "total": 39,
+    "above_threshold_total": 8,
+    "limit": 1,
+    "offset": 0,
+    "predictions": [
+      {
+        "order_id": 2265,
+        "order_date": "2015-02-03",
+        "market": "LATAM",
+        "shipping_mode": "Second Class",
+        "revenue": "1343.41",
+        "risk_score": "0.77581864",
+        "baseline_scope": "market_mode",
+        "baseline_outcome_count": 1191,
+        "baseline_late_count": 924,
+        "above_threshold": true
+      }
+    ]
+  },
+  "alerts": {
+    "snapshot_at": "2026-12-19T06:01:55.752816Z",
+    "total": 2,
+    "alerts": [
+      {
+        "alert_id": 16,
+        "detected_at": "2026-12-19T06:02:20.337366Z",
+        "metric": "late_shipping_rate",
+        "scope": "shipping_mode:Standard Class",
+        "baseline_rate": "0.359447",
+        "observed_rate": "0.56859504",
+        "baseline_outcome_count": 3038,
+        "observed_outcome_count": 605,
+        "baseline_late_count": 1092,
+        "observed_late_count": 344,
+        "severity": "high",
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "threshold_rule": "observed_minus_baseline_gt_0_15",
+        "min_sample_size": 100
+      },
+      {
+        "alert_id": 15,
+        "detected_at": "2026-12-19T06:02:20.101356Z",
+        "metric": "late_shipping_rate",
+        "scope": "overall",
+        "baseline_rate": "0.5266",
+        "observed_rate": "0.682",
+        "baseline_outcome_count": 5000,
+        "observed_outcome_count": 1000,
+        "baseline_late_count": 2633,
+        "observed_late_count": 682,
+        "severity": "high",
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "threshold_rule": "observed_minus_baseline_gt_0_15",
+        "min_sample_size": 100
+      }
+    ]
+  },
+  "replay": {
+    "profile": "anomaly_delay_spike",
+    "status": "ready",
+    "last_release_seq": 12,
+    "last_batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+    "watermark": "2015-02-08T15:01:00",
+    "total_steps": 362,
+    "released_count": 12,
+    "updated_at": "2026-12-19T06:01:37Z",
+    "next_batch": {
+      "release_seq": 13,
+      "batch_id": "transactions_order_2015-02-05_0007",
+      "event_type": "order",
+      "row_count": 1000,
+      "watermark_after": "2015-02-10T16:03:00"
+    }
+  },
+  "batches": {
+    "total": 12,
+    "received_total": 12000,
+    "accepted_total": 12000,
+    "quarantined_total": 0,
+    "limit": 1,
+    "offset": 0,
+    "batches": [
+      {
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "event_type": "shipping_outcome",
+        "release_seq": 12,
+        "received_count": 1000,
+        "accepted_count": 1000,
+        "quarantined_count": 0,
+        "bronze_status": "accepted",
+        "published_at": "2026-12-19T06:01:49Z"
+      }
+    ]
+  },
+  "runs": {
+    "total": 5,
+    "limit": 1,
+    "offset": 0,
+    "runs": [
+      {
+        "at": "2026-12-19T06:02:27Z",
+        "started_at": "2026-12-19T06:01:37Z",
+        "status": "ok",
+        "batch_id": "transactions_shipping_outcome_2015-02-02_0006",
+        "release_seq": 12,
+        "recovered": false,
+        "watermark": "2015-02-08T15:01:00",
+        "accepted_count": 1000,
+        "quarantined_count": 0,
+        "snapshot_at": "2026-12-19T06:01:55.752816+00:00",
+        "stages": [
+          {
+            "name": "release",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "bronze",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "silver",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "gold",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "reconcile:pipeline",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "reconcile:freshness",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "anomaly",
+            "status": "ok",
+            "exit_code": null
+          },
+          {
+            "name": "recommendations",
+            "status": "ok",
+            "exit_code": null
+          }
+        ],
+        "error": null
+      }
+    ]
+  },
+  "violations": {
+    "total": 0,
+    "limit": 1,
+    "offset": 0,
+    "violations": []
+  }
+}

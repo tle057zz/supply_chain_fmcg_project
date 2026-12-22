@@ -1,0 +1,46 @@
+{
+  "captured_at": "2026-12-19T12:39:40Z",
+  "phase": "inject",
+  "health_snapshot_at": "2026-12-19T06:01:55.752816Z",
+  "kpi_snapshot_at": "2026-12-19T06:01:55.752816Z",
+  "run_id": 11,
+  "totals": {
+    "orders": 2012,
+    "units": 13291,
+    "revenue": "1062259.99",
+    "profit": "129886.07",
+    "outcome_count": 6000,
+    "late_count": 3315,
+    "late_shipping_rate": "0.5525"
+  },
+  "quarantine_total": 5,
+  "reasons": [
+    [
+      "duplicate_order_item_id_in_batch"
+    ],
+    [
+      "missing_or_invalid_order_date"
+    ],
+    [
+      "negative_quantity"
+    ],
+    [
+      "missing_order_item_id"
+    ],
+    [
+      "missing_order_id"
+    ]
+  ],
+  "batch": {
+    "batch_id": "transactions_order_2015-01-30_0006",
+    "event_type": "order",
+    "release_seq": 11,
+    "received_count": 1000,
+    "accepted_count": 995,
+    "quarantined_count": 5,
+    "bronze_status": "accepted",
+    "published_at": "2026-12-19T12:39:29Z"
+  },
+  "accepted_total": 11995,
+  "quarantined_total": 5
+}

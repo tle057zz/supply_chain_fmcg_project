@@ -1,0 +1,60 @@
+[
+  {
+    "recommendation_id": 23,
+    "alert_id": 15,
+    "status": "approved",
+    "scope": "overall",
+    "decisions": [
+      {
+        "decision_id": 10,
+        "reviewer": "demo-reviewer",
+        "from_status": "pending_review",
+        "to_status": "approved",
+        "rationale": "Approve the overall late-shipping review for the spike batch.",
+        "decided_at": "2026-12-19T06:07:23.031843Z",
+        "created_at": null,
+        "snapshot_at": null
+      }
+    ],
+    "task": null,
+    "decision_keys": [
+      "decision_id",
+      "recommendation_id",
+      "from_status",
+      "to_status",
+      "reviewer",
+      "rationale",
+      "evidence",
+      "decided_at"
+    ]
+  },
+  {
+    "recommendation_id": 24,
+    "alert_id": 16,
+    "status": "rejected",
+    "scope": "shipping_mode:Standard Class",
+    "decisions": [
+      {
+        "decision_id": 11,
+        "reviewer": "Lee",
+        "from_status": "pending_review",
+        "to_status": "rejected",
+        "rationale": "No clue",
+        "decided_at": "2026-12-19T07:15:33.087360Z",
+        "created_at": null,
+        "snapshot_at": null
+      }
+    ],
+    "task": null,
+    "decision_keys": [
+      "decision_id",
+      "recommendation_id",
+      "from_status",
+      "to_status",
+      "reviewer",
+      "rationale",
+      "evidence",
+      "decided_at"
+    ]
+  }
+]

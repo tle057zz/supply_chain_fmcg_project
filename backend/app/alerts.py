@@ -52,10 +52,8 @@ def fetch_alerts() -> dict[str, Any]:
                         threshold_rule,
                         min_sample_size
                     FROM gold.business_alerts
-                    WHERE snapshot_at = %s
                     ORDER BY (observed_rate - baseline_rate) DESC, scope, alert_id
-                    """,
-                    (snapshot_at,),
+                    """
                 )
                 rows = cur.fetchall()
             except UndefinedTable as exc:

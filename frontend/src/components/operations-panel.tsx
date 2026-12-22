@@ -151,7 +151,7 @@ function ReplaySection({ replay }: { replay: Section<ReplayStatus> }) {
         <p className="text-sm">The release schedule is complete.</p>
       )}
       <p className="text-xs text-zinc-500">
-        The scheduler releases the next batch.
+        Use Inject next batch in the header to release the next batch. Reset clears the replay warehouse and returns this checkpoint to sequence 0.
         {status.updated_at ? ` Checkpoint updated ${formatSnapshot(status.updated_at)}.` : ""}
       </p>
     </div>

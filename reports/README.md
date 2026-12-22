@@ -10,7 +10,7 @@ open reports/index.html
 |---|---|
 | [`index.html`](index.html) | Hub |
 | [`01-project-introduction-and-data-source.html`](01-project-introduction-and-data-source.html) | Project intro + source (tabbed) |
-| [`build_progress.html`](build_progress.html) | Day 1–7 results & reasoning (tabbed) |
+| [`build_progress.html`](build_progress.html) | Day 1–9 results & reasoning (tabbed) |
 
 ## Layout
 
@@ -35,6 +35,12 @@ reports/
   day6/runs/                                     # Day 6 snapshot check
   day7/Day7_Build_Report.md
   day7/runs/                                     # Day 7 snapshot refresh
+  day8/Day8_Build_Report.md
+  day8/runs/                                     # Day 8 snapshot check
+  day9/Day9_Build_Report.md
+  day9/runs/                                     # Day 9 snapshot check
+  day10/Day10_Build_Report.md
+  day10/runs/                                    # Day 10 proof captures
   assets/orchestration-layer.svg
 ```
 
@@ -49,6 +55,9 @@ reports/
 | 5 | [`day5/Day5_Build_Report.md`](day5/Day5_Build_Report.md) |
 | 6 | [`day6/Day6_Build_Report.md`](day6/Day6_Build_Report.md) |
 | 7 | [`day7/Day7_Build_Report.md`](day7/Day7_Build_Report.md) |
+| 8 | [`day8/Day8_Build_Report.md`](day8/Day8_Build_Report.md) |
+| 9 | [`day9/Day9_Build_Report.md`](day9/Day9_Build_Report.md) |
+| 10 | [`day10/Day10_Build_Report.md`](day10/Day10_Build_Report.md) |
 
 ## Day 2 run captures
 
@@ -94,6 +103,18 @@ reports/
 |---|---|
 | Snapshot refresh | `day7/runs/day7_snapshot_refresh.json` |
 
+## Day 8 run captures
+
+| Task | Folder files |
+|---|---|
+| Snapshot check | `day8/runs/day8_snapshot_check.json` |
+
+## Day 9 run captures
+
+| Task | Folder files |
+|---|---|
+| Snapshot check | `day9/runs/day9_snapshot_check.json` |
+
 ## Architecture diagrams
 
 | Diagram | File | Where shown |
@@ -105,6 +126,7 @@ reports/
 ## Related docs (outside this folder)
 
 - `docs/10_Day_Build_Plan.md`
+- `docs/Day11_20_Build_Plan.md`
 - `docs/Day1_Source_Profile.md`
 - `docs/Day1_KPI_Catalog_v0.md`
 - `docs/Day1_Batch_Contract_v0.md`

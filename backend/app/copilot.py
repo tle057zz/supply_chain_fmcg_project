@@ -558,7 +558,7 @@ def render_alerts(draft: Draft, payload: dict[str, Any], choice: Choice, questio
         draft.add(note)
     alerts = payload["alerts"]
     if not alerts:
-        draft.add("No late-shipping alerts are stored for the current snapshot.")
+        draft.add("No late-shipping alerts are stored.")
         return []
     draft.add(_hypothesis_sentence(HYPOTHESES))
     sentences: list[str] = []
@@ -640,7 +640,7 @@ def render_recommendations(
         draft.add(note)
     rows = payload["recommendations"]
     if not rows:
-        draft.add("No recommendations are stored for the current snapshot.")
+        draft.add("No recommendations are stored.")
         return []
     hypotheses: list[dict[str, str]] = []
     seen: set[str] = set()

@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-12-19T12:41:00Z",
+  "app": "http://127.0.0.1:3001",
+  "snapshot_header": "Updated Dec 19, 2026, 6:01:55 AM UTC",
+  "overview": {
+    "alerts_stored": 2,
+    "overall": "68.2% in transactions_shipping_outcome_2015-02-02_0006 (682 late out of 1,000). Earlier outcome batches were 52.7% (2,633 late out of 5,000).",
+    "standard_class": "56.9% in transactions_shipping_outcome_2015-02-02_0006 (344 late out of 605). Earlier outcome batches were 35.9% (1,092 late out of 3,038).",
+    "pending_recommendations": 0,
+    "orders": 2012,
+    "units": 13291,
+    "revenue": "$1,062,259.99",
+    "profit": "$129,886.07",
+    "late_shipping_rate": "55.3%",
+    "run_id": 11
+  },
+  "incident_from_overview": {
+    "url": "/alerts/15",
+    "title": "Late shipping incident: overall",
+    "hypotheses": ["Fulfilment backlog", "Capacity constraint"]
+  },
+  "decisions": {
+    "overall": "Approved. demo-reviewer · Pending review → Approved",
+    "standard_class": "Rejected. Lee · Pending review → Rejected",
+    "copilot": "ANSWERED · GET_BUSINESS_KPIS · 7 NUMBERS CHECKED. Published orders are 2012. Revenue is 1062259.99. Late shipping rate is 0.5525."
+  },
+  "operations": {
+    "after_inject": {
+      "accepted": 11995,
+      "quarantined": 5,
+      "reasons": [
+        "duplicate_order_item_id_in_batch",
+        "missing_or_invalid_order_date",
+        "negative_quantity",
+        "missing_order_item_id",
+        "missing_order_id"
+      ]
+    },
+    "after_restore": {
+      "accepted": 12000,
+      "quarantined": 0,
+      "quarantine_copy": "No quarantined rows."
+    },
+    "replay": "Last release is sequence 12, transactions_shipping_outcome_2015-02-02_0006."
+  }
+}

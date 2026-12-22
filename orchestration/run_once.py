@@ -13,6 +13,21 @@ import sys
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from orchestration.demo_replay import (
+    DEMO_PROFILE,
+    KNOWN_PROFILES,
+    events_dir_for,
+    incoming_dir_for,
+    profile_from_events_dir,
+)
+from orchestration.replay_progress import (
+    fail_progress,
+    finish_progress,
+    mark_step_done,
+    mark_step_failed,
+    mark_step_running,
+    start_progress,
+)
 from pipelines.replay.replay_checkpoint import (
     append_history,
     atomic_write_json,
@@ -22,7 +37,6 @@ from pipelines.replay.replay_checkpoint import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCHES = ROOT / "data" / "batches"
 DEFAULT_ENV = ROOT / "pipelines" / "ingestion" / ".db_env"
 PENDING_NAME = "run_once_pending.json"
 HISTORY_NAME = "run_history.jsonl"
@@ -42,12 +56,20 @@ class RunContext:
     accepted_count: int | None = None
     quarantined_count: int | None = None
     snapshot_at: str | None = None
+    events_dir: Path | None = None
+    progress_action: str = "next"
+    progress_target_seq: int | None = None
+    progress_batches_completed: int = 0
+    progress_batches_total: int = 0
+    complete_progress: bool = True
 
 
 def run_stage(
     name: str, batch_id: str, script: str, *args: str, ctx: RunContext | None = None
 ) -> None:
     print(f"[{name}] batch={batch_id}", flush=True)
+    if ctx is not None and ctx.events_dir is not None:
+        mark_step_running(ctx.events_dir, name, updated_at=utc_now())
     try:
         subprocess.run(
             [sys.executable, str(ROOT / script), *args], cwd=ROOT, check=True
@@ -61,6 +83,13 @@ def run_stage(
                     "exit_code": exc.returncode,
                 }
             )
+            if ctx.events_dir is not None:
+                mark_step_failed(
+                    ctx.events_dir,
+                    name,
+                    updated_at=utc_now(),
+                    error=f"{name} failed for {batch_id} (exit {exc.returncode}).",
+                )
         raise RuntimeError(
             f"{name} failed for {batch_id} (exit {exc.returncode}). "
             "Fix the error and rerun with the same options "
@@ -68,6 +97,8 @@ def run_stage(
         ) from exc
     if ctx is not None:
         ctx.stages.append({"name": name, "status": "ok"})
+        if ctx.events_dir is not None:
+            mark_step_done(ctx.events_dir, name, updated_at=utc_now())
 
 
 def checkpoint_seq(path: Path, steps: list[dict]) -> int:
@@ -218,6 +249,17 @@ def run_locked(
 
     ctx.batch_id = batch_id
     ctx.release_seq = target_seq
+    if ctx.events_dir is not None:
+        start_progress(
+            ctx.events_dir,
+            action=ctx.progress_action,
+            batch_id=batch_id,
+            release_seq=target_seq,
+            updated_at=utc_now(),
+            target_seq=ctx.progress_target_seq,
+            batches_completed=ctx.progress_batches_completed,
+            batches_total=ctx.progress_batches_total,
+        )
 
     if not env_file.is_file():
         raise RuntimeError(f"Missing database configuration: {env_file}")
@@ -230,17 +272,21 @@ def run_locked(
         )
 
     if seq < target_seq:
-        run_stage(
-            "release",
-            batch_id,
-            "pipelines/replay/replay_checkpoint.py",
+        release_args = [
             "--events-dir",
             str(events_dir),
             "--incoming-dir",
             str(incoming_dir),
-            "next",
-            "--count",
-            "1",
+        ]
+        profile = profile_from_events_dir(events_dir)
+        if profile is not None:
+            release_args.extend(["--profile", profile])
+        release_args.extend(["next", "--count", "1"])
+        run_stage(
+            "release",
+            batch_id,
+            "pipelines/replay/replay_checkpoint.py",
+            *release_args,
             ctx=ctx,
         )
         if checkpoint_seq(checkpoint_path, steps) != target_seq:
@@ -251,6 +297,10 @@ def run_locked(
     else:
         print(f"[release] batch={batch_id} already released; continuing", flush=True)
         ctx.stages.append({"name": "release", "status": "skipped"})
+        if ctx.events_dir is not None:
+            mark_step_done(
+                ctx.events_dir, "release", updated_at=utc_now(), skipped=True
+            )
 
     db_args = ("--env-file", str(env_file))
     run_stage(
@@ -315,10 +365,22 @@ def execute_run(
     *,
     resume: bool = False,
     history_path: Path | None = None,
+    progress_action: str = "next",
+    progress_target_seq: int | None = None,
+    progress_batches_completed: int = 0,
+    progress_batches_total: int = 0,
+    complete_progress: bool = True,
 ) -> dict[str, Any]:
     """Acquire the schedule lock, run one batch (or recover), append history."""
     started = utc_now()
-    ctx = RunContext()
+    ctx = RunContext(
+        events_dir=events_dir,
+        progress_action=progress_action,
+        progress_target_seq=progress_target_seq,
+        progress_batches_completed=progress_batches_completed,
+        progress_batches_total=progress_batches_total,
+        complete_progress=complete_progress,
+    )
     history = history_path or (events_dir / HISTORY_NAME)
     try:
         if not events_dir.is_dir():
@@ -340,6 +402,8 @@ def execute_run(
                 resume=resume,
                 ctx=ctx,
             )
+        if outcome["status"] == "ok" and ctx.complete_progress:
+            finish_progress(events_dir, updated_at=utc_now())
         record = history_record(
             status=outcome["status"], ctx=ctx, started_at=started
         )
@@ -347,6 +411,8 @@ def execute_run(
         print(f"[history] wrote {history}", flush=True)
         return record
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
+        if "already active" not in str(exc):
+            fail_progress(events_dir, updated_at=utc_now(), error=str(exc))
         record = history_record(
             status="failed", ctx=ctx, started_at=started, error=str(exc)
         )
@@ -355,12 +421,27 @@ def execute_run(
         raise
 
 
+def resolve_replay_dirs(
+    profile: str,
+    events_dir: Path | None,
+    incoming_dir: Path | None,
+) -> tuple[Path, Path]:
+    return (
+        (events_dir or events_dir_for(profile)).resolve(),
+        (incoming_dir or incoming_dir_for(profile)).resolve(),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--events-dir", type=Path, default=BATCHES / "events" / "clean")
     parser.add_argument(
-        "--incoming-dir", type=Path, default=BATCHES / "incoming" / "clean"
+        "--profile",
+        choices=KNOWN_PROFILES,
+        default=DEMO_PROFILE,
+        help="Replay profile (default: anomaly_delay_spike)",
     )
+    parser.add_argument("--events-dir", type=Path, default=None)
+    parser.add_argument("--incoming-dir", type=Path, default=None)
     parser.add_argument("--env-file", type=Path, default=DEFAULT_ENV)
     parser.add_argument(
         "--history",
@@ -374,11 +455,13 @@ def main() -> int:
         help="Optional; pending batches recover automatically on a normal run",
     )
     args = parser.parse_args()
-    events_dir = args.events_dir.resolve()
+    events_dir, incoming_dir = resolve_replay_dirs(
+        args.profile, args.events_dir, args.incoming_dir
+    )
     try:
         execute_run(
             events_dir,
-            args.incoming_dir.resolve(),
+            incoming_dir,
             args.env_file.resolve(),
             resume=args.resume,
             history_path=args.history.resolve() if args.history else None,

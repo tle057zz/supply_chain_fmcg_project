@@ -12,7 +12,8 @@ An alert is stored when the latest rate exceeds the baseline by more than
 batch (15.5 points overall, 20.9 points on Standard Class versus earlier
 outcome batches). The detector does not read ground-truth manifests.
 
-The same snapshot inserts each metric and scope once. Later rows stay in Gold.
+The same metric, scope, and batch inserts once. A later snapshot keeps that row.
+Later rows stay in Gold.
 
 Examples:
   python3 pipelines/gold/detect_delay_anomaly.py
@@ -43,6 +44,8 @@ OVERALL_SCOPE = "overall"
 STANDARD_SCOPE = "shipping_mode:Standard Class"
 PROOF_BATCH_ID = "zzz_delay_spike_proof"
 PROOF_ROWS = 200
+PERSIST_SCOPE = "proof:persist"
+PERSIST_BATCH_ID = "zzz_persist_proof"
 
 BATCH_SQL = """
 SELECT
@@ -252,7 +255,7 @@ def grouped_batches(conn) -> list[dict[str, Any]]:
 
 
 def publish_alerts(conn) -> dict[str, Any]:
-    """Insert new alerts for the current snapshot. Does not commit."""
+    """Insert new alerts for the latest outcome batch. Does not commit."""
     snapshot_at = _snapshot_at(conn)
     inserted = 0
     with conn.cursor() as cur:
@@ -272,7 +275,7 @@ def publish_alerts(conn) -> dict[str, Any]:
                     %s, %s,
                     %s, %s, %s, %s
                 )
-                ON CONFLICT (snapshot_at, metric, scope) DO NOTHING
+                ON CONFLICT (metric, scope, batch_id) DO NOTHING
                 """,
                 (
                     snapshot_at,
@@ -291,7 +294,7 @@ def publish_alerts(conn) -> dict[str, Any]:
                 ),
             )
             inserted += cur.rowcount
-    rows = stored_alerts(conn, snapshot_at)
+    rows = stored_alerts(conn)
     return {
         "snapshot_at": snapshot_at,
         "inserted": inserted,
@@ -300,22 +303,23 @@ def publish_alerts(conn) -> dict[str, Any]:
     }
 
 
-def stored_alerts(conn, snapshot_at) -> list[dict[str, Any]]:
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute(
-            """
+def stored_alerts(conn, snapshot_at=None) -> list[dict[str, Any]]:
+    sql = """
             SELECT
                 alert_id, detected_at, metric, scope, batch_id,
                 baseline_rate, observed_rate,
                 baseline_outcome_count, observed_outcome_count,
                 baseline_late_count, observed_late_count,
-                severity, threshold_rule, min_sample_size
+                severity, threshold_rule, min_sample_size, snapshot_at
             FROM gold.business_alerts
-            WHERE snapshot_at = %s
-            ORDER BY scope, alert_id
-            """,
-            (snapshot_at,),
-        )
+    """
+    params: tuple[Any, ...] = ()
+    if snapshot_at is not None:
+        sql += " WHERE snapshot_at = %s"
+        params = (snapshot_at,)
+    sql += " ORDER BY scope, alert_id"
+    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(sql, params)
         return [dict(row) for row in cur.fetchall()]
 
 
@@ -412,16 +416,21 @@ def prove_spike(conn) -> list[str]:
                 errors.append(
                     f"Spike proof: {row['scope']} sample was {row['observed_outcome_count']}."
                 )
-        snapshot_at = _snapshot_at(conn)
-        existing = {row["scope"] for row in stored_alerts(conn, snapshot_at)}
+        existing = {
+            (row["scope"], row["batch_id"]) for row in stored_alerts(conn)
+        }
         publish_alerts(conn)
         stored = [
             row
-            for row in stored_alerts(conn, snapshot_at)
+            for row in stored_alerts(conn)
             if row["batch_id"] == PROOF_BATCH_ID
         ]
         inserted_scopes = {row["scope"] for row in stored}
-        expected_inserts = {row["scope"] for row in actual if row["scope"] not in existing}
+        expected_inserts = {
+            row["scope"]
+            for row in actual
+            if (row["scope"], row["batch_id"]) not in existing
+        }
         if inserted_scopes != expected_inserts:
             errors.append(
                 "Spike proof: stored alerts "
@@ -448,6 +457,77 @@ def prove_spike(conn) -> list[str]:
         leftover = int(cur.fetchone()[0])
     if leftover:
         errors.append(f"Spike proof: {leftover} proof rows remained in Gold.")
+    return errors
+
+
+def prove_alert_persists(conn) -> list[str]:
+    """Keep an alert visible after its detection snapshot is no longer current."""
+    errors: list[str] = []
+    snapshot_at = _snapshot_at(conn)
+    with conn.cursor() as cur:
+        cur.execute("SAVEPOINT persist_proof")
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO gold.business_alerts (
+                    snapshot_at, detected_at, metric, scope,
+                    baseline_rate, observed_rate,
+                    baseline_outcome_count, observed_outcome_count,
+                    baseline_late_count, observed_late_count,
+                    severity, batch_id, threshold_rule, min_sample_size
+                ) VALUES (
+                    %s - interval '1 day', clock_timestamp(), %s, %s,
+                    0.40000000, 0.70000000,
+                    1000, 200,
+                    100, 50,
+                    'high', %s, %s, %s
+                )
+                """,
+                (
+                    snapshot_at,
+                    METRIC,
+                    PERSIST_SCOPE,
+                    PERSIST_BATCH_ID,
+                    THRESHOLD_RULE,
+                    MIN_SAMPLE_SIZE,
+                ),
+            )
+        visible = [
+            row
+            for row in stored_alerts(conn)
+            if row["batch_id"] == PERSIST_BATCH_ID
+        ]
+        if len(visible) != 1:
+            errors.append(
+                f"Persist proof: expected one stored alert, found {len(visible)}."
+            )
+        current_only = [
+            row
+            for row in stored_alerts(conn, snapshot_at)
+            if row["batch_id"] == PERSIST_BATCH_ID
+        ]
+        if current_only:
+            errors.append("Persist proof: the older alert was stored on the current snapshot.")
+        publish_alerts(conn)
+        again = [
+            row
+            for row in stored_alerts(conn)
+            if row["batch_id"] == PERSIST_BATCH_ID
+        ]
+        if len(again) != 1:
+            errors.append("Persist proof: publishing again changed the stored alert.")
+    except psycopg2.Error as exc:
+        errors.append(f"Persist proof failed: {exc.pgerror or exc}")
+    finally:
+        with conn.cursor() as cur:
+            cur.execute("ROLLBACK TO SAVEPOINT persist_proof")
+            cur.execute("RELEASE SAVEPOINT persist_proof")
+    leftover = [
+        row for row in stored_alerts(conn) if row["batch_id"] == PERSIST_BATCH_ID
+    ]
+    if leftover:
+        errors.append("Persist proof: proof rows remained after rollback.")
     return errors
 
 
@@ -501,17 +581,17 @@ def main(argv: list[str] | None = None) -> int:
 
         errors = verify_candidates(conn)
         errors.extend(prove_spike(conn))
+        errors.extend(prove_alert_persists(conn))
         if errors:
             conn.rollback()
             print("delay anomaly check failed:")
             for message in errors:
                 print(f"  {message}")
             return 1
-        snapshot_at = summary["snapshot_at"]
-        signature = _signature(stored_alerts(conn, snapshot_at))
+        signature = _signature(stored_alerts(conn))
         conn.commit()
         again = publish_alerts(conn)
-        if _signature(stored_alerts(conn, snapshot_at)) != signature:
+        if _signature(stored_alerts(conn)) != signature:
             conn.rollback()
             print("delay anomaly check failed:")
             print("  Publishing the same snapshot a second time changed the alerts.")

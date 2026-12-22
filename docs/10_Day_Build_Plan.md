@@ -123,6 +123,8 @@ Aligns with `SupplyChainIQ_Project_Plan.md` and prioritizes the P1 vertical slic
 
 **Done when:** Clean run: schedule batch → alert → recommendation → decision.
 
+Days 11–20 continue from this slice: `docs/Day11_20_Build_Plan.md`.
+
 ---
 
 ## Daily non-negotiables
@@ -136,12 +138,19 @@ Aligns with `SupplyChainIQ_Project_Plan.md` and prioritizes the P1 vertical slic
 
 ## Explicitly out of 10 days
 
-| Later | Why |
+These items move to Days 11–20 in `docs/Day11_20_Build_Plan.md`, except inventory optimization.
+
+| Later | Where |
 |---|---|
-| Databricks | Enterprise variant, not needed for demo |
-| Render Postgres | Optional hosting after local works |
-| Full demand forecasting / sales suite | P2 |
-| Inventory / optimization | Dataset insufficient |
+| Period comparison | Day 11 |
+| Fitted risk model, registry, drift | Days 12–13 |
+| Sales page and demand forecasting | Days 14–15 |
+| Close / evaluate a decision | Day 16 |
+| Scenario math | Day 17 |
+| LLM investigation and RAG | Days 18–19 |
+| Docker Compose, hosted app and API | Day 20 |
+| dbt, Airflow, Databricks | Day 20 optional, after the Docker demo |
+| Inventory / optimization | Still later; dataset insufficient |
 
 ---
 
@@ -153,3 +162,4 @@ Aligns with `SupplyChainIQ_Project_Plan.md` and prioritizes the P1 vertical slic
 | 5 | Schedule moves data without manual CSV upload |
 | 7 | Web app shows post-batch KPI refresh |
 | 10 | Full incident-to-decision demo |
+| 20 | Days 11–20 plan: `docs/Day11_20_Build_Plan.md` |

@@ -1,0 +1,24 @@
+action=inject batch_id=transactions_order_2015-01-30_0006
+Connecting to dpg-dcd042dbedkc7396laf0-a.oregon-postgres.render.com/supplychain_8gwm
+Applying Silver DDL (typed + quarantine)...
+Selected 1 accepted Bronze batch(es)
+
+→ transactions_order_2015-01-30_0006 (order, ledger_rows=1000)
+  action=replaced  {"batch_id": "transactions_order_2015-01-30_0006", "event_type": "order", "row_count": 1000, "accepted_count": 995, "quarantined_count": 5, "reconcile_ok": true, "inject_violations": true, "seconds": 2.9}
+
+Silver counts:
+  publish_batches: 12
+  order_events: 5,995
+  shipping_outcomes: 6,000
+  quarantine: 5
+Quarantine reasons:
+  duplicate_order_item_id_in_batch: 1
+  missing_order_id: 1
+  missing_order_item_id: 1
+  missing_or_invalid_order_date: 1
+  negative_quantity: 1
+Order typed metrics: units=13,281  revenue=1,061,344.33  profit=129,767.48
+Outcome typed metrics: outcomes=6,000  late=3,315  late_rate=0.5525
+
+Done: 1 published/replaced, 0 skipped, 1 total
+Open /operations. restore returns the accepted rows.

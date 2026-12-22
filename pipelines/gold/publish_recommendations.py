@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Day 9.2 — Save one pending recommendation per current-snapshot alert.
+"""Day 9.2 — Save one pending recommendation per stored alert.
 
 Reads gold.business_alerts and gold.current_snapshot. Rates are copied from
-the alert through the incident report. The same snapshot and scope does not
-insert a second row, and a second publish does not change the stored row.
+the alert through the incident report. The same alert does not insert a
+second row, and a second publish does not change the stored row. A later
+snapshot keeps the recommendation.
 
 This script does not update shipping outcomes, orders, or prices.
 
@@ -107,29 +108,28 @@ def _load_json(value: Any) -> Any:
     return value
 
 
-def stored_alerts(conn, snapshot_at) -> list[dict[str, Any]]:
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute(
-            """
+def stored_alerts(conn, snapshot_at=None) -> list[dict[str, Any]]:
+    sql = """
             SELECT
                 alert_id, detected_at, metric, scope, batch_id,
                 baseline_rate, observed_rate,
                 baseline_outcome_count, observed_outcome_count,
                 baseline_late_count, observed_late_count,
-                severity, threshold_rule, min_sample_size
+                severity, threshold_rule, min_sample_size, snapshot_at
             FROM gold.business_alerts
-            WHERE snapshot_at = %s
-            ORDER BY scope, alert_id
-            """,
-            (snapshot_at,),
-        )
+    """
+    params: tuple[Any, ...] = ()
+    if snapshot_at is not None:
+        sql += " WHERE snapshot_at = %s"
+        params = (snapshot_at,)
+    sql += " ORDER BY scope, alert_id"
+    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(sql, params)
         return [dict(row) for row in cur.fetchall()]
 
 
-def stored_recommendations(conn, snapshot_at) -> list[dict[str, Any]]:
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute(
-            """
+def stored_recommendations(conn, snapshot_at=None) -> list[dict[str, Any]]:
+    sql = """
             SELECT
                 recommendation_id, alert_id, snapshot_at, run_id, scope, metric,
                 title, severity, summary,
@@ -139,11 +139,14 @@ def stored_recommendations(conn, snapshot_at) -> list[dict[str, Any]]:
                 assumptions::text AS assumptions,
                 status, requires_human_approval, created_at
             FROM gold.ai_recommendations
-            WHERE snapshot_at = %s
-            ORDER BY scope, recommendation_id
-            """,
-            (snapshot_at,),
-        )
+    """
+    params: tuple[Any, ...] = ()
+    if snapshot_at is not None:
+        sql += " WHERE snapshot_at = %s"
+        params = (snapshot_at,)
+    sql += " ORDER BY scope, recommendation_id"
+    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(sql, params)
         rows = []
         for row in cur.fetchall():
             item = dict(row)
@@ -186,15 +189,19 @@ def _fact_counts(conn) -> dict[str, int]:
 
 
 def publish_recommendations(conn) -> dict[str, Any]:
-    """Insert missing recommendations for the current snapshot. Does not commit."""
+    """Insert missing recommendations for stored alerts. Does not commit."""
     snapshot = _snapshot(conn)
     snapshot_at = snapshot["snapshot_at"]
     run_id = snapshot["run_id"]
-    alerts = stored_alerts(conn, snapshot_at)
+    alerts = stored_alerts(conn)
     inserted = 0
     with conn.cursor() as cur:
         for alert in alerts:
-            row = build_recommendation(alert, snapshot_at=snapshot_at, run_id=run_id)
+            row = build_recommendation(
+                alert,
+                snapshot_at=alert["snapshot_at"],
+                run_id=run_id,
+            )
             cur.execute(
                 INSERT_SQL,
                 (
@@ -215,7 +222,7 @@ def publish_recommendations(conn) -> dict[str, Any]:
                 ),
             )
             inserted += cur.rowcount
-    rows = stored_recommendations(conn, snapshot_at)
+    rows = stored_recommendations(conn)
     return {
         "snapshot_at": snapshot_at,
         "run_id": run_id,
@@ -269,7 +276,7 @@ def prove_duplicate_skipped(conn) -> list[str]:
         first = publish_recommendations(conn)
         stored = [
             row
-            for row in stored_recommendations(conn, snapshot_at)
+            for row in stored_recommendations(conn)
             if row["scope"] == PROOF_SCOPE
         ]
         if len(stored) != 1:
@@ -302,7 +309,7 @@ def prove_duplicate_skipped(conn) -> list[str]:
             errors.append("Recommendation proof: the second publish inserted another row.")
         again_rows = [
             row
-            for row in stored_recommendations(conn, snapshot_at)
+            for row in stored_recommendations(conn)
             if row["scope"] == PROOF_SCOPE
         ]
         if len(again_rows) != 1 or int(again_rows[0]["recommendation_id"]) != int(
@@ -333,6 +340,68 @@ def prove_duplicate_skipped(conn) -> list[str]:
         alerts_left, recommendations_left = cur.fetchone()
     if int(alerts_left) or int(recommendations_left):
         errors.append("Recommendation proof: proof rows remained after rollback.")
+    return errors
+
+
+def prove_recommendation_persists(conn) -> list[str]:
+    """A recommendation for an older snapshot stays in the stored queue."""
+    errors: list[str] = []
+    snapshot = _snapshot(conn)
+    with conn.cursor() as cur:
+        cur.execute("SAVEPOINT recommendation_persist")
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO gold.business_alerts (
+                    snapshot_at, detected_at, metric, scope,
+                    baseline_rate, observed_rate,
+                    baseline_outcome_count, observed_outcome_count,
+                    baseline_late_count, observed_late_count,
+                    severity, batch_id, threshold_rule, min_sample_size
+                ) VALUES (
+                    %s - interval '1 day', clock_timestamp(), 'late_shipping_rate', %s,
+                    0.40000000, 0.70000000,
+                    1000, 200,
+                    100, 50,
+                    'high', %s, 'observed_minus_baseline_gt_0_15', 100
+                )
+                """,
+                (snapshot["snapshot_at"], "proof:persist-recommendation", "zzz_persist_recommendation"),
+            )
+        first = publish_recommendations(conn)
+        stored = [
+            row
+            for row in stored_recommendations(conn)
+            if row["scope"] == "proof:persist-recommendation"
+        ]
+        if len(stored) != 1:
+            errors.append(
+                "Recommendation persist: expected one row, found "
+                f"{len(stored)}."
+            )
+        elif stored[0]["snapshot_at"] == snapshot["snapshot_at"]:
+            errors.append(
+                "Recommendation persist: the row was stored on the current snapshot."
+            )
+        if first["inserted"] < 1 and not stored:
+            errors.append("Recommendation persist: the publish did not insert.")
+        again = publish_recommendations(conn)
+        if again["inserted"] != 0:
+            errors.append("Recommendation persist: a second publish inserted another row.")
+    except psycopg2.Error as exc:
+        errors.append(f"Recommendation persist failed: {exc.pgerror or exc}")
+    finally:
+        with conn.cursor() as cur:
+            cur.execute("ROLLBACK TO SAVEPOINT recommendation_persist")
+            cur.execute("RELEASE SAVEPOINT recommendation_persist")
+    leftover = [
+        row
+        for row in stored_recommendations(conn)
+        if row["scope"] == "proof:persist-recommendation"
+    ]
+    if leftover:
+        errors.append("Recommendation persist: proof rows remained after rollback.")
     return errors
 
 
@@ -382,17 +451,17 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         errors = prove_duplicate_skipped(conn)
+        errors.extend(prove_recommendation_persists(conn))
         if errors:
             conn.rollback()
             print("recommendation check failed:")
             for message in errors:
                 print(f"  {message}")
             return 1
-        snapshot_at = summary["snapshot_at"]
-        signature = _signature(stored_recommendations(conn, snapshot_at))
+        signature = _signature(stored_recommendations(conn))
         conn.commit()
         again = publish_recommendations(conn)
-        if _signature(stored_recommendations(conn, snapshot_at)) != signature:
+        if _signature(stored_recommendations(conn)) != signature:
             conn.rollback()
             print("recommendation check failed:")
             print("  Publishing the same snapshot a second time changed the recommendations.")

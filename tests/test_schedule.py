@@ -117,7 +117,16 @@ class ScheduleHistoryTest(unittest.TestCase):
                 self.assertEqual(rows[1]["status"], "ok")
                 self.assertEqual(
                     [s["name"] for s in rows[1]["stages"]],
-                    ["release", "bronze", "silver", "gold", "reconcile:pipeline", "reconcile:freshness"],
+                    [
+                        "release",
+                        "bronze",
+                        "silver",
+                        "gold",
+                        "reconcile:pipeline",
+                        "reconcile:freshness",
+                        "anomaly",
+                        "recommendations",
+                    ],
                 )
                 self.assertEqual(rows[1]["stages"][0]["status"], "skipped")
 

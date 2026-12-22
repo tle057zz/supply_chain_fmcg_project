@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from backend.app.schemas import PipelineRun
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_EVENTS = ROOT / "data" / "batches" / "events" / "clean"
+DEFAULT_EVENTS = ROOT / "data" / "batches" / "events" / "anomaly_delay_spike"
 HISTORY_NAME = "run_history.jsonl"
 
 

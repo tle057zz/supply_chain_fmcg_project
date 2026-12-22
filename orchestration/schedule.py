@@ -7,15 +7,26 @@ from pathlib import Path
 import sys
 import time
 
-from orchestration.run_once import BATCHES, DEFAULT_ENV, HISTORY_NAME, execute_run, utc_now
+from orchestration.demo_replay import DEMO_PROFILE, KNOWN_PROFILES
+from orchestration.run_once import (
+    DEFAULT_ENV,
+    HISTORY_NAME,
+    execute_run,
+    resolve_replay_dirs,
+    utc_now,
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--events-dir", type=Path, default=BATCHES / "events" / "clean")
     parser.add_argument(
-        "--incoming-dir", type=Path, default=BATCHES / "incoming" / "clean"
+        "--profile",
+        choices=KNOWN_PROFILES,
+        default=DEMO_PROFILE,
+        help="Replay profile (default: anomaly_delay_spike)",
     )
+    parser.add_argument("--events-dir", type=Path, default=None)
+    parser.add_argument("--incoming-dir", type=Path, default=None)
     parser.add_argument("--env-file", type=Path, default=DEFAULT_ENV)
     parser.add_argument(
         "--history",
@@ -41,8 +52,9 @@ def main() -> int:
     if args.ticks < 0:
         raise SystemExit("--ticks must be >= 0")
 
-    events_dir = args.events_dir.resolve()
-    incoming_dir = args.incoming_dir.resolve()
+    events_dir, incoming_dir = resolve_replay_dirs(
+        args.profile, args.events_dir, args.incoming_dir
+    )
     env_file = args.env_file.resolve()
     history = args.history.resolve() if args.history else (events_dir / HISTORY_NAME)
 

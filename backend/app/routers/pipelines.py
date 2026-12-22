@@ -7,8 +7,24 @@ from fastapi import APIRouter, HTTPException, Query
 from backend.app.batches import LedgerNotPublished, fetch_batches
 from backend.app.db import WarehouseUnavailable
 from backend.app.replay import ReplayInvalid, fetch_replay
+from backend.app.replay_control import (
+    ReplayBusy,
+    ReplayControlError,
+    ReplayControlInvalid,
+    fetch_progress,
+    inject_next,
+    inject_until,
+    reset_demo,
+)
 from backend.app.runs import HistoryInvalid, HistoryUnreadable, fetch_runs
-from backend.app.schemas import PipelineRunList, PublishBatchList, ReplayStatus
+from backend.app.schemas import (
+    PipelineRunList,
+    PublishBatchList,
+    ReplayControlResult,
+    ReplayProgress,
+    ReplayStatus,
+    ReplayUntilRequest,
+)
 
 router = APIRouter(tags=["pipelines"])
 
@@ -50,3 +66,65 @@ def pipeline_replay() -> ReplayStatus:
     except ReplayInvalid as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from None
     return ReplayStatus.model_validate(payload)
+
+
+@router.get("/pipelines/replay/progress", response_model=ReplayProgress)
+def pipeline_replay_progress() -> ReplayProgress:
+    return ReplayProgress.model_validate(fetch_progress())
+
+
+def _control_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, ReplayBusy):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, WarehouseUnavailable):
+        return HTTPException(status_code=503, detail="Warehouse is unavailable.")
+    if isinstance(exc, ReplayControlInvalid):
+        return HTTPException(status_code=400, detail=str(exc))
+    if isinstance(exc, (ReplayControlError, ReplayInvalid)):
+        return HTTPException(status_code=500, detail=str(exc))
+    return HTTPException(status_code=500, detail="Replay control failed.")
+
+
+@router.post("/pipelines/replay/reset", response_model=ReplayControlResult)
+def pipeline_replay_reset() -> ReplayControlResult:
+    try:
+        payload = reset_demo()
+    except (
+        ReplayBusy,
+        WarehouseUnavailable,
+        ReplayControlError,
+        ReplayControlInvalid,
+        ReplayInvalid,
+    ) as exc:
+        raise _control_error(exc) from None
+    return ReplayControlResult.model_validate(payload)
+
+
+@router.post("/pipelines/replay/next", response_model=ReplayControlResult)
+def pipeline_replay_next() -> ReplayControlResult:
+    try:
+        payload = inject_next()
+    except (
+        ReplayBusy,
+        WarehouseUnavailable,
+        ReplayControlError,
+        ReplayControlInvalid,
+        ReplayInvalid,
+    ) as exc:
+        raise _control_error(exc) from None
+    return ReplayControlResult.model_validate(payload)
+
+
+@router.post("/pipelines/replay/until", response_model=ReplayControlResult)
+def pipeline_replay_until(body: ReplayUntilRequest) -> ReplayControlResult:
+    try:
+        payload = inject_until(body.batch_number)
+    except (
+        ReplayBusy,
+        WarehouseUnavailable,
+        ReplayControlError,
+        ReplayControlInvalid,
+        ReplayInvalid,
+    ) as exc:
+        raise _control_error(exc) from None
+    return ReplayControlResult.model_validate(payload)

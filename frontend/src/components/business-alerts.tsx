@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { formatCount, formatRate, formatSnapshot } from "@/lib/format";
 import type { BusinessAlert, BusinessAlertList } from "@/lib/alerts";
 
@@ -29,6 +31,11 @@ function AlertCard({ alert }: { alert: BusinessAlert }) {
       <p className="mt-1 font-mono text-xs text-zinc-500">
         Detected {formatSnapshot(alert.detected_at)}
       </p>
+      <p className="mt-2 text-sm">
+        <Link href={`/alerts/${alert.alert_id}`} className="text-zinc-500 hover:text-foreground">
+          Incident report
+        </Link>
+      </p>
     </article>
   );
 }
@@ -39,11 +46,11 @@ export function BusinessAlerts({ alerts }: { alerts: BusinessAlertList }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-medium">Alerts</h2>
         <p className="text-xs text-zinc-500">
-          {formatCount(alerts.total)} for this snapshot
+          {formatCount(alerts.total)} stored
         </p>
       </div>
       {alerts.alerts.length === 0 ? (
-        <p className="text-sm text-zinc-500">No late-shipping alerts for this snapshot.</p>
+        <p className="text-sm text-zinc-500">No late-shipping alerts are stored.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {alerts.alerts.map((alert) => (
@@ -52,7 +59,7 @@ export function BusinessAlerts({ alerts }: { alerts: BusinessAlertList }) {
         </div>
       )}
       <p className="text-xs text-zinc-500">
-        The latest outcome batch is compared with earlier outcome batches. Those late rows stay in the published totals.
+        A stored alert stays on this page after later batches. Those late rows stay in the published totals.
       </p>
     </section>
   );

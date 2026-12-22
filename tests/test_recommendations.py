@@ -44,6 +44,14 @@ def recommendation_for(scope: str | None = None):
     return build_recommendation(alert, snapshot_at=snapshot_at, run_id=4)
 
 
+class RecommendationPersistenceTest(unittest.TestCase):
+    def test_reads_are_not_limited_to_the_current_snapshot(self):
+        source = (ROOT / "backend" / "app" / "recommendations.py").read_text(encoding="utf-8")
+        decisions = (ROOT / "backend" / "app" / "decisions.py").read_text(encoding="utf-8")
+        self.assertNotIn("WHERE snapshot_at = %s", source)
+        self.assertNotIn("AND snapshot_at = %s", decisions)
+
+
 class RecommendationTest(unittest.TestCase):
     def test_row_copies_the_incident_report_and_stays_pending(self):
         alert = stored_alert()

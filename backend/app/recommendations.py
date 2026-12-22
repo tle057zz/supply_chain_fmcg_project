@@ -104,7 +104,7 @@ def _row(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def fetch_recommendations() -> dict[str, Any]:
-    """Read recommendations stored for the current snapshot."""
+    """Read stored recommendations. A later snapshot keeps the same rows."""
     dsn = load_dsn()
     try:
         conn = connect(dsn)
@@ -141,10 +141,8 @@ def fetch_recommendations() -> dict[str, Any]:
                         requires_human_approval,
                         created_at
                     FROM gold.ai_recommendations
-                    WHERE snapshot_at = %s
                     ORDER BY scope, recommendation_id
-                    """,
-                    (snapshot_at,),
+                    """
                 )
                 rows = cur.fetchall()
             except UndefinedTable as exc:
