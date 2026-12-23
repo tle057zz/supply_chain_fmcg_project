@@ -27,6 +27,7 @@ Money and rates are JSON strings so the published decimals stay exact. `limit` d
 | GET | `/health` | open | Postgres and `gold.current_snapshot` |
 | GET | `/api/v1/session` | bearer | Token check only |
 | GET | `/api/v1/kpis` | bearer | `gold.current_snapshot`, `gold.kpi_by_market_mode` |
+| GET | `/api/v1/charts` | bearer | Published pandas chart grains for the current snapshot |
 | GET | `/api/v1/orders` | bearer | `gold.fact_orders` |
 | GET | `/api/v1/orders/{order_id}` | bearer | That order, its items, and its shipping outcomes |
 | GET | `/api/v1/predictions/delivery-risk` | bearer | `gold.delivery_risk_publish`, `gold.feature_delivery_risk` |
@@ -104,9 +105,13 @@ Query: `market`, `shipping_mode`. With no filter, `totals` are the published sna
 }
 ```
 
+`GET /api/v1/charts`
+
+Query: `market`, `shipping_mode`. Pandas rolls the published grains up to late rate by shipping mode, scheduled vs real days, monthly orders and late rate, and revenue by region. Click figures on the web app come from this payload.
+
 `GET /api/v1/orders?limit=1`
 
-Query: `market`, `shipping_mode`, `order_status`, `date_from`, `date_to`, `limit`, `offset`.
+Query: `market`, `shipping_mode`, `order_region`, `order_status`, `date_from`, `date_to`, `limit`, `offset`.
 
 ```json
 {

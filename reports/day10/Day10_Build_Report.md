@@ -1,5 +1,7 @@
 # Day 10 — Integration demo hardening (detailed report)
 
+> **Prefer tabs?** Open [`../build_progress.html`](../build_progress.html) (Day 10 tab).
+
 **Status:** Complete  
 **Plan:** `docs/10_Day_Build_Plan.md` · Day 10  
 **Done when:** schedule batch → alert → recommendation → decision.
@@ -178,7 +180,7 @@ More detail: `docs/Day10_Architecture.md`.
 | Scripted release | `orchestration/run_demo_path.sh` |
 | Quarantine beat | `orchestration/run_quarantine_beat.sh` |
 
-The tabbed progress page covers Days 1–9, including the Day 9 Decision Center. The Day 9 markdown report is `reports/day9/Day9_Build_Report.md`.
+The tabbed progress page covers Days 1–10, including this demo proof. The Day 9 markdown report is `reports/day9/Day9_Build_Report.md`.
 
 ---
 

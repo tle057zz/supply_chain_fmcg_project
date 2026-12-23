@@ -1,6 +1,7 @@
 import { BusinessAlerts } from "@/components/business-alerts";
-import { OverviewCharts, type ChartSlice } from "@/components/overview-charts";
+import { OverviewInteractiveCharts } from "@/components/interactive-charts";
 import { OverviewFilters } from "@/components/overview-filters";
+import { chartErrorMessage, fetchCharts, type ChartResponse } from "@/lib/charts";
 import { PendingRecommendations } from "@/components/pending-recommendations";
 import { alertErrorMessage, fetchAlerts, type BusinessAlertList } from "@/lib/alerts";
 import { formatCount, formatMoney, formatRate } from "@/lib/format";
@@ -32,16 +33,6 @@ function averageOrderValue(revenue: string, orders: number): string {
     return "—";
   }
   return formatMoney((parsed / orders).toFixed(2));
-}
-
-function chartSlices(response: KpiResponse): ChartSlice[] {
-  return response.slices.map((slice) => ({
-    market: slice.market,
-    shippingMode: slice.shipping_mode,
-    lateRate: slice.late_shipping_rate === null ? null : Number(slice.late_shipping_rate),
-    revenue: Number(slice.revenue),
-    profit: Number(slice.profit),
-  }));
 }
 
 function Cards({ totals, filtered }: { totals: KpiTotals; filtered: boolean }) {
@@ -100,11 +91,18 @@ export async function OverviewPanel({
   let catalog: KpiResponse | null = null;
   let view: KpiResponse | null = null;
   let kpiMessage: string | null = null;
+  let charts: ChartResponse | null = null;
+  let chartMessage: string | null = null;
   try {
     catalog = await fetchKpis();
     view = market || shippingMode ? await fetchKpis(market, shippingMode) : catalog;
   } catch (error) {
     kpiMessage = kpiErrorMessage(error);
+  }
+  try {
+    charts = await fetchCharts(market, shippingMode);
+  } catch (error) {
+    chartMessage = chartErrorMessage(error);
   }
 
   const alertSection = alertsMessage ? (
@@ -153,7 +151,11 @@ export async function OverviewPanel({
         <p className="font-mono text-xs text-zinc-500">Run {view.run_id}</p>
       </div>
       <Cards totals={view.totals} filtered={filtered} />
-      <OverviewCharts slices={chartSlices(view)} />
+      {charts ? (
+        <OverviewInteractiveCharts charts={charts} />
+      ) : (
+        <p className="text-sm text-zinc-500">{chartMessage}</p>
+      )}
     </div>
   );
 }

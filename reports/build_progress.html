@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SupplyChainIQ | Day 1–9 Build Progress</title>
+  <title>SupplyChainIQ | Day 1–10 Build Progress</title>
   <link rel="stylesheet" href="assets/report.css">
 </head>
 <body>
   <div class="shell" data-report-tabs>
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
-      <h1>Build progress — Days 1–9</h1>
-      <p class="lede">Tabbed results and reasoning for the P1 baseline through the Decision Center. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
+      <h1>Build progress — Days 1–10</h1>
+      <p class="lede">Tabbed results and reasoning for the P1 baseline through the Day 10 demo proof. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete (2.1–2.4)</span>
@@ -22,6 +22,7 @@
         <span class="chip ok">Day 7 complete</span>
         <span class="chip ok">Day 8 complete</span>
         <span class="chip ok">Day 9 complete</span>
+        <span class="chip ok">Day 10 complete</span>
         <span class="chip">Plan: docs/10_Day_Build_Plan.md</span>
       </div>
     </header>
@@ -29,7 +30,7 @@
     <nav class="site-nav" aria-label="Report pages">
       <a href="index.html">Hub</a>
       <a href="01-project-introduction-and-data-source.html">Project intro</a>
-      <a href="build_progress.html" aria-current="page">Days 1–9 progress</a>
+      <a href="build_progress.html" aria-current="page">Days 1–10 progress</a>
       <a href="README.md">README</a>
     </nav>
 
@@ -44,6 +45,7 @@
       <button class="tab" role="tab" id="tab-day7" aria-controls="panel-day7" aria-selected="false" data-day="day7">Day 7 · Web app</button>
       <button class="tab" role="tab" id="tab-day8" aria-controls="panel-day8" aria-selected="false" data-day="day8">Day 8 · Risk + alerts</button>
       <button class="tab" role="tab" id="tab-day9" aria-controls="panel-day9" aria-selected="false" data-day="day9">Day 9 · Decision Center</button>
+      <button class="tab" role="tab" id="tab-day10" aria-controls="panel-day10" aria-selected="false" data-day="day10">Day 10 · Demo proof</button>
     </div>
 
     <!-- DAY 1 -->
@@ -169,7 +171,7 @@ python3 pipelines/ingestion/check_bronze_render.py</pre>
               </tbody>
             </table>
           </div>
-          <p>Later days (now complete through Day 9): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4), orchestration schedule (Day 5), FastAPI read API (Day 6), Executive Overview and Order &amp; Logistics (Day 7), late-shipping risk, delay alerts, and Data Operations (Day 8), and the Decision Center (Day 9). Next up: Day 10 demo proof.</p>
+          <p>Later days (now complete through Day 10): chronological batches &amp; watermarks (Day 2), idempotent ingest (Day 3), Gold warehouse (Day 4), orchestration schedule (Day 5), FastAPI read API (Day 6), Executive Overview and Order &amp; Logistics (Day 7), late-shipping risk, delay alerts, and Data Operations (Day 8), the Decision Center (Day 9), and the scripted demo proof (Day 10).</p>
         </section>
 
         <div class="pager">
@@ -1254,6 +1256,175 @@ python3 -m unittest tests.test_incident_report tests.test_recommendations tests.
       </div>
     </div>
 
+    <!-- DAY 10 -->
+    <div class="day-panel" id="panel-day10" role="tabpanel" aria-labelledby="tab-day10" hidden>
+      <div class="tabs-section" role="tablist" aria-label="Day 10 sections">
+        <button class="tab" role="tab" aria-selected="true" data-section="d10-overview">Overview</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-startup">Startup</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-proof">Proof</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-screens">Screens</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-quarantine">Quarantine</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-architecture">Architecture</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-artifacts">Artifacts</button>
+      </div>
+
+      <div class="card">
+        <section class="section-panel" id="d10-overview">
+          <h2>Day 10 overview</h2>
+          <p><strong>Done when:</strong> schedule batch → alert → recommendation → decision.</p>
+          <p>Day 10 hardens the vertical slice into one demo a person can start, watch, and decide. The demo replay is <code>anomaly_delay_spike</code>. Sequence 12 is <code>transactions_shipping_outcome_2015-02-02_0006</code>. The clean checkpoint stays at sequence 7.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Plan item</th><th>Met?</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>End-to-end scripted demo path</td><td>Yes</td><td><code>./orchestration/run_demo_path.sh</code> stops at sequence 12 and confirms both spike alerts and one recommendation per alert</td></tr>
+                <tr><td>One-command local startup</td><td>Yes</td><td><code>./scripts/start_local.sh</code> starts the API on 8001 and the web app on 3001</td></tr>
+                <tr><td>Reconciliation / retry gaps</td><td>Yes</td><td>Gold reconcile passed 3/3. The Day 5 fail/recover proof passed on disposable Postgres</td></tr>
+                <tr><td>Incident on screen through the decision</td><td>Yes</td><td>Overview and Decision Center link to <code>/alerts/{alert_id}</code>. Stored alerts and decisions stay after later work</td></tr>
+                <tr><td>Short demo script + architecture notes</td><td>Yes</td><td><code>docs/Day10_Demo_Script.md</code>, <code>docs/Day10_Architecture.md</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="why"><strong>Why now?</strong> Days 1–9 built the path. Day 10 is the run a person can start locally, watch through the spike, and decide.</div>
+          <pre>start local
+  → replay through the delay spike
+  → alert + template recommendation
+  → incident report
+  → approve or reject
+  → quarantine beat, then restore</pre>
+        </section>
+
+        <section class="section-panel" id="d10-startup" hidden>
+          <h2>Local startup and demo path</h2>
+          <ul>
+            <li><code>./scripts/start_local.sh --check</code> validates <code>pipelines/ingestion/.db_env</code> and <code>frontend/.env.local</code> without starting either process.</li>
+            <li><code>./scripts/start_local.sh</code> starts the API on port 8001 and the web app on port 3001. Ctrl+C stops both.</li>
+            <li><code>./orchestration/run_prepare_demo_replay.sh</code> aligns the delay-spike checkpoint to the warehouse prefix and leaves the clean checkpoint unchanged.</li>
+            <li><code>SUPPLYCHAIN_API_TOKEN=demo-token ./orchestration/run_demo_path.sh</code> ticks that profile through sequence 12. It does not release past the spike.</li>
+          </ul>
+          <pre>./scripts/start_local.sh --check
+./scripts/start_local.sh
+./orchestration/run_prepare_demo_replay.sh
+SUPPLYCHAIN_API_TOKEN=demo-token ./orchestration/run_demo_path.sh</pre>
+          <p>Startup details: <code>docs/Day10_Local_Startup.md</code>. Release details: <code>docs/Day10_Demo_Path.md</code>. Click path: <code>docs/Day10_Demo_Script.md</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The demo needs one startup command and one scripted release. Decision stays on <code>/decisions</code>.</div>
+        </section>
+
+        <section class="section-panel" id="d10-proof" hidden>
+          <h2>Integration proof</h2>
+          <p>Checked at 2026-12-19 12:37–12:41 UTC against the live Render warehouse and the local app. The warehouse was already at sequence 12, so the scripted path took <strong>0 ticks</strong>. Both recommendations were already decided, so the proof re-read those audit rows. It did not record a second decision.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Check</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Startup check</td><td><code>check=ok</code></td></tr>
+                <tr><td>Gold reconcile</td><td>Pipeline, catalog, and freshness passed. Snapshot <code>2026-12-19T06:01:55.752816Z</code>, run 11</td></tr>
+                <tr><td>Published KPIs</td><td>2,012 orders, 13,291 units, revenue 1,062,259.99, profit 129,886.07, 6,000 outcomes, 3,315 late, late rate 0.5525</td></tr>
+                <tr><td>Catalog</td><td>Day 1 Bronze seed still 180,519 rows</td></tr>
+                <tr><td>Last batch</td><td><code>transactions_shipping_outcome_2015-02-02_0006</code></td></tr>
+                <tr><td>Alert 15</td><td>Overall, observed 0.682, baseline 0.5266</td></tr>
+                <tr><td>Alert 16</td><td>Standard Class, observed 0.56859504, baseline 0.359447</td></tr>
+                <tr><td>Recommendation 23</td><td>Approved. demo-reviewer. “Approve the overall late-shipping review for the spike batch.”</td></tr>
+                <tr><td>Recommendation 24</td><td>Rejected. Lee. “No clue.”</td></tr>
+                <tr><td>Tasks</td><td>Neither row has a follow-up task</td></tr>
+                <tr><td>Clean checkpoint</td><td>Unchanged at sequence 7</td></tr>
+                <tr><td>Recovery proof</td><td>PASS on disposable Postgres. The live demo tick was not failed</td></tr>
+                <tr><td>Unit tests</td><td>43 tests, OK, 1 skipped</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Captures: <code>day10/runs/day10_reconcile.json</code>, <code>day10/runs/day10_demo_path_summary.json</code>, <code>day10/runs/day10_decisions.json</code>, <code>day10/runs/day10_proof_summary.json</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The Day 10 exit check is a stored spike, a stored decision, and a recovered failed tick. The proof reads those rows. It does not invent a second decision.</div>
+        </section>
+
+        <section class="section-panel" id="d10-screens" hidden>
+          <h2>Demo screens</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Screen</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Overview</td><td>2 stored alerts, incident links, 0 pending, cards 2,012 / $1,062,259.99 / 55.3%, run 11</td></tr>
+                <tr><td><code>/alerts/15</code></td><td>Overall incident. Hypotheses labeled Hypothesis</td></tr>
+                <tr><td>Decision Center</td><td>Approved and rejected cards, both audit rows, incident links</td></tr>
+                <tr><td>Copilot</td><td>Template KPI answer. 7 numbers matched <code>get_business_kpis</code></td></tr>
+                <tr><td>Operations after restore</td><td>Sequence 12, accepted 12,000, quarantined 0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Demo path through the product:</p>
+          <ol>
+            <li>Start the API and web app.</li>
+            <li>Release through sequence 12 if the checkpoint is earlier.</li>
+            <li>On Overview, open the overall incident report.</li>
+            <li>On Decision Center, read the stored recommendation and the audit row. Approve or reject only if a row is still pending.</li>
+            <li>Inject quarantine, confirm Operations, restore.</li>
+          </ol>
+          <p>Capture: <code>day10/runs/day10_ui_check.json</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The incident, the decision, and the quarantine beat have to be visible on the same snapshot. A later batch must keep the stored alert and the audit row.</div>
+        </section>
+
+        <section class="section-panel" id="d10-quarantine" hidden>
+          <h2>Quarantine beat</h2>
+          <p><code>inject</code> rebuilt Silver for <code>transactions_order_2015-01-30_0006</code> with in-memory violations. Bronze stayed unchanged. Gold was not rebuilt.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th></th><th>Inject</th><th>Restore</th></tr></thead>
+              <tbody>
+                <tr><td>Accepted</td><td>11,995</td><td>12,000</td></tr>
+                <tr><td>Quarantined</td><td>5</td><td>0</td></tr>
+                <tr><td>Snapshot</td><td><code>2026-12-19T06:01:55.752816Z</code></td><td>same</td></tr>
+                <tr><td>KPI orders / revenue / late rate</td><td>2,012 / 1,062,259.99 / 0.5525</td><td>same</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The five reason codes were <code>missing_order_id</code>, <code>missing_order_item_id</code>, <code>negative_quantity</code>, <code>missing_or_invalid_order_date</code>, and <code>duplicate_order_item_id_in_batch</code>. After restore, Silver order metrics matched Gold again.</p>
+          <pre>./orchestration/run_quarantine_beat.sh inject
+./orchestration/run_quarantine_beat.sh restore</pre>
+          <p>Captures: <code>day10/runs/day10_quarantine_inject.json</code>, <code>day10/runs/day10_quarantine_restore.json</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> Quarantine isolates invalid rows. The published KPI cards stay on the same snapshot because Gold is not rebuilt during this beat.</div>
+        </section>
+
+        <section class="section-panel" id="d10-architecture" hidden>
+          <h2>Architecture</h2>
+          <p>The scheduler releases one batch. Bronze stores the payload. Silver types valid rows and quarantines invalid ones. Gold publishes facts, KPIs, and one <code>snapshot_at</code>. Reconcile checks Gold against Silver. The detector stores a late-rate alert. The recommendation copies the incident report and waits for a person.</p>
+          <ul>
+            <li>Order creation cannot see the later shipping outcome.</li>
+            <li>The demo window is LATAM, sequences 1–12. Full history is 362 steps and is not required for this demo.</li>
+            <li>The incident report, recommendation, and copilot are templates. Risk scores are historical late rates.</li>
+            <li>There is no trained predictor and no language model in this slice.</li>
+          </ul>
+          <p>More detail: <code>docs/Day10_Architecture.md</code>.</p>
+          <div class="why"><strong>Reasoning:</strong> The demo is the Day 1–9 path on one replay. Hosting, forecasting, RAG, and scenario math stay later.</div>
+        </section>
+
+        <section class="section-panel" id="d10-artifacts" hidden>
+          <h2>Day 10 artifacts &amp; next</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kind</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>Markdown report</td><td><code>day10/Day10_Build_Report.md</code></td></tr>
+                <tr><td>Proof summary</td><td><code>day10/runs/day10_proof_summary.json</code></td></tr>
+                <tr><td>Demo script</td><td><code>docs/Day10_Demo_Script.md</code></td></tr>
+                <tr><td>Architecture notes</td><td><code>docs/Day10_Architecture.md</code></td></tr>
+                <tr><td>Demo path</td><td><code>docs/Day10_Demo_Path.md</code></td></tr>
+                <tr><td>Local startup</td><td><code>docs/Day10_Local_Startup.md</code></td></tr>
+                <tr><td>Startup command</td><td><code>scripts/start_local.sh</code></td></tr>
+                <tr><td>Scripted release</td><td><code>orchestration/run_demo_path.sh</code></td></tr>
+                <tr><td>Quarantine beat</td><td><code>orchestration/run_quarantine_beat.sh</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Day 10 complete.</strong> The demo can start locally, show the spike incident, keep the decision on screen, and restore quarantine. Next: Days 11–20 in <code>docs/Day11_20_Build_Plan.md</code>.</p>
+        </section>
+
+        <div class="pager">
+          <button type="button" data-nav="prev">← Previous</button>
+          <button type="button" data-nav="next">Next →</button>
+        </div>
+      </div>
+    </div>
+
     <p class="footer-links">
       Also: <a href="day1/Day1_Build_Report.md">Day 1 markdown</a> ·
       <a href="day2/Day2_Build_Report.md">Day 2 markdown</a> ·
@@ -1268,6 +1439,8 @@ python3 -m unittest tests.test_incident_report tests.test_recommendations tests.
       <a href="day8/runs/">Day 8 snapshot check</a> ·
       <a href="day9/Day9_Build_Report.md">Day 9 markdown</a> ·
       <a href="day9/runs/">Day 9 snapshot check</a> ·
+      <a href="day10/Day10_Build_Report.md">Day 10 markdown</a> ·
+      <a href="day10/runs/">Day 10 proof captures</a> ·
       <a href="index.html">Reports hub</a>
     </p>
   </div>

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from backend.app.auth import require_demo_token
 from backend.app.routers import (
     alerts,
+    charts,
     copilot,
     health,
     kpis,
@@ -31,6 +32,7 @@ api = APIRouter(
 )
 api.include_router(session.router)
 api.include_router(kpis.router)
+api.include_router(charts.router)
 api.include_router(orders.router)
 api.include_router(risk.router)
 api.include_router(alerts.router)

@@ -10,7 +10,7 @@ open reports/index.html
 |---|---|
 | [`index.html`](index.html) | Hub |
 | [`01-project-introduction-and-data-source.html`](01-project-introduction-and-data-source.html) | Project intro + source (tabbed) |
-| [`build_progress.html`](build_progress.html) | Day 1–9 results & reasoning (tabbed) |
+| [`build_progress.html`](build_progress.html) | Day 1–10 results & reasoning (tabbed) |
 
 ## Layout
 
@@ -114,6 +114,17 @@ reports/
 | Task | Folder files |
 |---|---|
 | Snapshot check | `day9/runs/day9_snapshot_check.json` |
+
+## Day 10 run captures
+
+| Task | Folder files |
+|---|---|
+| Integration proof | `day10/runs/day10_proof_summary.json` |
+| Reconcile | `day10/runs/day10_reconcile.json` |
+| Demo path | `day10/runs/day10_demo_path_*` |
+| Decisions | `day10/runs/day10_decisions.json` |
+| UI check | `day10/runs/day10_ui_check.json` |
+| Quarantine beat | `day10/runs/day10_quarantine_*` |
 
 ## Architecture diagrams
 

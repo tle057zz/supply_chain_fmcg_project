@@ -10,11 +10,13 @@ type OrderFiltersProps = {
   markets: string[];
   shippingModes: string[];
   statuses: string[];
+  regions: string[];
   market?: string;
   shippingMode?: string;
   orderStatus?: string;
   dateFrom?: string;
   dateTo?: string;
+  orderRegion?: string;
 };
 
 const fieldClass =
@@ -24,14 +26,18 @@ export function OrderFilters({
   markets,
   shippingModes,
   statuses,
+  regions,
   market = "",
   shippingMode = "",
   orderStatus = "",
   dateFrom = "",
   dateTo = "",
+  orderRegion = "",
 }: OrderFiltersProps) {
   const router = useRouter();
-  const filtered = Boolean(market || shippingMode || orderStatus || dateFrom || dateTo);
+  const filtered = Boolean(
+    market || shippingMode || orderStatus || dateFrom || dateTo || orderRegion,
+  );
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +50,7 @@ export function OrderFilters({
         orderStatus: text("order_status"),
         dateFrom: text("date_from"),
         dateTo: text("date_to"),
+        orderRegion: text("order_region"),
       }),
     );
   }
@@ -66,6 +73,17 @@ export function OrderFilters({
         <select name="shipping_mode" defaultValue={shippingMode} className={fieldClass}>
           <option value="">All modes</option>
           {shippingModes.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-xs text-zinc-500">
+        Region
+        <select name="order_region" defaultValue={orderRegion} className={fieldClass}>
+          <option value="">All regions</option>
+          {regions.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>

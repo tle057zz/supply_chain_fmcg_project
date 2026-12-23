@@ -18,6 +18,7 @@ export type OrderListQuery = {
   orderStatus?: string;
   dateFrom?: string;
   dateTo?: string;
+  orderRegion?: string;
   offset?: number;
 };
 
@@ -37,6 +38,9 @@ export function orderListHref(query: OrderListQuery): string {
   }
   if (query.dateTo) {
     params.set("date_to", query.dateTo);
+  }
+  if (query.orderRegion) {
+    params.set("order_region", query.orderRegion);
   }
   if (query.offset && query.offset > 0) {
     params.set("offset", String(query.offset));

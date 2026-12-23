@@ -70,6 +70,7 @@ def _where(
     order_status: str | None,
     date_from: date | None,
     date_to: date | None,
+    order_region: str | None = None,
 ) -> tuple[str, list[Any]]:
     clauses: list[str] = []
     params: list[Any] = []
@@ -79,6 +80,9 @@ def _where(
     if shipping_mode is not None:
         clauses.append("shipping_mode = %s")
         params.append(shipping_mode)
+    if order_region is not None:
+        clauses.append("order_region = %s")
+        params.append(order_region)
     if order_status is not None:
         clauses.append("order_status = %s")
         params.append(order_status)
@@ -121,10 +125,13 @@ def fetch_orders(
     order_status: str | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
+    order_region: str | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> dict[str, Any]:
-    where, params = _where(market, shipping_mode, order_status, date_from, date_to)
+    where, params = _where(
+        market, shipping_mode, order_status, date_from, date_to, order_region
+    )
     conn = _connect()
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:

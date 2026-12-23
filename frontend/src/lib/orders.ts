@@ -75,6 +75,9 @@ export function ordersApiPath(query: OrderListQuery): string {
   if (query.dateTo) {
     params.set("date_to", query.dateTo);
   }
+  if (query.orderRegion) {
+    params.set("order_region", query.orderRegion);
+  }
   params.set("limit", String(ORDER_PAGE_SIZE));
   params.set("offset", String(query.offset ?? 0));
   return `/api/v1/orders?${params.toString()}`;

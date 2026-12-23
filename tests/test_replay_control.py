@@ -43,6 +43,8 @@ class ReplayControlTest(unittest.TestCase):
         self.assertIn("bronze.order_events", REPLAY_TABLES)
         self.assertIn("gold.business_alerts", REPLAY_TABLES)
         self.assertIn("gold.ai_recommendations", REPLAY_TABLES)
+        self.assertIn("gold.chart_publish", REPLAY_TABLES)
+        self.assertIn("gold.chart_by_market_mode", REPLAY_TABLES)
 
     def test_local_reset_returns_checkpoint_to_zero(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { LateRateChart, type ChartSlice } from "@/components/overview-charts";
+import { OrdersInteractiveCharts } from "@/components/interactive-charts";
 import { OrderFilters } from "@/components/order-filters";
 import { RiskList } from "@/components/risk-scores";
+import { chartErrorMessage, fetchCharts, type ChartResponse } from "@/lib/charts";
 import { formatCount, formatMoney } from "@/lib/format";
 import { fetchKpis, kpiErrorMessage, type KpiResponse } from "@/lib/kpis";
 import { fetchDeliveryRisk, riskErrorMessage, type DeliveryRiskResponse } from "@/lib/risk";
@@ -20,6 +21,7 @@ type OrdersSearch = {
   order_status?: string | string[];
   date_from?: string | string[];
   date_to?: string | string[];
+  order_region?: string | string[];
   offset?: string | string[];
 };
 
@@ -58,16 +60,6 @@ function withSelected(options: readonly string[], selected?: string): string[] {
   return values;
 }
 
-function chartSlices(response: KpiResponse): ChartSlice[] {
-  return response.slices.map((slice) => ({
-    market: slice.market,
-    shippingMode: slice.shipping_mode,
-    lateRate: slice.late_shipping_rate === null ? null : Number(slice.late_shipping_rate),
-    revenue: Number(slice.revenue),
-    profit: Number(slice.profit),
-  }));
-}
-
 function textOrDash(value: string | number | null): string {
   if (value === null || value === "") {
     return "—";
@@ -83,23 +75,27 @@ export async function OrdersPanel({ searchParams }: { searchParams: Promise<Orde
     orderStatus: firstParam(query.order_status),
     dateFrom: dateParam(query.date_from),
     dateTo: dateParam(query.date_to),
+    orderRegion: firstParam(query.order_region),
     offset: offsetParam(query.offset),
   };
 
   let catalog: KpiResponse;
-  let chartSource: KpiResponse;
   let orders: Awaited<ReturnType<typeof fetchOrders>>;
+  let charts: ChartResponse | null = null;
+  let chartMessage: string | null = null;
   let risk: DeliveryRiskResponse | null = null;
   let riskMessage: string | null = null;
   try {
     catalog = await fetchKpis();
-    chartSource =
-      listQuery.market || listQuery.shippingMode
-        ? await fetchKpis(listQuery.market, listQuery.shippingMode)
-        : catalog;
     orders = await fetchOrders(listQuery);
   } catch (error) {
     return <p className="text-sm text-zinc-500">{kpiErrorMessage(error)}</p>;
+  }
+
+  try {
+    charts = await fetchCharts(listQuery.market, listQuery.shippingMode);
+  } catch (error) {
+    chartMessage = chartErrorMessage(error);
   }
 
   try {
@@ -124,6 +120,10 @@ export async function OrdersPanel({ searchParams }: { searchParams: Promise<Orde
     listQuery.shippingMode,
   );
   const statuses = withSelected(ORDER_STATUSES, listQuery.orderStatus);
+  const regions = withSelected(
+    charts ? charts.by_region.map((row) => row.order_region) : [],
+    listQuery.orderRegion,
+  );
   const pageStart = orders.total === 0 ? 0 : orders.offset + 1;
   const pageEnd = Math.min(orders.offset + orders.orders.length, orders.total);
   const previousOffset = Math.max(0, orders.offset - ORDER_PAGE_SIZE);
@@ -138,15 +138,18 @@ export async function OrdersPanel({ searchParams }: { searchParams: Promise<Orde
           listQuery.orderStatus ?? "",
           listQuery.dateFrom ?? "",
           listQuery.dateTo ?? "",
+          listQuery.orderRegion ?? "",
         ].join("|")}
         markets={markets}
         shippingModes={shippingModes}
         statuses={statuses}
+        regions={regions}
         market={listQuery.market}
         shippingMode={listQuery.shippingMode}
         orderStatus={listQuery.orderStatus}
         dateFrom={listQuery.dateFrom}
         dateTo={listQuery.dateTo}
+        orderRegion={listQuery.orderRegion}
       />
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -200,15 +203,11 @@ export async function OrdersPanel({ searchParams }: { searchParams: Promise<Orde
           )}
         </div>
       </section>
-      <section className="flex flex-col gap-3">
-        <p className="text-sm text-zinc-500">
-          {listQuery.market || listQuery.shippingMode
-            ? `Late rate for ${[listQuery.market, listQuery.shippingMode].filter(Boolean).join(" · ")}. `
-            : "Late rate for the published snapshot. "}
-          Status and order dates filter the list.
-        </p>
-        <LateRateChart slices={chartSlices(chartSource)} />
-      </section>
+      {charts ? (
+        <OrdersInteractiveCharts charts={charts} />
+      ) : (
+        <p className="text-sm text-zinc-500">{chartMessage}</p>
+      )}
       {risk ? (
         <RiskList
           risk={risk}

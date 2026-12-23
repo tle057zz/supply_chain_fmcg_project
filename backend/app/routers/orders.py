@@ -35,6 +35,7 @@ def orders(
     order_status: str | None = Query(default=None),
     date_from: date | None = Query(default=None),
     date_to: date | None = Query(default=None),
+    order_region: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> OrderListResponse:
@@ -45,6 +46,7 @@ def orders(
             order_status=_blank(order_status),
             date_from=date_from,
             date_to=date_to,
+            order_region=_blank(order_region),
             limit=limit,
             offset=offset,
         )

@@ -124,6 +124,70 @@ class OrderDetailResponse(BaseModel):
     outcomes: list[ShippingOutcome]
 
 
+class ChartModeRow(BaseModel):
+    shipping_mode: str
+    orders: int
+    units: int
+    revenue: JsonDecimal
+    profit: JsonDecimal
+    outcome_count: int
+    late_count: int
+    late_shipping_rate: JsonDecimal | None = None
+    avg_scheduled_days: JsonDecimal | None = None
+    avg_real_days: JsonDecimal | None = None
+    duration_count: int
+    slower_count: int
+    equal_count: int
+    faster_count: int
+
+
+class ChartMarketModeRow(BaseModel):
+    market: str
+    shipping_mode: str
+    orders: int
+    units: int
+    revenue: JsonDecimal
+    profit: JsonDecimal
+    outcome_count: int
+    late_count: int
+    late_shipping_rate: JsonDecimal | None = None
+
+
+class ChartMonthRow(BaseModel):
+    month_start: date
+    month_end: date
+    orders: int
+    units: int
+    revenue: JsonDecimal
+    profit: JsonDecimal
+    outcome_count: int
+    late_count: int
+    late_shipping_rate: JsonDecimal | None = None
+
+
+class ChartRegionRow(BaseModel):
+    order_region: str
+    orders: int
+    units: int
+    revenue: JsonDecimal
+    profit: JsonDecimal
+    outcome_count: int
+    late_count: int
+    late_shipping_rate: JsonDecimal | None = None
+
+
+class ChartResponse(BaseModel):
+    snapshot_at: datetime
+    market: str | None = None
+    shipping_mode: str | None = None
+    snapshot_late_rate: JsonDecimal | None = None
+    late_by_mode: list[ChartModeRow]
+    duration_by_mode: list[ChartModeRow]
+    market_mode: list[ChartMarketModeRow]
+    monthly: list[ChartMonthRow]
+    by_region: list[ChartRegionRow]
+
+
 class PipelineStage(BaseModel):
     name: str
     status: str

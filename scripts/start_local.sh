@@ -114,7 +114,7 @@ if [[ ! -d "$ROOT/frontend/node_modules" ]]; then
   exit 1
 fi
 
-if ! python3 -c "import fastapi, uvicorn, psycopg2" >/dev/null 2>&1; then
+if ! python3 -c "import fastapi, uvicorn, psycopg2, pandas" >/dev/null 2>&1; then
   echo "Missing Python packages. Run: python3 -m pip install -r backend/requirements.txt" >&2
   exit 1
 fi

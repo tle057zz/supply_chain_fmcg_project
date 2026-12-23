@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { OrderDurationChart } from "@/components/order-duration-chart";
 import { OrderRisk } from "@/components/risk-scores";
 import { formatCount, formatMoney } from "@/lib/format";
 import { kpiErrorMessage } from "@/lib/kpis";
@@ -109,6 +110,13 @@ export async function OrderDetail({ params }: { params: Promise<{ orderId: strin
           </table>
         </div>
       </section>
+      <OrderDurationChart
+        rows={detail.outcomes.map((outcome) => ({
+          item: String(outcome.order_item_id),
+          scheduled: outcome.days_for_shipment_scheduled,
+          real: outcome.days_for_shipping_real,
+        }))}
+      />
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-medium">Shipping outcomes</h2>
         {detail.outcomes.length === 0 ? (
