@@ -3,7 +3,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from orchestration.replay_progress import (
     fail_progress,
@@ -14,7 +14,6 @@ from orchestration.replay_progress import (
     start_progress,
     update_batch_counts,
 )
-from tests.test_replay_control import write_schedule
 
 
 class ReplayProgressTest(unittest.TestCase):
@@ -95,29 +94,47 @@ class ReplayProgressTest(unittest.TestCase):
             self.assertEqual(finished["batches_total"], 3)
 
     def test_reset_demo_writes_step_progress(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            events = root / "anomaly_delay_spike"
-            incoming = root / "incoming" / "anomaly_delay_spike"
-            events.mkdir()
-            incoming.mkdir(parents=True)
-            write_schedule(events, 1)
+        conn = MagicMock()
+        lock = MagicMock()
+        started: dict[str, str] = {}
 
-            with (
-                patch("backend.app.replay_control.replay_dirs", return_value=(events, incoming)),
-                patch("backend.app.replay_control.clear_replay_warehouse", return_value={}),
-            ):
-                from backend.app.replay_control import reset_demo
+        def fake_start(reset_conn, profile, **kwargs):
+            started["action"] = kwargs["action"]
+            started["profile"] = profile
 
-                reset_demo()
+        with (
+            patch("backend.app.replay_control.replay_profile", return_value="anomaly_delay_spike"),
+            patch("backend.app.replay_control._with_lock", return_value=(conn, lock)),
+            patch("backend.app.replay_control.apply_ddl"),
+            patch("backend.app.replay_control.catalog_ready", return_value=True),
+            patch("backend.app.replay_control.start_progress", side_effect=fake_start),
+            patch("backend.app.replay_control.mark_step_running"),
+            patch("backend.app.replay_control.mark_step_done"),
+            patch("backend.app.replay_control.finish_progress") as finish,
+            patch("backend.app.replay_control.clear_replay_warehouse", return_value={}),
+            patch("backend.app.replay_control.reset_catalog"),
+            patch(
+                "backend.app.replay_control.fetch_replay",
+                return_value={
+                    "profile": "anomaly_delay_spike",
+                    "status": "ready",
+                    "last_release_seq": 0,
+                    "last_batch_id": None,
+                    "watermark": None,
+                    "total_steps": 1,
+                    "released_count": 0,
+                    "updated_at": None,
+                    "next_batch": None,
+                },
+            ),
+        ):
+            from backend.app.replay_control import reset_demo
 
-            progress = read_progress(events)
-            self.assertEqual(progress["action"], "reset")
-            self.assertEqual(progress["status"], "ok")
-            self.assertEqual(
-                [step["status"] for step in progress["steps"]],
-                ["done", "done"],
-            )
+            reset_demo()
+
+        self.assertEqual(started["action"], "reset")
+        self.assertEqual(started["profile"], "anomaly_delay_spike")
+        finish.assert_called_once()
 
     def test_failed_step_stays_failed(self):
         with tempfile.TemporaryDirectory() as tmp:

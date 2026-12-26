@@ -1,11 +1,19 @@
 import { BusinessAlerts } from "@/components/business-alerts";
-import { OverviewInteractiveCharts } from "@/components/interactive-charts";
-import { OverviewFilters } from "@/components/overview-filters";
+import { OverviewDashboard } from "@/components/overview-dashboard";
 import { chartErrorMessage, fetchCharts, type ChartResponse } from "@/lib/charts";
 import { PendingRecommendations } from "@/components/pending-recommendations";
 import { alertErrorMessage, fetchAlerts, type BusinessAlertList } from "@/lib/alerts";
-import { formatCount, formatMoney, formatRate } from "@/lib/format";
-import { fetchKpis, kpiErrorMessage, type KpiResponse, type KpiTotals } from "@/lib/kpis";
+import { fetchKpis, kpiErrorMessage, type KpiResponse } from "@/lib/kpis";
+import { ORDER_STATUSES } from "@/lib/order-query";
+
+type OverviewSearch = {
+  market?: string | string[];
+  shipping_mode?: string | string[];
+  order_status?: string | string[];
+  date_from?: string | string[];
+  date_to?: string | string[];
+  order_region?: string | string[];
+};
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -13,72 +21,40 @@ function firstParam(value: string | string[] | undefined): string | undefined {
   return text ? text : undefined;
 }
 
+function dateParam(value: string | string[] | undefined): string | undefined {
+  const text = firstParam(value);
+  if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return undefined;
+  }
+  return text;
+}
+
 function unique(values: string[]): string[] {
   return [...new Set(values)];
 }
 
-function withSelected(options: string[], selected?: string): string[] {
-  if (!selected || options.includes(selected)) {
-    return options;
+function withSelected(options: readonly string[], selected?: string): string[] {
+  const values = [...options];
+  if (selected && !values.includes(selected)) {
+    values.push(selected);
   }
-  return [...options, selected];
-}
-
-function averageOrderValue(revenue: string, orders: number): string {
-  if (orders <= 0) {
-    return "—";
-  }
-  const parsed = Number(revenue);
-  if (!Number.isFinite(parsed)) {
-    return "—";
-  }
-  return formatMoney((parsed / orders).toFixed(2));
-}
-
-function Cards({ totals, filtered }: { totals: KpiTotals; filtered: boolean }) {
-  const late =
-    totals.late_shipping_rate === null ? "—" : formatRate(totals.late_shipping_rate);
-  const lateDetail =
-    totals.outcome_count > 0
-      ? `${formatCount(totals.late_count)} of ${formatCount(totals.outcome_count)} outcomes`
-      : "No shipping outcomes";
-  const cards = [
-    { label: "Orders", value: formatCount(totals.orders), detail: filtered ? "Matching slices" : "Published snapshot" },
-    { label: "Units", value: formatCount(totals.units), detail: "Ordered units" },
-    { label: "Revenue", value: formatMoney(totals.revenue), detail: "Order item total" },
-    { label: "Profit", value: formatMoney(totals.profit), detail: "Order profit" },
-    { label: "Late shipping rate", value: late, detail: lateDetail },
-    {
-      label: "Average order value",
-      value: averageOrderValue(totals.revenue, totals.orders),
-      detail: "Revenue per order",
-    },
-  ];
-
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-      {cards.map((card) => (
-        <article
-          key={card.label}
-          className="rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800"
-        >
-          <h2 className="text-xs text-zinc-500">{card.label}</h2>
-          <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{card.value}</p>
-          <p className="mt-1 text-xs text-zinc-500">{card.detail}</p>
-        </article>
-      ))}
-    </div>
-  );
+  return values;
 }
 
 export async function OverviewPanel({
   searchParams,
 }: {
-  searchParams: Promise<{ market?: string | string[]; shipping_mode?: string | string[] }>;
+  searchParams: Promise<OverviewSearch>;
 }) {
   const query = await searchParams;
   const market = firstParam(query.market);
   const shippingMode = firstParam(query.shipping_mode);
+  const orderRegion = firstParam(query.order_region);
+  const orderStatus = firstParam(query.order_status);
+  const dateFrom = dateParam(query.date_from);
+  const dateTo = dateParam(query.date_to);
+  const extraFilter = Boolean(orderRegion || orderStatus || dateFrom || dateTo);
+  const filtered = Boolean(market || shippingMode || extraFilter);
 
   let alerts: BusinessAlertList | null = null;
   let alertsMessage: string | null = null;
@@ -92,6 +68,7 @@ export async function OverviewPanel({
   let view: KpiResponse | null = null;
   let kpiMessage: string | null = null;
   let charts: ChartResponse | null = null;
+  let chartCatalog: ChartResponse | null = null;
   let chartMessage: string | null = null;
   try {
     catalog = await fetchKpis();
@@ -100,7 +77,17 @@ export async function OverviewPanel({
     kpiMessage = kpiErrorMessage(error);
   }
   try {
-    charts = await fetchCharts(market, shippingMode);
+    chartCatalog = await fetchCharts();
+    charts = filtered
+      ? await fetchCharts({
+          market,
+          shippingMode,
+          orderRegion,
+          orderStatus,
+          dateFrom,
+          dateTo,
+        })
+      : chartCatalog;
   } catch (error) {
     chartMessage = chartErrorMessage(error);
   }
@@ -130,32 +117,35 @@ export async function OverviewPanel({
     unique(catalog.slices.map((slice) => slice.shipping_mode)),
     shippingMode,
   );
-  const filtered = Boolean(market || shippingMode);
-  const scope = [market, shippingMode].filter(Boolean).join(" · ");
+  const statuses = withSelected(ORDER_STATUSES, orderStatus);
+  const regions = withSelected(
+    chartCatalog ? chartCatalog.by_region.map((row) => row.order_region) : [],
+    orderRegion,
+  );
 
   return (
     <div className="flex flex-col gap-8">
       {alertSection}
       {recommendationSection}
-      <OverviewFilters
-        key={`${market ?? ""}|${shippingMode ?? ""}`}
+      <OverviewDashboard
+        catalog={catalog}
+        initialQuery={{
+          market,
+          shippingMode,
+          orderRegion,
+          orderStatus,
+          dateFrom,
+          dateTo,
+        }}
+        initialView={view}
+        initialCharts={charts}
+        initialChartMessage={chartMessage}
+        chartCatalog={chartCatalog}
         markets={markets}
         shippingModes={shippingModes}
-        market={market}
-        shippingMode={shippingMode}
+        statuses={statuses}
+        regions={regions}
       />
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-zinc-500">
-          {filtered ? scope : "All markets and shipping modes"}
-        </p>
-        <p className="font-mono text-xs text-zinc-500">Run {view.run_id}</p>
-      </div>
-      <Cards totals={view.totals} filtered={filtered} />
-      {charts ? (
-        <OverviewInteractiveCharts charts={charts} />
-      ) : (
-        <p className="text-sm text-zinc-500">{chartMessage}</p>
-      )}
     </div>
   );
 }

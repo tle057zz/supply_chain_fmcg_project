@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 
-import { orderListHref } from "@/lib/order-query";
+import type { FilterQuery } from "@/lib/dashboard-types";
 
 type OrderFiltersProps = {
   markets: string[];
@@ -17,6 +15,8 @@ type OrderFiltersProps = {
   dateFrom?: string;
   dateTo?: string;
   orderRegion?: string;
+  busy?: boolean;
+  onApply: (query: FilterQuery) => void;
 };
 
 const fieldClass =
@@ -33,8 +33,9 @@ export function OrderFilters({
   dateFrom = "",
   dateTo = "",
   orderRegion = "",
+  busy = false,
+  onApply,
 }: OrderFiltersProps) {
-  const router = useRouter();
   const filtered = Boolean(
     market || shippingMode || orderStatus || dateFrom || dateTo || orderRegion,
   );
@@ -43,23 +44,21 @@ export function OrderFilters({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "").trim();
-    router.push(
-      orderListHref({
-        market: text("market"),
-        shippingMode: text("shipping_mode"),
-        orderStatus: text("order_status"),
-        dateFrom: text("date_from"),
-        dateTo: text("date_to"),
-        orderRegion: text("order_region"),
-      }),
-    );
+    onApply({
+      market: text("market") || undefined,
+      shippingMode: text("shipping_mode") || undefined,
+      orderStatus: text("order_status") || undefined,
+      dateFrom: text("date_from") || undefined,
+      dateTo: text("date_to") || undefined,
+      orderRegion: text("order_region") || undefined,
+    });
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-3">
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         Market
-        <select name="market" defaultValue={market} className={fieldClass}>
+        <select name="market" defaultValue={market} disabled={busy} className={fieldClass}>
           <option value="">All markets</option>
           {markets.map((item) => (
             <option key={item} value={item}>
@@ -70,7 +69,12 @@ export function OrderFilters({
       </label>
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         Shipping mode
-        <select name="shipping_mode" defaultValue={shippingMode} className={fieldClass}>
+        <select
+          name="shipping_mode"
+          defaultValue={shippingMode}
+          disabled={busy}
+          className={fieldClass}
+        >
           <option value="">All modes</option>
           {shippingModes.map((item) => (
             <option key={item} value={item}>
@@ -81,7 +85,12 @@ export function OrderFilters({
       </label>
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         Region
-        <select name="order_region" defaultValue={orderRegion} className={fieldClass}>
+        <select
+          name="order_region"
+          defaultValue={orderRegion}
+          disabled={busy}
+          className={fieldClass}
+        >
           <option value="">All regions</option>
           {regions.map((item) => (
             <option key={item} value={item}>
@@ -92,7 +101,12 @@ export function OrderFilters({
       </label>
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         Status
-        <select name="order_status" defaultValue={orderStatus} className={fieldClass}>
+        <select
+          name="order_status"
+          defaultValue={orderStatus}
+          disabled={busy}
+          className={fieldClass}
+        >
           <option value="">All statuses</option>
           {statuses.map((item) => (
             <option key={item} value={item}>
@@ -103,22 +117,40 @@ export function OrderFilters({
       </label>
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         From
-        <input type="date" name="date_from" defaultValue={dateFrom} className={fieldClass} />
+        <input
+          type="date"
+          name="date_from"
+          defaultValue={dateFrom}
+          disabled={busy}
+          className={fieldClass}
+        />
       </label>
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         To
-        <input type="date" name="date_to" defaultValue={dateTo} className={fieldClass} />
+        <input
+          type="date"
+          name="date_to"
+          defaultValue={dateTo}
+          disabled={busy}
+          className={fieldClass}
+        />
       </label>
       <button
         type="submit"
-        className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
+        disabled={busy}
+        className="rounded-md border border-zinc-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-zinc-700"
       >
         Apply
       </button>
       {filtered ? (
-        <Link href="/orders" className="px-1 py-2 text-sm text-zinc-500 hover:text-foreground">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onApply({})}
+          className="px-1 py-2 text-sm text-zinc-500 hover:text-foreground disabled:opacity-50"
+        >
           Clear
-        </Link>
+        </button>
       ) : null}
     </form>
   );

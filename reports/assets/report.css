@@ -216,6 +216,23 @@ pre {
   margin: 0 auto;
 }
 
+.shot {
+  margin: 0.9rem 0 1.15rem;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #111;
+}
+.shot figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .why {
   border-left: 3px solid var(--brand);
   padding: 0.35rem 0 0.35rem 0.85rem;
@@ -261,5 +278,6 @@ a { color: var(--brand-dark); }
   .section-panel[hidden], .day-panel[hidden] { display: block !important; }
   .card { border: none; padding: 0; }
   .gold-diagram img,
-  .layer-diagram img { max-width: 100%; }
+  .layer-diagram img,
+  .shot img { max-width: 100%; }
 }

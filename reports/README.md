@@ -41,6 +41,7 @@ reports/
   day9/runs/                                     # Day 9 snapshot check
   day10/Day10_Build_Report.md
   day10/runs/                                    # Day 10 proof captures
+  day10/screens/                                 # Day 10 web app screenshots
   assets/orchestration-layer.svg
 ```
 

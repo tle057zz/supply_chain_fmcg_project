@@ -1,4 +1,4 @@
-"""Pipeline routes. Runs and replay read local files. Batch counts read the warehouse."""
+"""Pipeline routes. Replay, runs, and inject/reset read the warehouse catalog."""
 
 from __future__ import annotations
 
@@ -36,6 +36,8 @@ def pipeline_runs(
 ) -> PipelineRunList:
     try:
         payload = fetch_runs(limit=limit, offset=offset)
+    except WarehouseUnavailable:
+        raise HTTPException(status_code=503, detail="Warehouse is unavailable.") from None
     except HistoryUnreadable:
         raise HTTPException(status_code=500, detail="Run history could not be read.") from None
     except HistoryInvalid as exc:
@@ -63,6 +65,8 @@ def pipeline_batches(
 def pipeline_replay() -> ReplayStatus:
     try:
         payload = fetch_replay()
+    except WarehouseUnavailable:
+        raise HTTPException(status_code=503, detail="Warehouse is unavailable.") from None
     except ReplayInvalid as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from None
     return ReplayStatus.model_validate(payload)
@@ -70,7 +74,11 @@ def pipeline_replay() -> ReplayStatus:
 
 @router.get("/pipelines/replay/progress", response_model=ReplayProgress)
 def pipeline_replay_progress() -> ReplayProgress:
-    return ReplayProgress.model_validate(fetch_progress())
+    try:
+        payload = fetch_progress()
+    except WarehouseUnavailable:
+        raise HTTPException(status_code=503, detail="Warehouse is unavailable.") from None
+    return ReplayProgress.model_validate(payload)
 
 
 def _control_error(exc: Exception) -> HTTPException:

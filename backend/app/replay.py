@@ -1,4 +1,4 @@
-"""Read the local replay checkpoint. Does not release a batch."""
+"""Read the warehouse replay checkpoint. Does not release a batch."""
 
 from __future__ import annotations
 
@@ -6,31 +6,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from backend.app.runs import history_path
+import psycopg2
+
+from backend.app.db import WarehouseUnavailable, connect, load_dsn
+from pipelines.replay.warehouse import fetch_status, replay_profile
 
 
 class ReplayInvalid(Exception):
     """The checkpoint or release schedule could not be parsed."""
-
-
-def _events_dir(events_dir: Path | None) -> Path:
-    if events_dir is not None:
-        return events_dir
-    return history_path().parent
-
-
-def _missing() -> dict[str, Any]:
-    return {
-        "profile": None,
-        "status": "missing",
-        "last_release_seq": 0,
-        "last_batch_id": None,
-        "watermark": None,
-        "total_steps": 0,
-        "released_count": 0,
-        "updated_at": None,
-        "next_batch": None,
-    }
 
 
 def _load_json(path: Path) -> Any:
@@ -63,9 +46,22 @@ def _next_batch(steps: list[Any], last_release_seq: int) -> dict[str, Any] | Non
     }
 
 
-def fetch_replay(events_dir: Path | None = None) -> dict[str, Any]:
-    events = _events_dir(events_dir)
-    checkpoint_path = events / "checkpoint.json"
+def _missing() -> dict[str, Any]:
+    return {
+        "profile": None,
+        "status": "missing",
+        "last_release_seq": 0,
+        "last_batch_id": None,
+        "watermark": None,
+        "total_steps": 0,
+        "released_count": 0,
+        "updated_at": None,
+        "next_batch": None,
+    }
+
+
+def fetch_replay_files(events_dir: Path) -> dict[str, Any]:
+    checkpoint_path = events_dir / "checkpoint.json"
     if not checkpoint_path.is_file():
         return _missing()
     payload = _load_json(checkpoint_path)
@@ -77,7 +73,7 @@ def fetch_replay(events_dir: Path | None = None) -> dict[str, Any]:
         released_count = int(payload.get("released_count") or 0)
     except (KeyError, TypeError, ValueError) as exc:
         raise ReplayInvalid("Replay checkpoint is invalid.") from exc
-    schedule_path = events / "release_schedule.json"
+    schedule_path = events_dir / "release_schedule.json"
     next_batch = None
     if schedule_path.is_file():
         schedule = _load_json(schedule_path)
@@ -101,3 +97,18 @@ def fetch_replay(events_dir: Path | None = None) -> dict[str, Any]:
         "updated_at": None if updated_at is None else str(updated_at),
         "next_batch": next_batch,
     }
+
+
+def fetch_replay(events_dir: Path | None = None) -> dict[str, Any]:
+    if events_dir is not None:
+        return fetch_replay_files(events_dir)
+    try:
+        conn = connect(load_dsn())
+    except psycopg2.OperationalError as exc:
+        raise WarehouseUnavailable(str(exc)) from exc
+    try:
+        return fetch_status(conn, replay_profile())
+    except psycopg2.Error as exc:
+        raise ReplayInvalid("Replay checkpoint is invalid.") from exc
+    finally:
+        conn.close()

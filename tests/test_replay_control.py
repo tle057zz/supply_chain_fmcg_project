@@ -1,39 +1,34 @@
-"""Demo reset clears local replay state and leaves seed tables out of the wipe list."""
+"""Demo reset clears warehouse replay rows and leaves seed tables out of the wipe list."""
 
-import json
-import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
-from backend.app.replay import fetch_replay
 from backend.app.replay_control import (
     REPLAY_TABLES,
     SEED_TABLES,
-    ReplayControlError,
     ReplayControlInvalid,
     inject_until,
-    reset_local_replay,
+    reset_demo,
 )
 
 
-def write_schedule(events: Path, count: int) -> None:
-    steps = []
-    for seq in range(1, count + 1):
-        steps.append(
-            {
-                "release_seq": seq,
-                "batch_id": f"batch_{seq}",
-                "event_type": "order" if seq % 2 else "shipping_outcome",
-                "row_count": 10,
-                "payload_file": f"batches/batch_{seq}.csv",
-                "watermark_after": f"2024-01-0{seq}T00:00:00",
-            }
-        )
-    (events / "release_schedule.json").write_text(
-        json.dumps({"steps": steps}),
-        encoding="utf-8",
-    )
+READY_REPLAY = {
+    "profile": "anomaly_delay_spike",
+    "status": "ready",
+    "last_release_seq": 0,
+    "last_batch_id": None,
+    "watermark": None,
+    "total_steps": 3,
+    "released_count": 0,
+    "updated_at": None,
+    "next_batch": {
+        "release_seq": 1,
+        "batch_id": "batch_1",
+        "event_type": "order",
+        "row_count": 10,
+        "watermark_after": "2024-01-01T00:00:00",
+    },
+}
 
 
 class ReplayControlTest(unittest.TestCase):
@@ -45,132 +40,67 @@ class ReplayControlTest(unittest.TestCase):
         self.assertIn("gold.ai_recommendations", REPLAY_TABLES)
         self.assertIn("gold.chart_publish", REPLAY_TABLES)
         self.assertIn("gold.chart_by_market_mode", REPLAY_TABLES)
+        self.assertIn("gold.chart_daily", REPLAY_TABLES)
+        self.assertNotIn("replay.batches", REPLAY_TABLES)
+        self.assertNotIn("replay.checkpoint", REPLAY_TABLES)
 
-    def test_local_reset_returns_checkpoint_to_zero(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            events = root / "events"
-            incoming = root / "incoming"
-            events.mkdir()
-            incoming.mkdir()
-            write_schedule(events, 3)
-            (events / "checkpoint.json").write_text(
-                json.dumps(
-                    {
-                        "schema_version": "replay_checkpoint_v0",
-                        "profile": "anomaly_delay_spike",
-                        "schedule_path": str(events / "release_schedule.json"),
-                        "events_dir": str(events),
-                        "incoming_dir": str(incoming),
-                        "last_release_seq": 2,
-                        "last_batch_id": "batch_2",
-                        "watermark": "2024-01-02T00:00:00",
-                        "total_steps": 3,
-                        "released_count": 2,
-                        "status": "ready",
-                        "updated_at": "2026-12-19T00:00:00Z",
-                        "notes": "demo",
-                    }
-                ),
-                encoding="utf-8",
-            )
-            (events / "run_once_pending.json").write_text("{}", encoding="utf-8")
-            (events / "run_history.jsonl").write_text("{}\n", encoding="utf-8")
-            (incoming / "batch_2.csv").write_text("x\n", encoding="utf-8")
+    def test_reset_demo_clears_warehouse_before_catalog(self):
+        calls: list[str] = []
+        conn = MagicMock()
+        lock = MagicMock()
 
-            reset_local_replay(events, incoming)
-            status = fetch_replay(events)
+        def fake_clear() -> dict[str, int]:
+            calls.append("warehouse")
+            return {}
 
-            self.assertEqual(status["last_release_seq"], 0)
-            self.assertEqual(status["released_count"], 0)
-            self.assertEqual(status["next_batch"]["batch_id"], "batch_1")
-            self.assertFalse((events / "run_once_pending.json").exists())
-            self.assertEqual((events / "run_history.jsonl").read_text(encoding="utf-8"), "")
-            self.assertEqual(list(incoming.iterdir()), [])
+        def fake_reset(reset_conn, profile: str) -> None:
+            self.assertIs(reset_conn, conn)
+            self.assertEqual(profile, "anomaly_delay_spike")
+            calls.append("catalog")
 
-    def test_local_reset_requires_a_schedule(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            events = root / "events"
-            incoming = root / "incoming"
-            events.mkdir()
-            incoming.mkdir()
-            with self.assertRaises(ReplayControlError):
-                reset_local_replay(events, incoming)
+        with (
+            patch("backend.app.replay_control.replay_profile", return_value="anomaly_delay_spike"),
+            patch("backend.app.replay_control._with_lock", return_value=(conn, lock)),
+            patch("backend.app.replay_control.apply_ddl"),
+            patch("backend.app.replay_control.catalog_ready", return_value=True),
+            patch("backend.app.replay_control.start_progress"),
+            patch("backend.app.replay_control.mark_step_running"),
+            patch("backend.app.replay_control.mark_step_done"),
+            patch("backend.app.replay_control.finish_progress"),
+            patch("backend.app.replay_control.clear_replay_warehouse", side_effect=fake_clear),
+            patch("backend.app.replay_control.reset_catalog", side_effect=fake_reset),
+            patch("backend.app.replay_control.fetch_replay", return_value=READY_REPLAY),
+        ):
+            result = reset_demo()
 
-    def test_reset_demo_clears_warehouse_before_checkpoint(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            events = root / "anomaly_delay_spike"
-            incoming = root / "incoming" / "anomaly_delay_spike"
-            events.mkdir()
-            incoming.mkdir(parents=True)
-            write_schedule(events, 1)
-            calls: list[str] = []
-
-            def fake_clear() -> dict[str, int]:
-                calls.append("warehouse")
-                return {}
-
-            def fake_local(events_dir: Path, incoming_dir: Path) -> None:
-                calls.append("local")
-                reset_local_replay(events_dir, incoming_dir)
-
-            with (
-                patch("backend.app.replay_control.replay_dirs", return_value=(events, incoming)),
-                patch("backend.app.replay_control.clear_replay_warehouse", side_effect=fake_clear),
-                patch("backend.app.replay_control.reset_local_replay", side_effect=fake_local),
-            ):
-                from backend.app.replay_control import reset_demo
-
-                result = reset_demo()
-
-            self.assertEqual(calls, ["warehouse", "local"])
-            self.assertEqual(result["action"], "reset")
-            self.assertEqual(result["replay"]["released_count"], 0)
+        self.assertEqual(calls, ["warehouse", "catalog"])
+        self.assertEqual(result["action"], "reset")
+        self.assertEqual(result["replay"]["released_count"], 0)
+        lock.release.assert_called_once()
+        conn.close.assert_called_once()
 
     def test_inject_until_requires_a_higher_batch_number(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            events = root / "anomaly_delay_spike"
-            incoming = root / "incoming" / "anomaly_delay_spike"
-            events.mkdir()
-            incoming.mkdir(parents=True)
-            write_schedule(events, 3)
-            (events / "checkpoint.json").write_text(
-                json.dumps(
-                    {
-                        "schema_version": "replay_checkpoint_v0",
-                        "profile": "anomaly_delay_spike",
-                        "schedule_path": str(events / "release_schedule.json"),
-                        "events_dir": str(events),
-                        "incoming_dir": str(incoming),
-                        "last_release_seq": 2,
-                        "last_batch_id": "batch_2",
-                        "watermark": "2024-01-02T00:00:00",
-                        "total_steps": 3,
-                        "released_count": 2,
-                        "status": "ready",
-                        "updated_at": "2026-12-19T00:00:00Z",
-                        "notes": "demo",
-                    }
-                ),
-                encoding="utf-8",
-            )
-            with patch(
-                "backend.app.replay_control.replay_dirs",
-                return_value=(events, incoming),
+        replay = dict(READY_REPLAY)
+        replay["last_release_seq"] = 2
+        replay["released_count"] = 2
+        replay["next_batch"] = {
+            "release_seq": 3,
+            "batch_id": "batch_3",
+            "event_type": "order",
+            "row_count": 10,
+            "watermark_after": "2024-01-03T00:00:00",
+        }
+        with patch("backend.app.replay_control.fetch_replay", return_value=replay):
+            with self.assertRaisesRegex(
+                ReplayControlInvalid,
+                "higher than the number of injected batches \\(2\\)",
             ):
-                with self.assertRaisesRegex(
-                    ReplayControlInvalid,
-                    "higher than the number of injected batches \\(2\\)",
-                ):
-                    inject_until(2)
-                with self.assertRaisesRegex(
-                    ReplayControlInvalid,
-                    "cannot be higher than the total batches \\(3\\)",
-                ):
-                    inject_until(4)
+                inject_until(2)
+            with self.assertRaisesRegex(
+                ReplayControlInvalid,
+                "cannot be higher than the total batches \\(3\\)",
+            ):
+                inject_until(4)
 
 
 if __name__ == "__main__":

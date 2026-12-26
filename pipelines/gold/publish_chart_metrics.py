@@ -33,6 +33,7 @@ CHART_TABLES = (
     "gold.chart_monthly_orders",
     "gold.chart_monthly_late",
     "gold.chart_by_region",
+    "gold.chart_daily",
     "gold.chart_publish",
 )
 
@@ -108,7 +109,7 @@ def load_frames(conn) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         conn,
         """
         SELECT order_id, order_date_key, shipping_mode, market, order_region,
-               units, revenue, profit
+               order_status, units, revenue, profit
         FROM gold.fact_orders
         """,
     )
@@ -149,14 +150,18 @@ def build_chart_frames(
                 "shipping_mode",
                 "market",
                 "order_region",
+                "order_status",
                 "units",
                 "revenue",
                 "profit",
             ]
         )
+    if "order_status" not in orders.columns:
+        orders["order_status"] = UNKNOWN
     orders["market"] = orders["market"].map(_label)
     orders["shipping_mode"] = orders["shipping_mode"].map(_label)
     orders["order_region"] = orders["order_region"].map(_label)
+    orders["order_status"] = orders["order_status"].map(_label)
     orders["order_date_key"] = pd.to_datetime(orders["order_date_key"])
 
     if items.empty:
@@ -171,12 +176,13 @@ def build_chart_frames(
         )
     items["shipping_mode"] = items["shipping_mode"].map(_label)
     item_orders = items.merge(
-        orders[["order_id", "market", "order_region", "order_date_key"]],
+        orders[["order_id", "market", "order_region", "order_status", "order_date_key"]],
         on="order_id",
         how="left",
     )
     item_orders["market"] = item_orders["market"].map(_label)
     item_orders["order_region"] = item_orders["order_region"].map(_label)
+    item_orders["order_status"] = item_orders["order_status"].map(_label)
 
     if outcomes.empty:
         outcomes = pd.DataFrame(
@@ -191,12 +197,16 @@ def build_chart_frames(
         )
     outcomes["shipping_mode"] = outcomes["shipping_mode"].map(_label)
     outcomes = outcomes.merge(
-        orders[["order_id", "market", "order_region"]],
+        orders[["order_id", "market", "order_region", "order_status", "order_date_key"]],
         on="order_id",
         how="left",
     )
     outcomes["market"] = outcomes["market"].map(_label)
     outcomes["order_region"] = outcomes["order_region"].map(_label)
+    outcomes["order_status"] = outcomes["order_status"].map(_label)
+    if "order_date_key" not in outcomes.columns:
+        outcomes["order_date_key"] = pd.NaT
+    outcomes["order_date_key"] = pd.to_datetime(outcomes["order_date_key"])
     outcomes["late_delivery_risk"] = outcomes["late_delivery_risk"].fillna(False).astype(bool)
     outcomes["shipping_date_key"] = pd.to_datetime(outcomes["shipping_date_key"])
 
@@ -358,6 +368,74 @@ def build_chart_frames(
         for late, total in zip(region["late_count"], region["outcome_count"], strict=True)
     ]
 
+    daily_keys = ["order_date", "market", "shipping_mode", "order_region", "order_status"]
+    orders["order_date"] = orders["order_date_key"].dt.date
+    item_orders["order_date"] = item_orders["order_date_key"].dt.date
+    outcomes["order_date"] = outcomes["order_date_key"].dt.date
+    duration["order_date"] = duration["order_date_key"].dt.date
+    daily_order_counts = (
+        orders.dropna(subset=["order_date"])
+        .groupby(daily_keys, dropna=False)
+        .agg(orders=("order_id", "nunique"))
+        .reset_index()
+    )
+    daily_order_items = (
+        item_orders.dropna(subset=["order_date"])
+        .groupby(daily_keys, dropna=False)
+        .agg(
+            units=("order_item_quantity", "sum"),
+            revenue=("order_item_total", "sum"),
+            profit=("order_profit", "sum"),
+        )
+        .reset_index()
+    )
+    daily_orders = daily_order_counts.merge(daily_order_items, on=daily_keys, how="outer")
+    daily_orders["orders"] = daily_orders["orders"].fillna(0).astype(int)
+    daily_orders["units"] = daily_orders["units"].fillna(0)
+    daily_orders["revenue"] = daily_orders["revenue"].fillna(0)
+    daily_orders["profit"] = daily_orders["profit"].fillna(0)
+    daily_late = (
+        outcomes.dropna(subset=["order_date"])
+        .groupby(daily_keys, dropna=False)
+        .agg(
+            outcome_count=("order_id", "size"),
+            late_count=("late_delivery_risk", "sum"),
+        )
+        .reset_index()
+    )
+    daily_duration = (
+        duration.dropna(subset=["order_date"])
+        .groupby(daily_keys, dropna=False)
+        .agg(
+            duration_count=("order_id", "size"),
+            scheduled_days_sum=("scheduled", "sum"),
+            real_days_sum=("real", "sum"),
+            slower_count=("slower", "sum"),
+            equal_count=("equal", "sum"),
+            faster_count=("faster", "sum"),
+        )
+        .reset_index()
+    )
+    daily = daily_orders.merge(daily_late, on=daily_keys, how="outer")
+    daily = daily.merge(daily_duration, on=daily_keys, how="outer")
+    for column in (
+        "orders",
+        "units",
+        "outcome_count",
+        "late_count",
+        "duration_count",
+        "slower_count",
+        "equal_count",
+        "faster_count",
+    ):
+        daily[column] = daily[column].fillna(0).astype(int)
+    for column in ("revenue", "profit", "scheduled_days_sum", "real_days_sum"):
+        daily[column] = daily[column].fillna(0)
+    daily["late_shipping_rate"] = [
+        _rate(int(late), int(total))
+        for late, total in zip(daily["late_count"], daily["outcome_count"], strict=True)
+    ]
+
     return {
         "mode": mode.sort_values(["market", "shipping_mode"]).reset_index(drop=True),
         "monthly_orders": monthly_orders.sort_values(
@@ -367,6 +445,7 @@ def build_chart_frames(
             ["month_start", "market", "shipping_mode"]
         ).reset_index(drop=True),
         "region": region.sort_values(["market", "order_region"]).reset_index(drop=True),
+        "daily": daily.sort_values(daily_keys).reset_index(drop=True),
     }
 
 
@@ -448,6 +527,30 @@ def publish_chart_metrics(conn) -> dict[str, Any]:
         )
         for row in frames["region"].itertuples(index=False)
     ]
+    daily_rows = [
+        (
+            snapshot_at,
+            row.order_date,
+            row.market,
+            row.shipping_mode,
+            row.order_region,
+            row.order_status,
+            _int(row.orders),
+            _int(row.units),
+            _money(row.revenue),
+            _money(row.profit),
+            _int(row.outcome_count),
+            _int(row.late_count),
+            row.late_shipping_rate,
+            _int(row.duration_count),
+            _money(row.scheduled_days_sum),
+            _money(row.real_days_sum),
+            _int(row.slower_count),
+            _int(row.equal_count),
+            _int(row.faster_count),
+        )
+        for row in frames["daily"].itertuples(index=False)
+    ]
 
     with conn.cursor() as cur:
         _replace_table(
@@ -519,14 +622,40 @@ def publish_chart_metrics(conn) -> dict[str, Any]:
             ],
             region_rows,
         )
+        _replace_table(
+            cur,
+            "gold.chart_daily",
+            [
+                "snapshot_at",
+                "order_date",
+                "market",
+                "shipping_mode",
+                "order_region",
+                "order_status",
+                "orders",
+                "units",
+                "revenue",
+                "profit",
+                "outcome_count",
+                "late_count",
+                "late_shipping_rate",
+                "duration_count",
+                "scheduled_days_sum",
+                "real_days_sum",
+                "slower_count",
+                "equal_count",
+                "faster_count",
+            ],
+            daily_rows,
+        )
         cur.execute("DELETE FROM gold.chart_publish")
         cur.execute(
             """
             INSERT INTO gold.chart_publish (
                 snapshot_at, published_at, mode_rows,
-                monthly_order_rows, monthly_late_rows, region_rows
+                monthly_order_rows, monthly_late_rows, region_rows, daily_rows
             )
-            VALUES (%s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 snapshot_at,
@@ -535,6 +664,7 @@ def publish_chart_metrics(conn) -> dict[str, Any]:
                 len(monthly_order_rows),
                 len(monthly_late_rows),
                 len(region_rows),
+                len(daily_rows),
             ),
         )
 
@@ -544,6 +674,7 @@ def publish_chart_metrics(conn) -> dict[str, Any]:
         "monthly_order_rows": len(monthly_order_rows),
         "monthly_late_rows": len(monthly_late_rows),
         "region_rows": len(region_rows),
+        "daily_rows": len(daily_rows),
     }
 
 
@@ -555,6 +686,7 @@ def charts_published(conn) -> bool:
                 SELECT 1
                 FROM gold.chart_publish p
                 JOIN gold.current_snapshot s ON s.snapshot_at = p.snapshot_at
+                WHERE p.daily_rows IS NOT NULL
                 """
             )
         except psycopg2.Error:
@@ -631,6 +763,20 @@ def verify_chart_metrics(conn) -> list[str]:
             (snapshot["snapshot_at"],),
         )
         region = dict(cur.fetchone())
+        cur.execute(
+            """
+            SELECT coalesce(sum(orders), 0)::bigint AS orders,
+                   coalesce(sum(units), 0)::bigint AS units,
+                   coalesce(sum(revenue), 0) AS revenue,
+                   coalesce(sum(profit), 0) AS profit,
+                   coalesce(sum(outcome_count), 0)::bigint AS outcome_count,
+                   coalesce(sum(late_count), 0)::bigint AS late_count
+            FROM gold.chart_daily
+            WHERE snapshot_at = %s
+            """,
+            (snapshot["snapshot_at"],),
+        )
+        daily = dict(cur.fetchone())
 
     if int(mode["orders"]) != int(snapshot["orders"]):
         errors.append("chart_by_market_mode orders do not match kpi_totals.")
@@ -660,6 +806,18 @@ def verify_chart_metrics(conn) -> list[str]:
         errors.append("chart_by_region outcomes do not match kpi_totals.")
     if int(region["late_count"]) != int(snapshot["late_count"]):
         errors.append("chart_by_region late_count does not match kpi_totals.")
+    if int(daily["orders"]) != int(snapshot["orders"]):
+        errors.append("chart_daily orders do not match kpi_totals.")
+    if int(daily["units"]) != int(snapshot["units"]):
+        errors.append("chart_daily units do not match kpi_totals.")
+    if Decimal(daily["revenue"]) != Decimal(snapshot["revenue"]):
+        errors.append("chart_daily revenue does not match kpi_totals.")
+    if Decimal(daily["profit"]) != Decimal(snapshot["profit"]):
+        errors.append("chart_daily profit does not match kpi_totals.")
+    if int(daily["outcome_count"]) != int(snapshot["outcome_count"]):
+        errors.append("chart_daily outcomes do not match kpi_totals.")
+    if int(daily["late_count"]) != int(snapshot["late_count"]):
+        errors.append("chart_daily late_count does not match kpi_totals.")
     return errors
 
 
@@ -671,7 +829,8 @@ def format_summary(summary: dict[str, Any]) -> str:
         f"mode_rows={summary['mode_rows']}  "
         f"monthly_order_rows={summary['monthly_order_rows']}  "
         f"monthly_late_rows={summary['monthly_late_rows']}  "
-        f"region_rows={summary['region_rows']}"
+        f"region_rows={summary['region_rows']}  "
+        f"daily_rows={summary['daily_rows']}"
     )
 
 

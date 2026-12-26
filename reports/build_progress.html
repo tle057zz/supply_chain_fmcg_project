@@ -11,7 +11,7 @@
     <header class="hero">
       <p class="project">SupplyChainIQ</p>
       <h1>Build progress — Days 1–10</h1>
-      <p class="lede">Tabbed results and reasoning for the P1 baseline through the Day 10 demo proof. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
+      <p class="lede">Tabbed results and reasoning for the P1 baseline through the Day 10 demo proof and the current web app. One section at a time — use the day tabs, section tabs, or Previous / Next.</p>
       <div class="status-row">
         <span class="chip ok">Day 1 complete</span>
         <span class="chip ok">Day 2 complete (2.1–2.4)</span>
@@ -1263,6 +1263,7 @@ python3 -m unittest tests.test_incident_report tests.test_recommendations tests.
         <button class="tab" role="tab" aria-selected="false" data-section="d10-startup">Startup</button>
         <button class="tab" role="tab" aria-selected="false" data-section="d10-proof">Proof</button>
         <button class="tab" role="tab" aria-selected="false" data-section="d10-screens">Screens</button>
+        <button class="tab" role="tab" aria-selected="false" data-section="d10-web">Web app</button>
         <button class="tab" role="tab" aria-selected="false" data-section="d10-quarantine">Quarantine</button>
         <button class="tab" role="tab" aria-selected="false" data-section="d10-architecture">Architecture</button>
         <button class="tab" role="tab" aria-selected="false" data-section="d10-artifacts">Artifacts</button>
@@ -1272,7 +1273,7 @@ python3 -m unittest tests.test_incident_report tests.test_recommendations tests.
         <section class="section-panel" id="d10-overview">
           <h2>Day 10 overview</h2>
           <p><strong>Done when:</strong> schedule batch → alert → recommendation → decision.</p>
-          <p>Day 10 hardens the vertical slice into one demo a person can start, watch, and decide. The demo replay is <code>anomaly_delay_spike</code>. Sequence 12 is <code>transactions_shipping_outcome_2015-02-02_0006</code>. The clean checkpoint stays at sequence 7.</p>
+          <p>Day 10 hardens the vertical slice into one demo a person can start, watch, and decide. The demo replay is <code>anomaly_delay_spike</code>. Sequence 12 is <code>transactions_shipping_outcome_2015-02-02_0006</code>. The clean checkpoint stays at sequence 7. The current web app also lets a person Reset, Inject next batch, or Inject until a batch number from the header, then filter Overview and Order &amp; Logistics against the published snapshot.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Plan item</th><th>Met?</th><th>Result</th></tr></thead>
@@ -1282,10 +1283,15 @@ python3 -m unittest tests.test_incident_report tests.test_recommendations tests.
                 <tr><td>Reconciliation / retry gaps</td><td>Yes</td><td>Gold reconcile passed 3/3. The Day 5 fail/recover proof passed on disposable Postgres</td></tr>
                 <tr><td>Incident on screen through the decision</td><td>Yes</td><td>Overview and Decision Center link to <code>/alerts/{alert_id}</code>. Stored alerts and decisions stay after later work</td></tr>
                 <tr><td>Short demo script + architecture notes</td><td>Yes</td><td><code>docs/Day10_Demo_Script.md</code>, <code>docs/Day10_Architecture.md</code></td></tr>
+                <tr><td>Current web app</td><td>Yes</td><td>Header replay controls, pandas chart grains drawn with Recharts, full filter bars, profit charts, and Apply progress. See the Web app tab</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="why"><strong>Why now?</strong> Days 1–9 built the path. Day 10 is the run a person can start locally, watch through the spike, and decide.</div>
+          <div class="why"><strong>Why now?</strong> Days 1–9 built the path. Day 10 is the run a person can start locally, watch through the spike, and decide. Later web-app work stays on this Day 10 tab so the demo screens match the running app.</div>
+          <figure class="shot">
+            <img src="day10/screens/overview.png" alt="Executive Overview with header replay status, stored alerts, and pending recommendations">
+            <figcaption>Executive Overview on the full snapshot. Header status is Injected 362, Total 362, Left 0.</figcaption>
+          </figure>
           <pre>start local
   → replay through the delay spike
   → alert + template recommendation
@@ -1339,9 +1345,10 @@ SUPPLYCHAIN_API_TOKEN=demo-token ./orchestration/run_demo_path.sh</pre>
 
         <section class="section-panel" id="d10-screens" hidden>
           <h2>Demo screens</h2>
+          <p>The 19 December proof checked the spike snapshot at sequence 12. Capture: <code>day10/runs/day10_ui_check.json</code>.</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Screen</th><th>Result</th></tr></thead>
+              <thead><tr><th>Screen</th><th>19 December proof</th></tr></thead>
               <tbody>
                 <tr><td>Overview</td><td>2 stored alerts, incident links, 0 pending, cards 2,012 / $1,062,259.99 / 55.3%, run 11</td></tr>
                 <tr><td><code>/alerts/15</code></td><td>Overall incident. Hypotheses labeled Hypothesis</td></tr>
@@ -1351,16 +1358,100 @@ SUPPLYCHAIN_API_TOKEN=demo-token ./orchestration/run_demo_path.sh</pre>
               </tbody>
             </table>
           </div>
+          <p>The live warehouse on 26 December 2026 is the full <code>anomaly_delay_spike</code> catalog: snapshot <code>2026-12-25T15:42:45.178686Z</code>, run 362, 65,752 orders, revenue $33,054,402.04, profit $3,966,902.97, late rate 54.9% (99,077 of 180,519). Header status is Injected 362, Total 362, Left 0. The two spike alerts stay stored. Both recommendations are <code>pending_review</code> again after the later replay.</p>
+          <figure class="shot">
+            <img src="day10/screens/overview.png" alt="Executive Overview showing stored spike alerts and pending recommendations">
+            <figcaption>Overview: two stored spike alerts and two pending recommendations.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/incident.png" alt="Overall late shipping incident report with copied rates and labeled hypotheses">
+            <figcaption>Incident report for alert 1. Rates are copied from the stored alert. Hypotheses are labeled Hypothesis.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/decisions.png" alt="Decision Center with copilot questions and a pending overall recommendation">
+            <figcaption>Decision Center: read-only copilot, stored evidence, and pending review.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/operations.png" alt="Data Operations showing sequence 362, 361,038 accepted rows, and 0 quarantined">
+            <figcaption>Data Operations: sequence 362 of 362, 361,038 accepted, 0 quarantined.</figcaption>
+          </figure>
           <p>Demo path through the product:</p>
           <ol>
             <li>Start the API and web app.</li>
-            <li>Release through sequence 12 if the checkpoint is earlier.</li>
+            <li>Release through sequence 12 if the checkpoint is earlier. The header Inject buttons can also walk the published catalog.</li>
             <li>On Overview, open the overall incident report.</li>
             <li>On Decision Center, read the stored recommendation and the audit row. Approve or reject only if a row is still pending.</li>
             <li>Inject quarantine, confirm Operations, restore.</li>
           </ol>
-          <p>Capture: <code>day10/runs/day10_ui_check.json</code>.</p>
           <div class="why"><strong>Reasoning:</strong> The incident, the decision, and the quarantine beat have to be visible on the same snapshot. A later batch must keep the stored alert and the audit row.</div>
+        </section>
+
+        <section class="section-panel" id="d10-web" hidden>
+          <h2>Current web app</h2>
+          <p>The running app is still the Day 7–9 screens on the Day 6 API. Gold stays the published source of truth. Pandas publishes chart grains. Recharts draws those grains. KPI cards read those published totals.</p>
+          <figure class="shot">
+            <img src="day10/screens/overview-kpis.png" alt="Overview filter bar and published KPI cards for 65,752 orders">
+            <figcaption>Unfiltered Overview: filter bar, 65,752 orders, profit $3,966,902.97, late rate 54.9%.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/overview-charts.png" alt="Overview monthly late rate and profit by shipping mode charts">
+            <figcaption>Overview charts follow the filter bar. Profit by shipping mode is one of the published Recharts views.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/overview-western-europe.png" alt="Overview filtered to Western Europe with 10,010 orders and profit $625,446.08">
+            <figcaption>Western Europe filter: 10,010 orders, profit $625,446.08.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/orders.png" alt="Order and Logistics list with the same filter bar and 1 to 50 of 65,752 orders">
+            <figcaption>Order &amp; Logistics: same filter bar, 1–50 of 65,752 orders.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/orders-western-europe.png" alt="Order list filtered to Western Europe showing 1 to 50 of 10,010 orders">
+            <figcaption>Western Europe orders: 1–50 of 10,010.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="day10/screens/orders-charts.png" alt="Order and Logistics scheduled versus real shipping days and monthly late rate charts">
+            <figcaption>Orders charts: scheduled vs real shipping days, monthly late rate, and the risk panel.</figcaption>
+          </figure>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Feature</th><th>Where</th><th>What a person sees</th></tr></thead>
+              <tbody>
+                <tr><td>Replay status</td><td>Header, every page</td><td>Injected, Total, and Left, plus a bar for injected / total. Snapshot time is <code>gold.current_snapshot.snapshot_at</code></td></tr>
+                <tr><td>Reset</td><td>Header</td><td>Confirm reset clears replay Bronze, Silver, and Gold rows, sets every <code>injected</code> flag to FALSE, and returns the checkpoint to sequence 0</td></tr>
+                <tr><td>Inject next batch</td><td>Header</td><td>Loads the next <code>injected=FALSE</code> row from <code>replay.batches</code>, then sets that flag to TRUE</td></tr>
+                <tr><td>Inject until batch</td><td>Header</td><td>The entered number must be higher than the injected count and no higher than the total. Inject next and Inject until stay disabled when the schedule is complete</td></tr>
+                <tr><td>Replay progress</td><td>Below the header buttons</td><td>A bar and each pipeline step as In progress, Done, Waiting, or Failed. Inject until also shows how many of those batches are still waiting. The bar stays until every step is done</td></tr>
+                <tr><td>Filter bar</td><td><code>/</code> and <code>/orders</code></td><td>Market, shipping mode, region, status, From, To, Apply, and Clear. Charts follow the filter bar</td></tr>
+                <tr><td>Apply progress</td><td>Below Apply</td><td>Overview steps: Apply filters, Load KPIs, Load charts, Update overview. Orders steps: Apply filters, Load orders, Load charts, Load risk scores, Update page. Each step shows In progress, Done, or Waiting</td></tr>
+                <tr><td>Overview charts</td><td><code>/</code></td><td>Late rate by shipping mode, monthly late rate, profit by shipping mode, monthly revenue and orders, monthly profit, revenue by region, profit by region, revenue by market and shipping mode, profit by market and shipping mode</td></tr>
+                <tr><td>Orders charts</td><td><code>/orders</code></td><td>Late rate by shipping mode, scheduled vs real shipping days, monthly late rate. The order list, charts, and risk scores use the same filter bar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>How the numbers stay published</h3>
+          <ul>
+            <li>Gold build publishes pandas grains: <code>gold.chart_by_market_mode</code>, <code>gold.chart_monthly_orders</code>, <code>gold.chart_monthly_late</code>, <code>gold.chart_by_region</code>, and <code>gold.chart_daily</code>.</li>
+            <li><code>GET /api/v1/charts</code> rolls those grains up. Market and shipping mode use the coarser grains. Region, status, and dates use <code>gold.chart_daily</code>, filtered by order date.</li>
+            <li>Unfiltered Overview cards read <code>gold.current_snapshot</code>. Market or shipping-mode filters sum published KPI slices. Region, status, or date filters use the chart payload totals for that same snapshot.</li>
+            <li>Apply fetches through Next.js routes under <code>/api/dashboard/</code>. The API token stays in <code>frontend/.env.local</code> and never uses a <code>NEXT_PUBLIC_</code> name. After a successful Apply, the page writes the filter into the URL.</li>
+            <li>Header Inject and Reset publish from the warehouse catalog. Data Operations reads <code>replay.checkpoint</code> and the next <code>replay.batches</code> row. The default profile is <code>anomaly_delay_spike</code>.</li>
+          </ul>
+          <h3>Replay progress steps</h3>
+          <p>Inject next batch and Inject until batch show Release batch, Load Bronze, Build Silver, Publish Gold, Reconcile pipeline, Reconcile freshness, Detect alerts, and Save recommendations. Reset shows Clear replay tables and Reset checkpoint.</p>
+          <h3>Checked filter results on the full snapshot</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Filter</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Western Europe</td><td>10,010 orders, profit $625,446.08. Orders list 1–50 of 10,010</td></tr>
+                <tr><td>First Class and Western Europe</td><td>1,590 orders, profit $115,193.42, late rate 95.2%</td></tr>
+                <tr><td>Unfiltered</td><td>65,752 orders, 384,079 units, revenue $33,054,402.04, profit $3,966,902.97, average order value $502.71</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Markets on the current snapshot: Africa, Europe, LATAM, Pacific Asia, and USCA. Region options come from the published chart region grain.</p>
+          <div class="why"><strong>Reasoning:</strong> A person needs to watch replay and filters finish. The progress bars name each step. The cards and charts still come from published Gold and the pandas grains for that snapshot.</div>
         </section>
 
         <section class="section-panel" id="d10-quarantine" hidden>
@@ -1389,9 +1480,10 @@ SUPPLYCHAIN_API_TOKEN=demo-token ./orchestration/run_demo_path.sh</pre>
           <p>The scheduler releases one batch. Bronze stores the payload. Silver types valid rows and quarantines invalid ones. Gold publishes facts, KPIs, and one <code>snapshot_at</code>. Reconcile checks Gold against Silver. The detector stores a late-rate alert. The recommendation copies the incident report and waits for a person.</p>
           <ul>
             <li>Order creation cannot see the later shipping outcome.</li>
-            <li>The demo window is LATAM, sequences 1–12. Full history is 362 steps and is not required for this demo.</li>
+            <li>The scripted demo window is LATAM, sequences 1–12. Full history is 362 steps. Header Inject can walk the published catalog through that full history.</li>
             <li>The incident report, recommendation, and copilot are templates. Risk scores are historical late rates.</li>
             <li>There is no trained predictor and no language model in this slice.</li>
+            <li>Chart figures are pandas rollups of published Gold grains, drawn with Recharts. Filter Apply reads those published payloads.</li>
           </ul>
           <p>More detail: <code>docs/Day10_Architecture.md</code>.</p>
           <div class="why"><strong>Reasoning:</strong> The demo is the Day 1–9 path on one replay. Hosting, forecasting, RAG, and scenario math stay later.</div>
@@ -1412,10 +1504,11 @@ SUPPLYCHAIN_API_TOKEN=demo-token ./orchestration/run_demo_path.sh</pre>
                 <tr><td>Startup command</td><td><code>scripts/start_local.sh</code></td></tr>
                 <tr><td>Scripted release</td><td><code>orchestration/run_demo_path.sh</code></td></tr>
                 <tr><td>Quarantine beat</td><td><code>orchestration/run_quarantine_beat.sh</code></td></tr>
+                <tr><td>Screenshots</td><td><code>day10/screens/</code></td></tr>
               </tbody>
             </table>
           </div>
-          <p><strong>Day 10 complete.</strong> The demo can start locally, show the spike incident, keep the decision on screen, and restore quarantine. Next: Days 11–20 in <code>docs/Day11_20_Build_Plan.md</code>.</p>
+          <p><strong>Day 10 complete.</strong> The demo can start locally, show the spike incident, keep the decision on screen, and restore quarantine. The Web app tab records the current header replay, filter bars, pandas and Recharts charts, and Apply progress. Next: Days 11–20 in <code>docs/Day11_20_Build_Plan.md</code>.</p>
         </section>
 
         <div class="pager">

@@ -180,7 +180,12 @@ class ChartResponse(BaseModel):
     snapshot_at: datetime
     market: str | None = None
     shipping_mode: str | None = None
+    order_region: str | None = None
+    order_status: str | None = None
+    date_from: date | None = None
+    date_to: date | None = None
     snapshot_late_rate: JsonDecimal | None = None
+    totals: KpiTotals
     late_by_mode: list[ChartModeRow]
     duration_by_mode: list[ChartModeRow]
     market_mode: list[ChartMarketModeRow]

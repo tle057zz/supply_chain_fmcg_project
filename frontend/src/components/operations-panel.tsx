@@ -112,7 +112,7 @@ function ReplaySection({ replay }: { replay: Section<ReplayStatus> }) {
   }
   const status = replay.data;
   if (status.status === "missing") {
-    return <p className="text-sm text-zinc-500">No replay checkpoint is on this machine.</p>;
+    return <p className="text-sm text-zinc-500">Replay batches are not published in the warehouse.</p>;
   }
   const next = status.next_batch;
   return (

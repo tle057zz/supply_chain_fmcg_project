@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS gold.chart_publish (
     region_rows integer NOT NULL
 );
 
+ALTER TABLE gold.chart_publish
+    ADD COLUMN IF NOT EXISTS daily_rows integer;
+
 CREATE TABLE IF NOT EXISTS gold.chart_by_market_mode (
     snapshot_at timestamptz NOT NULL,
     market text NOT NULL,
@@ -68,4 +71,30 @@ CREATE TABLE IF NOT EXISTS gold.chart_by_region (
     late_count bigint NOT NULL,
     late_shipping_rate numeric(12, 8),
     PRIMARY KEY (snapshot_at, market, order_region)
+);
+
+-- Day-level slice used when Overview or Orders filters by region, status, or date.
+CREATE TABLE IF NOT EXISTS gold.chart_daily (
+    snapshot_at timestamptz NOT NULL,
+    order_date date NOT NULL,
+    market text NOT NULL,
+    shipping_mode text NOT NULL,
+    order_region text NOT NULL,
+    order_status text NOT NULL,
+    orders bigint NOT NULL,
+    units bigint NOT NULL,
+    revenue numeric(18, 4) NOT NULL,
+    profit numeric(18, 4) NOT NULL,
+    outcome_count bigint NOT NULL,
+    late_count bigint NOT NULL,
+    late_shipping_rate numeric(12, 8),
+    duration_count bigint NOT NULL,
+    scheduled_days_sum numeric(18, 4) NOT NULL,
+    real_days_sum numeric(18, 4) NOT NULL,
+    slower_count bigint NOT NULL,
+    equal_count bigint NOT NULL,
+    faster_count bigint NOT NULL,
+    PRIMARY KEY (
+        snapshot_at, order_date, market, shipping_mode, order_region, order_status
+    )
 );

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ApiError, apiGet } from "@/lib/api";
+import type { KpiTotals } from "@/lib/kpis";
 
 export type ChartModeRow = {
   shipping_mode: string;
@@ -54,11 +55,25 @@ export type ChartRegionRow = {
   late_shipping_rate: string | null;
 };
 
+export type ChartQuery = {
+  market?: string;
+  shippingMode?: string;
+  orderRegion?: string;
+  orderStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
 export type ChartResponse = {
   snapshot_at: string;
   market: string | null;
   shipping_mode: string | null;
+  order_region: string | null;
+  order_status: string | null;
+  date_from: string | null;
+  date_to: string | null;
   snapshot_late_rate: string | null;
+  totals: KpiTotals;
   late_by_mode: ChartModeRow[];
   duration_by_mode: ChartModeRow[];
   market_mode: ChartMarketModeRow[];
@@ -66,23 +81,32 @@ export type ChartResponse = {
   by_region: ChartRegionRow[];
 };
 
-export function chartsPath(market?: string, shippingMode?: string): string {
+export function chartsPath(query: ChartQuery = {}): string {
   const params = new URLSearchParams();
-  if (market) {
-    params.set("market", market);
+  if (query.market) {
+    params.set("market", query.market);
   }
-  if (shippingMode) {
-    params.set("shipping_mode", shippingMode);
+  if (query.shippingMode) {
+    params.set("shipping_mode", query.shippingMode);
   }
-  const query = params.toString();
-  return query ? `/api/v1/charts?${query}` : "/api/v1/charts";
+  if (query.orderRegion) {
+    params.set("order_region", query.orderRegion);
+  }
+  if (query.orderStatus) {
+    params.set("order_status", query.orderStatus);
+  }
+  if (query.dateFrom) {
+    params.set("date_from", query.dateFrom);
+  }
+  if (query.dateTo) {
+    params.set("date_to", query.dateTo);
+  }
+  const text = params.toString();
+  return text ? `/api/v1/charts?${text}` : "/api/v1/charts";
 }
 
-export async function fetchCharts(
-  market?: string,
-  shippingMode?: string,
-): Promise<ChartResponse> {
-  return apiGet<ChartResponse>(chartsPath(market, shippingMode));
+export async function fetchCharts(query: ChartQuery = {}): Promise<ChartResponse> {
+  return apiGet<ChartResponse>(chartsPath(query));
 }
 
 export function chartErrorMessage(error: unknown): string {

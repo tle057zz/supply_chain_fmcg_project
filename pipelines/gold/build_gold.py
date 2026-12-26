@@ -147,6 +147,7 @@ def truncate_gold(conn) -> None:
               gold.chart_monthly_orders,
               gold.chart_monthly_late,
               gold.chart_by_region,
+              gold.chart_daily,
               gold.chart_publish,
               gold.feature_delivery_risk,
               gold.delivery_risk_publish,

@@ -1,44 +1,38 @@
-"""Reset the demo replay, or inject the next batch through run-once.
+"""Reset the demo replay, or inject the next batch from the warehouse catalog.
 
-Reset clears replay Bronze, Silver, and Gold rows on the warehouse, then
-returns the local checkpoint to sequence 0. Day 1 seed tables stay in place.
-Inject next calls the same locked run-once path as the scheduler.
+Reset clears replay Bronze, Silver, and Gold rows, then sets every
+replay.batches.injected flag to FALSE and returns the checkpoint to
+sequence 0. Day 1 seed tables and stored batch payloads stay in place.
+Inject next publishes the next FALSE batch and sets that flag to TRUE.
 """
 
 from __future__ import annotations
 
-import fcntl
-from pathlib import Path
 from typing import Any
 
 import psycopg2
 
 from backend.app.db import DEFAULT_ENV, WarehouseUnavailable, connect, load_dsn
 from backend.app.replay import fetch_replay
-from backend.app.runs import history_path
-from orchestration.replay_progress import (
+from orchestration.run_once_warehouse import execute_warehouse_run
+from pipelines.replay.warehouse import (
+    ReplayLock,
+    apply_ddl,
     fail_progress,
     finish_progress,
     mark_step_done,
     mark_step_running,
+    pending_row,
     read_progress,
+    replay_profile,
+    catalog_ready,
+    reset_catalog,
     start_progress,
     update_batch_counts,
-)
-from orchestration.run_once import PENDING_NAME, execute_run
-from pipelines.replay.replay_checkpoint import (
-    Checkpoint,
-    append_history,
-    load_schedule,
-    save_checkpoint,
     utc_now,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-LOCK_NAME = "run_once.lock"
-RELEASE_HISTORY_NAME = "release_history.jsonl"
-
-# Replay tables only. Day 1 seed tables are intentionally absent.
+# Replay tables only. Day 1 seed tables and the replay catalog stay in place.
 REPLAY_TABLES = (
     "gold.action_tasks",
     "gold.decision_history",
@@ -50,6 +44,7 @@ REPLAY_TABLES = (
     "gold.chart_monthly_orders",
     "gold.chart_monthly_late",
     "gold.chart_by_region",
+    "gold.chart_daily",
     "gold.chart_publish",
     "gold.kpi_by_market_mode",
     "gold.kpi_totals",
@@ -89,21 +84,13 @@ class ReplayControlInvalid(Exception):
     """The requested replay control input is not allowed."""
 
 
-def replay_dirs() -> tuple[Path, Path]:
-    events = history_path().parent
-    incoming = ROOT / "data" / "batches" / "incoming" / events.name
-    return events, incoming
-
-
-def _acquire_lock(events_dir: Path):
-    events_dir.mkdir(parents=True, exist_ok=True)
-    lock = (events_dir / LOCK_NAME).open("a")
+def _connect():
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError as exc:
-        lock.close()
-        raise ReplayBusy("A replay job is already running.") from exc
-    return lock
+        return connect(load_dsn())
+    except psycopg2.OperationalError as exc:
+        raise WarehouseUnavailable(str(exc)) from exc
+    except WarehouseUnavailable:
+        raise
 
 
 def _existing_tables(cur, tables: tuple[str, ...]) -> list[str]:
@@ -155,102 +142,77 @@ def clear_replay_warehouse(dsn: str | None = None) -> dict[str, int]:
     return seed_before
 
 
-def reset_local_replay(events_dir: Path, incoming_dir: Path) -> None:
-    schedule_path = events_dir / "release_schedule.json"
-    if not schedule_path.is_file():
-        raise ReplayControlError("Release schedule is missing.")
+def fetch_progress() -> dict[str, Any]:
+    conn = _connect()
     try:
-        steps = load_schedule(schedule_path)
-    except SystemExit as exc:
-        raise ReplayControlError(str(exc)) from exc
-    checkpoint = Checkpoint.initial(
-        profile=events_dir.name,
-        schedule_path=schedule_path,
-        events_dir=events_dir,
-        incoming_dir=incoming_dir,
-        total_steps=len(steps),
-    )
-    checkpoint.notes = "Reset from the web demo controls."
-    checkpoint.updated_at = utc_now()
-    save_checkpoint(events_dir / "checkpoint.json", checkpoint)
-    append_history(
-        events_dir / RELEASE_HISTORY_NAME,
-        {
-            "at": utc_now(),
-            "action": "reset",
-            "to_seq": 0,
-            "last_batch_id": None,
-            "watermark": None,
-        },
-    )
-    pending = events_dir / PENDING_NAME
-    if pending.exists():
-        pending.unlink()
-    history = events_dir / "run_history.jsonl"
-    if history.exists():
-        history.write_text("", encoding="utf-8")
-    if incoming_dir.exists():
-        for child in incoming_dir.iterdir():
-            if child.is_file():
-                child.unlink()
+        return read_progress(conn, replay_profile())
+    finally:
+        conn.close()
 
 
-def fetch_progress(events_dir: Path | None = None) -> dict[str, Any]:
-    directory = events_dir or replay_dirs()[0]
-    return read_progress(directory)
+def _with_lock(profile: str):
+    conn = _connect()
+    lock = ReplayLock(conn, profile)
+    try:
+        lock.acquire()
+    except RuntimeError as exc:
+        conn.close()
+        raise ReplayBusy(str(exc)) from exc
+    return conn, lock
 
 
 def reset_demo() -> dict[str, Any]:
-    events_dir, incoming_dir = replay_dirs()
-    lock = _acquire_lock(events_dir)
+    profile = replay_profile()
+    conn, lock = _with_lock(profile)
     try:
+        apply_ddl(conn)
+        if not catalog_ready(conn, profile):
+            raise ReplayControlError("Replay batches are not published.")
         start_progress(
-            events_dir,
+            conn,
+            profile,
             action="reset",
             release_seq=0,
             updated_at=utc_now(),
         )
         try:
-            mark_step_running(events_dir, "warehouse", updated_at=utc_now())
+            mark_step_running(conn, profile, "warehouse", updated_at=utc_now())
             clear_replay_warehouse()
-            mark_step_done(events_dir, "warehouse", updated_at=utc_now())
-            mark_step_running(events_dir, "checkpoint", updated_at=utc_now())
-            reset_local_replay(events_dir, incoming_dir)
-            mark_step_done(events_dir, "checkpoint", updated_at=utc_now())
-            finish_progress(events_dir, updated_at=utc_now())
+            mark_step_done(conn, profile, "warehouse", updated_at=utc_now())
+            mark_step_running(conn, profile, "checkpoint", updated_at=utc_now())
+            reset_catalog(conn, profile)
+            conn.commit()
+            mark_step_done(conn, profile, "checkpoint", updated_at=utc_now())
+            finish_progress(conn, profile, updated_at=utc_now())
         except Exception as exc:
-            fail_progress(events_dir, updated_at=utc_now(), error=str(exc))
+            fail_progress(conn, profile, updated_at=utc_now(), error=str(exc))
             raise
     finally:
-        lock.close()
+        lock.release()
+        conn.close()
     return {
         "action": "reset",
         "status": "ok",
-        "replay": fetch_replay(events_dir),
+        "replay": fetch_replay(),
         "batch_id": None,
         "release_seq": 0,
         "snapshot_at": None,
     }
 
 
-def _run_inject(
-    events_dir: Path,
-    incoming_dir: Path,
-    **kwargs: Any,
-) -> dict[str, Any]:
+def _run_inject(**kwargs: Any) -> dict[str, Any]:
     try:
-        return execute_run(events_dir, incoming_dir, DEFAULT_ENV, **kwargs)
+        return execute_warehouse_run(DEFAULT_ENV, **kwargs)
     except RuntimeError as exc:
         message = str(exc)
-        if "already active" in message:
+        if "already running" in message or "already active" in message:
             raise ReplayBusy(message) from exc
         raise ReplayControlError(message) from exc
 
 
 def inject_next() -> dict[str, Any]:
-    events_dir, incoming_dir = replay_dirs()
-    record = _run_inject(events_dir, incoming_dir)
-    replay = fetch_replay(events_dir)
+    record = _run_inject()
+    replay = fetch_replay()
     return {
         "action": "next",
         "status": str(record.get("status") or "ok"),
@@ -262,8 +224,7 @@ def inject_next() -> dict[str, Any]:
 
 
 def inject_until(batch_number: int) -> dict[str, Any]:
-    events_dir, incoming_dir = replay_dirs()
-    replay = fetch_replay(events_dir)
+    replay = fetch_replay()
     injected = int(replay.get("released_count") or 0)
     total = int(replay.get("total_steps") or 0)
     if batch_number <= injected:
@@ -279,16 +240,18 @@ def inject_until(batch_number: int) -> dict[str, Any]:
     batches_total = batch_number - injected
     completed = 0
     record: dict[str, Any] | None = None
-    pending_path = events_dir / PENDING_NAME
+    profile = replay_profile()
     while True:
-        current = fetch_replay(events_dir)
+        current = fetch_replay()
         released = int(current.get("released_count") or 0)
-        pending = pending_path.exists()
+        conn = _connect()
+        try:
+            pending = pending_row(conn, profile) is not None
+        finally:
+            conn.close()
         if released >= batch_number and not pending:
             break
         record = _run_inject(
-            events_dir,
-            incoming_dir,
             progress_action="until",
             progress_target_seq=batch_number,
             progress_batches_completed=completed,
@@ -298,17 +261,26 @@ def inject_until(batch_number: int) -> dict[str, Any]:
         if record.get("status") == "idle":
             break
         completed += 1
-        update_batch_counts(
-            events_dir,
-            batches_completed=completed,
-            batches_total=batches_total,
-            updated_at=utc_now(),
-        )
+        conn = _connect()
+        try:
+            update_batch_counts(
+                conn,
+                profile,
+                batches_completed=completed,
+                batches_total=batches_total,
+                updated_at=utc_now(),
+            )
+        finally:
+            conn.close()
         if completed > batches_total + 1:
             raise ReplayControlError("Inject until batch did not reach the requested batch.")
 
-    finish_progress(events_dir, updated_at=utc_now())
-    replay = fetch_replay(events_dir)
+    conn = _connect()
+    try:
+        finish_progress(conn, profile, updated_at=utc_now())
+    finally:
+        conn.close()
+    replay = fetch_replay()
     if int(replay.get("released_count") or 0) < batch_number:
         raise ReplayControlError(
             f"Inject stopped at batch {replay.get('released_count')} before {batch_number}."
